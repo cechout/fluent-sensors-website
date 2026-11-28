@@ -1,6 +1,7 @@
 <script lang="ts">
 	// common questions, one expander each
 	import { Expander } from 'fluent-svelte';
+	import IconQuestions from '~icons/fluent/chat-bubbles-question-24-regular';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 
 	const Questions = [
@@ -28,7 +29,7 @@
 </script>
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
-	<SectionHeader tag="Questions" title="Before you install." id="faq-title">
+	<SectionHeader tag="Questions" title="Before you install." id="faq-title" icon={IconQuestions}>
 		Why the app runs as administrator, what PawnIO is, and which download to pick.
 	</SectionHeader>
 	<div class="list">

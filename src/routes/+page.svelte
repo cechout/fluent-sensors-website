@@ -5,6 +5,7 @@
 	import FeatureTiles from '#lib/components/FeatureTiles.svelte';
 	import GetInvolved from '#lib/components/GetInvolved.svelte';
 	import Hero from '#lib/components/Hero.svelte';
+	import SectionZone from '#lib/components/SectionZone.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,9 +20,10 @@
 </svelte:head>
 
 <main>
-	<Hero release={data.release} />
-	<FeatureTiles />
-	<GetInvolved />
-	<Download release={data.release} />
-	<Faq />
+	<Hero release={data.release} facts={data.facts} />
+	<!--  each section on its strip; the hues color the glows of that background variant  -->
+	<SectionZone hue="#44b248"><FeatureTiles /></SectionZone>
+	<SectionZone hue="#d13654" alternate><GetInvolved facts={data.facts} /></SectionZone>
+	<SectionZone hue="#0078d4"><Download release={data.release} /></SectionZone>
+	<SectionZone hue="#ba93fb" alternate><Faq /></SectionZone>
 </main>

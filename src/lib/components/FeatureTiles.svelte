@@ -1,8 +1,14 @@
 <script lang="ts">
 	// the feature grid below the hero: tiles of different widths, each with a visual of its own
-	import type { Component } from 'svelte';
+	// design variants: a reveal light under the pointer, and a click that grows a tile or opens a dialog
+	import { tick, type Component } from 'svelte';
 	import IconColors from '~icons/fluent/color-24-regular';
+	import IconClose from '~icons/fluent/dismiss-20-regular';
+	import IconExpand from '~icons/fluent/arrow-maximize-16-regular';
+	import IconNext from '~icons/fluent/chevron-right-20-regular';
+	import IconPrevious from '~icons/fluent/chevron-left-20-regular';
 	import IconCsv from '~icons/fluent/document-table-24-regular';
+	import IconFeatures from '~icons/fluent/sparkle-24-regular';
 	import IconGraphs from '~icons/fluent/pulse-square-24-regular';
 	import IconSensors from '~icons/fluent/developer-board-24-regular';
 	import IconTaskbar from '~icons/fluent/panel-left-text-24-regular';
@@ -11,6 +17,8 @@
 	import IconWidgetBoard from '~icons/fluent/apps-24-regular';
 	import IconWidgets from '~icons/fluent/window-ad-24-regular';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
+	import { AppLanguages } from '#lib/languages.ts';
+	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Tile {
 		title: string;
@@ -93,20 +101,106 @@
 		{ name: 'Data', color: '#4fce74' }
 	];
 
-	// native names, as the language picker of the app shows them
-	const Languages = ['English', 'Deutsch', 'Čeština', 'Français', 'Español', 'Polski', 'Türkçe'];
+	// === interaction variants ===
+
+	let grid: HTMLElement;
+	let dialog = $state<HTMLDialogElement>();
+	let lit = $state(false);
+	let expanded = $state<string | null>(null);
+	let shown = $state(0);
+	let shownTile = $derived(Tiles[shown]);
+	let clickable = $derived(variants.tileClick !== 'none');
+
+	// the pointer position relative to every tile, so the border light also reaches the neighbours,
+	// like the reveal highlight of windows 10
+	function reveal(event: PointerEvent) {
+		if (variants.tileHover !== 'reveal') return;
+		lit = true;
+		for (const tile of grid.querySelectorAll<HTMLElement>('.tile')) {
+			const rect = tile.getBoundingClientRect();
+			tile.style.setProperty('--x', `${event.clientX - rect.left}px`);
+			tile.style.setProperty('--y', `${event.clientY - rect.top}px`);
+		}
+	}
+
+	// the grid reflows through a view transition where the browser has one
+	function transition(update: () => void) {
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!document.startViewTransition || reduced) return update();
+		document.startViewTransition(async () => {
+			update();
+			await tick();
+		});
+	}
+
+	function open(index: number) {
+		if (variants.tileClick === 'expand') {
+			const title = Tiles[index].title;
+			transition(() => (expanded = expanded === title ? null : title));
+		} else if (variants.tileClick === 'dialog') {
+			shown = index;
+			dialog?.showModal();
+		}
+	}
+
+	function step(by: number) {
+		shown = (shown + by + Tiles.length) % Tiles.length;
+	}
+
+	function onTileKey(event: KeyboardEvent, index: number) {
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		event.preventDefault();
+		open(index);
+	}
+
+	function onDialogKey(event: KeyboardEvent) {
+		if (event.key === 'ArrowRight') step(1);
+		else if (event.key === 'ArrowLeft') step(-1);
+	}
 </script>
 
 <section class="features" id="features" aria-labelledby="features-title">
-	<SectionHeader tag="Features" title="Know what your PC is doing." id="features-title">
+	<SectionHeader
+		tag="Features"
+		title="Know what your PC is doing."
+		id="features-title"
+		icon={IconFeatures}
+	>
 		Read any sensor, keep the ones that matter in view, and let colors and limits tell you when
 		something runs hot.
 	</SectionHeader>
 
-	<div class="grid">
-		{#each Tiles as tile (tile.title)}
+	<!--  (the pointer is tracked on the whole grid, so the reveal light shows in the gaps too)  -->
+	<div
+		class="grid"
+		class:reveal={variants.tileHover === 'reveal'}
+		class:lit
+		bind:this={grid}
+		onpointermove={reveal}
+		onpointerleave={() => (lit = false)}
+		role="presentation"
+	>
+		{#each Tiles as tile, index (tile.title)}
 			{@const Icon = tile.icon}
-			<article class="tile span-{tile.span}">
+			{@const large = expanded === tile.title}
+			<!--  the role turns to button only with a click variant, which the check cannot follow  -->
+			<!--  svelte-ignore a11y_no_noninteractive_tabindex  -->
+			<article
+				class="tile span-{tile.span}"
+				class:clickable
+				class:expanded={large}
+				style:view-transition-name={variants.tileClick === 'expand'
+					? `tile-${index}`
+					: null}
+				role={clickable ? 'button' : undefined}
+				tabindex={clickable ? 0 : undefined}
+				aria-expanded={variants.tileClick === 'expand' ? large : undefined}
+				onclick={() => open(index)}
+				onkeydown={(event) => onTileKey(event, index)}
+			>
+				{#if clickable}
+					<span class="expand-hint" aria-hidden="true"><IconExpand /></span>
+				{/if}
 				<div class="text">
 					<span class="tile-icon"><Icon /></span>
 					<h3>{tile.title}</h3>
@@ -115,7 +209,9 @@
 					</p>
 				</div>
 
-				{#if tile.visual === 'placeholder'}
+				{#if large && tile.visual !== 'colors' && tile.visual !== 'languages'}
+					<div class="visual placeholder wide">A large screenshot follows</div>
+				{:else if tile.visual === 'placeholder'}
 					<div class="visual placeholder">Screenshot follows</div>
 				{:else if tile.visual === 'colors'}
 					<ul class="visual chips">
@@ -128,7 +224,7 @@
 					</ul>
 				{:else if tile.visual === 'languages'}
 					<ul class="visual chips">
-						{#each Languages as language (language)}
+						{#each AppLanguages as language (language)}
 							<li>{language}</li>
 						{/each}
 					</ul>
@@ -136,6 +232,45 @@
 			</article>
 		{/each}
 	</div>
+
+	<!--  dialog with the large picture of one tile, stepping through all of them  -->
+	{#if variants.tileClick === 'dialog'}
+		<dialog
+			class="tile-dialog"
+			bind:this={dialog}
+			aria-labelledby="tile-dialog-title"
+			onclick={(event) => event.target === dialog && dialog?.close()}
+			onkeydown={onDialogKey}
+		>
+			<div class="dialog-card">
+				<header>
+					<h3 id="tile-dialog-title">{shownTile.title}</h3>
+					<button
+						class="dialog-button"
+						aria-label="Close"
+						onclick={() => dialog?.close()}
+					>
+						<IconClose />
+					</button>
+				</header>
+				<div class="placeholder wide">A large screenshot follows</div>
+				<p>{shownTile.text}</p>
+				<footer>
+					<button
+						class="dialog-button"
+						aria-label="Previous feature"
+						onclick={() => step(-1)}
+					>
+						<IconPrevious />
+					</button>
+					<span>{shown + 1} of {Tiles.length}</span>
+					<button class="dialog-button" aria-label="Next feature" onclick={() => step(1)}>
+						<IconNext />
+					</button>
+				</footer>
+			</div>
+		</dialog>
+	{/if}
 </section>
 
 <style>
@@ -227,6 +362,184 @@
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
+	}
+
+	/* === interaction variants === */
+
+	.clickable {
+		position: relative;
+		cursor: pointer;
+	}
+
+	.clickable:hover {
+		background: var(--fds-card-background-secondary);
+	}
+
+	.clickable:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 2px;
+	}
+
+	.expand-hint {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		display: grid;
+		color: var(--fds-text-tertiary);
+		opacity: 0;
+		transition: opacity 167ms; /* fast duration of winui */
+	}
+
+	.clickable:hover .expand-hint,
+	.clickable:focus-visible .expand-hint {
+		opacity: 1;
+	}
+
+	.expand-hint :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+
+	.expanded {
+		grid-column: 1 / -1;
+	}
+
+	.placeholder.wide {
+		aspect-ratio: 16 / 10;
+		max-height: 560px;
+	}
+
+	/* --- reveal --- */
+
+	/* a light on the surface under the pointer, and on every border near it */
+	.reveal .tile {
+		position: relative;
+	}
+
+	.reveal .tile::before,
+	.reveal .tile::after {
+		content: '';
+		position: absolute;
+		border-radius: inherit;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 167ms;
+	}
+
+	.reveal .tile::before {
+		inset: 0;
+		background: radial-gradient(
+			circle 200px at var(--x) var(--y),
+			light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.06)),
+			transparent
+		);
+	}
+
+	.reveal .tile::after {
+		inset: -1px;
+		padding: 1px;
+		background: radial-gradient(
+			circle 160px at var(--x) var(--y),
+			light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5)),
+			transparent
+		);
+		mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		mask-composite: exclude;
+	}
+
+	.reveal .tile:hover::before,
+	.reveal.lit .tile::after {
+		opacity: 1;
+	}
+
+	/* --- dialog --- */
+
+	/* the content dialog of winui: smoke over the page, a solid card that scales in from 105 percent */
+	.tile-dialog {
+		width: min(960px, calc(100% - 32px));
+		max-width: none;
+		max-height: calc(100% - 32px);
+		padding: 0;
+		border: 1px solid var(--fds-surface-stroke-default);
+		border-radius: var(--fds-overlay-corner-radius);
+		background: var(--fds-solid-background-base);
+		box-shadow: var(--fds-dialog-shadow);
+		color: var(--fds-text-primary);
+	}
+
+	.tile-dialog[open] {
+		animation: dialog-in 250ms cubic-bezier(0, 0, 0, 1);
+	}
+
+	.tile-dialog::backdrop {
+		background: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.5));
+	}
+
+	@keyframes dialog-in {
+		from {
+			opacity: 0;
+			transform: scale(1.05);
+		}
+	}
+
+	.dialog-card {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 24px;
+	}
+
+	.dialog-card header,
+	.dialog-card footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.dialog-card h3 {
+		margin: 0;
+		font-family: var(--fds-font-family-display);
+		font-size: var(--fds-subtitle-font-size);
+		line-height: 28px;
+	}
+
+	.dialog-card footer span {
+		color: var(--fds-text-secondary);
+	}
+
+	.dialog-button {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--fds-control-stroke-default);
+		border-radius: var(--fds-control-corner-radius);
+		background: var(--fds-control-fill-default);
+		color: var(--fds-text-primary);
+		cursor: pointer;
+	}
+
+	.dialog-button:hover {
+		background: var(--fds-control-fill-secondary);
+	}
+
+	.dialog-button:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 1px;
+	}
+
+	.dialog-button :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tile-dialog[open] {
+			animation: none;
+		}
 	}
 
 	@media (max-width: 900px) {

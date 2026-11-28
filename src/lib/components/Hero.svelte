@@ -1,24 +1,36 @@
 <script lang="ts">
 	// top of the start page: name, pitch and the store button over a soft glow, the app on a desktop below
 	import { Button } from 'fluent-svelte';
+	import IconArrow from '~icons/fluent/arrow-right-16-regular';
+	import IconStar from '~icons/fluent/star-20-filled';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import appIcon from '#lib/assets/icon.png';
+	import HeroBackdrop from '#lib/components/HeroBackdrop.svelte';
 	import HeroStage from '#lib/components/HeroStage.svelte';
-	import { StoreUrl, type LatestRelease } from '#lib/releases.ts';
+	import { AppRepositoryUrl, StoreUrl, type LatestRelease } from '#lib/releases.ts';
+	import { compactCount, type RepositoryFacts } from '#lib/repository.ts';
+	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Props {
 		release: LatestRelease | null;
+		facts: RepositoryFacts | null;
 	}
 
-	let { release }: Props = $props();
+	let { release, facts }: Props = $props();
 </script>
 
 <section class="hero">
-	<!--  glow in the greens of the app icon, with a touch of the accent blue  -->
-	<div class="backdrop" aria-hidden="true"></div>
+	<HeroBackdrop variant={variants.heroBackground} />
 
 	<!--  name and pitch  -->
 	<div class="intro">
+		{#if variants.heroFacts === 'announce' && release}
+			<a class="announce" href={release.url} target="_blank" rel="noopener">
+				<span class="badge">New</span>
+				Whats new in {release.version}
+				<IconArrow />
+			</a>
+		{/if}
 		<img class="icon" src={appIcon} alt="" width="72" height="72" />
 		<h1>Fluent Sensors</h1>
 		<p class="pitch">Every sensor of your PC, in a native Windows 11 app.</p>
@@ -35,7 +47,40 @@
 			</Button>
 			<Button href="#download">Installer and portable</Button>
 		</div>
-		{#if release}
+		<!--  facts: the version, or numbers from github in pills or one line  -->
+		{#if variants.heroFacts === 'pills'}
+			<ul class="pills">
+				{#if release}
+					<li>
+						<a href={release.url} target="_blank" rel="noopener">
+							<b>{release.version}</b><span>Latest version</span>
+						</a>
+					</li>
+				{/if}
+				{#if facts}
+					<li>
+						<a href="{AppRepositoryUrl}/releases" target="_blank" rel="noopener">
+							<b>{compactCount(facts.downloads)}</b><span>Downloads on GitHub</span>
+						</a>
+					</li>
+					<li>
+						<a href="{AppRepositoryUrl}/stargazers" target="_blank" rel="noopener">
+							<b>{compactCount(facts.stars)}</b><span>GitHub stars</span>
+						</a>
+					</li>
+				{/if}
+				<li><span class="plain">Free and open source</span></li>
+			</ul>
+		{:else if variants.heroFacts === 'announce'}
+			{#if facts}
+				<p class="fact-line">
+					<IconStar />
+					{facts.stars} stars on GitHub · {facts.downloads.toLocaleString('en-US')} downloads
+					·
+					{facts.releases} releases · MIT license
+				</p>
+			{/if}
+		{:else if release}
 			<p class="version">Version {release.version}</p>
 		{/if}
 	</div>
@@ -52,27 +97,6 @@
 		position: relative;
 		margin-top: calc(var(--navbar-height) * -1);
 		padding: calc(var(--navbar-height) + 64px) 24px 0;
-	}
-
-	/* --- backdrop --- */
-
-	/* blurred color fields from the app icon (#44b248, #aeffb1) and the windows accent; fade into the page */
-	.backdrop {
-		--green: light-dark(rgb(68 178 72 / 0.3), rgb(68 178 72 / 0.32));
-		--mint: light-dark(rgb(174 255 177 / 0.8), rgb(55 139 58 / 0.38));
-		--blue: light-dark(rgb(76 194 255 / 0.28), rgb(0 103 192 / 0.36));
-
-		position: absolute;
-		top: 0;
-		right: 0;
-		left: 0;
-		height: 720px;
-		pointer-events: none;
-		background:
-			radial-gradient(38% 55% at 18% 18%, var(--green), transparent 70%),
-			radial-gradient(32% 48% at 82% 12%, var(--blue), transparent 70%),
-			radial-gradient(45% 55% at 55% 62%, var(--mint), transparent 70%);
-		mask-image: linear-gradient(to bottom, black 55%, transparent);
 	}
 
 	/* --- intro --- */
@@ -128,6 +152,96 @@
 		margin: 8px 0 0;
 		color: var(--fds-text-tertiary);
 		font-size: var(--fds-caption-font-size);
+	}
+
+	/* --- facts --- */
+
+	/* a number and its label in one pill, the number on a stronger fill */
+	.pills {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin: 24px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pills a,
+	.pills .plain {
+		display: flex;
+		overflow: hidden;
+		border: 1px solid var(--fds-card-stroke-default);
+		border-radius: 999px;
+		background: var(--fds-card-background-default);
+		color: var(--fds-text-secondary);
+		text-decoration: none;
+	}
+
+	.pills a:hover {
+		border-color: var(--fds-control-stroke-default);
+		background: var(--fds-card-background-secondary);
+	}
+
+	.pills b {
+		padding: 4px 10px 4px 14px;
+		background: var(--fds-subtle-fill-secondary);
+		color: var(--fds-text-primary);
+		font-weight: 600;
+	}
+
+	.pills span {
+		padding: 4px 14px 4px 10px;
+	}
+
+	.pills .plain {
+		padding: 4px 14px;
+	}
+
+	.announce {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 24px;
+		padding: 4px 12px 4px 4px;
+		border: 1px solid var(--fds-card-stroke-default);
+		border-radius: 999px;
+		background: var(--fds-card-background-default);
+		color: var(--fds-text-primary);
+		text-decoration: none;
+	}
+
+	.announce:hover {
+		background: var(--fds-card-background-secondary);
+	}
+
+	.badge {
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--fds-accent-default);
+		color: var(--fds-text-on-accent-primary);
+		font-size: var(--fds-caption-font-size);
+		font-weight: 600;
+	}
+
+	.announce :global(svg) {
+		width: 16px;
+		height: 16px;
+		color: var(--fds-text-secondary);
+	}
+
+	/* plain text with the star inline, so a narrow screen wraps it like a sentence */
+	.fact-line {
+		margin: 16px 0 0;
+		color: var(--fds-text-secondary);
+	}
+
+	.fact-line :global(svg) {
+		width: 16px;
+		height: 16px;
+		margin-right: 4px;
+		vertical-align: -3px;
+		color: #e7ac2a; /* electrical yellow of the app palette */
 	}
 
 	/* --- stage --- */
