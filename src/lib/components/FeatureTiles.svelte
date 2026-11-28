@@ -10,7 +10,6 @@
 	import IconTranslate from '~icons/fluent/translate-24-regular';
 	import IconWidgetBoard from '~icons/fluent/apps-24-regular';
 	import IconWidgets from '~icons/fluent/window-ad-24-regular';
-	import { TypeColors } from '#lib/preview/fake-sensors.ts';
 
 	interface Tile {
 		title: string;
@@ -84,13 +83,13 @@
 		}
 	];
 
-	// the type groups as the app names them
+	// the type groups and their colors as the app has them, one value for both themes
 	const ColorGroups = [
-		{ name: 'Temperature', color: TypeColors.temperature },
-		{ name: 'Electrical', color: TypeColors.electrical },
-		{ name: 'Load', color: TypeColors.load },
-		{ name: 'Clock', color: TypeColors.clock },
-		{ name: 'Data', color: TypeColors.data }
+		{ name: 'Temperature', color: '#ec785b' },
+		{ name: 'Electrical', color: '#e7ac2a' },
+		{ name: 'Load', color: '#58a8fe' },
+		{ name: 'Clock', color: '#ba93fb' },
+		{ name: 'Data', color: '#4fce74' }
 	];
 
 	// native names, as the language picker of the app shows them

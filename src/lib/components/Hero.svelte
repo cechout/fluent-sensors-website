@@ -1,10 +1,9 @@
 <script lang="ts">
-	// top of the start page: name, pitch, the store button and the live app preview with its switches
-	import { onMount } from 'svelte';
-	import { Button, ToggleSwitch } from 'fluent-svelte';
+	// top of the start page: name, pitch and the store button over a soft glow, the app on a desktop below
+	import { Button } from 'fluent-svelte';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import appIcon from '#lib/assets/icon.png';
-	import AppPreview from '#lib/preview/AppPreview.svelte';
+	import HeroStage from '#lib/components/HeroStage.svelte';
 	import { StoreUrl, type LatestRelease } from '#lib/releases.ts';
 
 	interface Props {
@@ -12,24 +11,12 @@
 	}
 
 	let { release }: Props = $props();
-
-	// the preview follows the system theme until the switch is used
-	let theme = $state<'system' | 'light' | 'dark'>('system');
-	let systemDark = $state(false);
-	let typeColors = $state(true);
-
-	let dark = $derived(theme === 'system' ? systemDark : theme === 'dark');
-
-	onMount(() => {
-		const query = matchMedia('(prefers-color-scheme: dark)');
-		systemDark = query.matches;
-		const follow = () => (systemDark = query.matches);
-		query.addEventListener('change', follow);
-		return () => query.removeEventListener('change', follow);
-	});
 </script>
 
 <section class="hero">
+	<!--  glow in the greens of the app icon, with a touch of the accent blue  -->
+	<div class="backdrop" aria-hidden="true"></div>
+
 	<!--  name and pitch  -->
 	<div class="intro">
 		<img class="icon" src={appIcon} alt="" width="72" height="72" />
@@ -53,29 +40,43 @@
 		{/if}
 	</div>
 
-	<!--  live preview and its switches  -->
-	<div class="switches">
-		<ToggleSwitch
-			bind:checked={() => dark, (value: boolean) => (theme = value ? 'dark' : 'light')}
-		>
-			Dark theme
-		</ToggleSwitch>
-		<ToggleSwitch bind:checked={typeColors}>Color by sensor type</ToggleSwitch>
+	<!--  the app on a desktop  -->
+	<div class="stage">
+		<HeroStage />
 	</div>
-	<AppPreview {theme} {typeColors} />
 </section>
 
 <style>
 	.hero {
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
-		max-width: 1120px;
-		margin: 0 auto;
+		position: relative;
 		padding: 64px 24px 0;
 	}
 
+	/* --- backdrop --- */
+
+	/* blurred color fields from the app icon (#44b248, #aeffb1) and the windows accent; fade into the page */
+	.backdrop {
+		--green: light-dark(rgb(68 178 72 / 0.3), rgb(68 178 72 / 0.32));
+		--mint: light-dark(rgb(174 255 177 / 0.8), rgb(55 139 58 / 0.38));
+		--blue: light-dark(rgb(76 194 255 / 0.28), rgb(0 103 192 / 0.36));
+
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		height: 720px;
+		pointer-events: none;
+		background:
+			radial-gradient(38% 55% at 18% 18%, var(--green), transparent 70%),
+			radial-gradient(32% 48% at 82% 12%, var(--blue), transparent 70%),
+			radial-gradient(45% 55% at 55% 62%, var(--mint), transparent 70%);
+		mask-image: linear-gradient(to bottom, black 55%, transparent);
+	}
+
+	/* --- intro --- */
+
 	.intro {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -127,12 +128,13 @@
 		font-size: var(--fds-caption-font-size);
 	}
 
-	.switches {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 8px 32px;
-		margin-top: 16px;
+	/* --- stage --- */
+
+	/* wider than the text, like the app window it shows */
+	.stage {
+		position: relative;
+		max-width: 1240px;
+		margin: 56px auto 0;
 	}
 
 	@media (max-width: 600px) {
@@ -142,6 +144,10 @@
 
 		h1 {
 			font-size: var(--fds-title-large-font-size);
+		}
+
+		.stage {
+			margin-top: 40px;
 		}
 	}
 </style>
