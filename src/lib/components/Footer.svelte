@@ -111,14 +111,17 @@
 	</div>
 
 	<!--  credits  -->
-	<ul class="credits">
-		{#each Credits as credit (credit.label)}
-			<li>
-				{credit.text}
-				<a href={credit.href} target="_blank" rel="noopener">{credit.label}</a>
-			</li>
-		{/each}
-	</ul>
+	<!--  (the divider above them runs the full width, the list stays in the column)  -->
+	<div class="credits-bar">
+		<ul class="credits">
+			{#each Credits as credit (credit.label)}
+				<li>
+					{credit.text}
+					<a href={credit.href} target="_blank" rel="noopener">{credit.label}</a>
+				</li>
+			{/each}
+		</ul>
+	</div>
 </footer>
 
 <style>
@@ -206,6 +209,10 @@
 
 	/* --- credits --- */
 
+	.credits-bar {
+		border-top: 1px solid var(--fds-divider-stroke-default);
+	}
+
 	.credits {
 		display: flex;
 		flex-wrap: wrap;
@@ -214,7 +221,6 @@
 		margin: 0 auto;
 		padding: 16px 24px 32px;
 		box-sizing: border-box;
-		border-top: 1px solid var(--fds-divider-stroke-default);
 		color: var(--fds-text-tertiary);
 		font-size: var(--fds-caption-font-size);
 		line-height: 16px;
