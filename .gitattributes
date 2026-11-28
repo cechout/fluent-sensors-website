@@ -1,0 +1,9 @@
+# git for windows ships core.autocrlf=true, so a checkout of the lf blobs would be crlf;
+# eol=lf changes no blob, the checkout matches what is stored
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
