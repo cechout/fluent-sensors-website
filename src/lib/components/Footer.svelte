@@ -13,6 +13,7 @@
 			links: [
 				{ label: 'Home', href: '/' },
 				{ label: 'Features', href: '/#features' },
+				{ label: 'Community', href: '/#community' },
 				{ label: 'Download', href: '/#download' },
 				{ label: 'Questions', href: '/#faq' }
 			]

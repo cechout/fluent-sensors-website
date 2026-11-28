@@ -1,8 +1,9 @@
 <script lang="ts">
-	// the one-pager: the app on a desktop, features, download, questions
+	// the one-pager: the app on a desktop, features, community, download, questions
 	import Download from '#lib/components/Download.svelte';
 	import Faq from '#lib/components/Faq.svelte';
 	import FeatureTiles from '#lib/components/FeatureTiles.svelte';
+	import GetInvolved from '#lib/components/GetInvolved.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import type { PageProps } from './$types';
 
@@ -20,6 +21,7 @@
 <main>
 	<Hero release={data.release} />
 	<FeatureTiles />
+	<GetInvolved />
 	<Download release={data.release} />
 	<Faq />
 </main>
