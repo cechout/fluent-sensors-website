@@ -1,0 +1,196 @@
+/* the theme tokens of fluent-svelte/theme.css 1.6.0 (MIT), made switchable
+   the library sets them per prefers-color-scheme only; here each color is a light-dark() pair, which
+   follows color-scheme on :root, and the values that are no single color (shadows, materials, the
+   control border) get a light and a dark block the theme switch can force; tokens equal in both themes
+   and the two accent acrylic materials (they load an image the library does not ship) stay as they are */
+
+/* === colors === */
+
+/* a browser without light-dark() keeps the system theme of the library */
+@supports (color: light-dark(#000, #fff)) {
+	:root {
+		--fds-text-primary: light-dark(hsla(0, 0%, 0%, 89.56%), hsla(0, 0%, 100%, 100%));
+		--fds-text-secondary: light-dark(hsla(0, 0%, 0%, 60.63%), hsla(0, 0%, 100%, 78.6%));
+		--fds-text-tertiary: light-dark(hsla(0, 0%, 0%, 44.58%), hsla(0, 0%, 100%, 54.42%));
+		--fds-text-disabled: light-dark(hsla(0, 0%, 0%, 36.14%), hsla(0, 0%, 100%, 36.28%));
+		--fds-accent-default: light-dark(
+			hsl(var(--fds-accent-dark-1)),
+			hsla(var(--fds-accent-light-2))
+		);
+		--fds-accent-secondary: light-dark(
+			hsla(var(--fds-accent-dark-1), 90%),
+			hsla(var(--fds-accent-light-2), 90%)
+		);
+		--fds-accent-tertiary: light-dark(
+			hsla(var(--fds-accent-dark-1), 80%),
+			hsla(var(--fds-accent-light-2), 80%)
+		);
+		--fds-accent-disabled: light-dark(hsla(0, 0%, 0%, 21.69%), hsla(0, 0%, 100%, 15.81%));
+		--fds-accent-text-primary: light-dark(
+			hsl(var(--fds-accent-dark-2)),
+			hsl(var(--fds-accent-light-3))
+		);
+		--fds-accent-text-secondary: light-dark(
+			hsl(var(--fds-accent-dark-3)),
+			hsl(var(--fds-accent-light-3))
+		);
+		--fds-accent-text-tertiary: light-dark(
+			hsl(var(--fds-accent-dark-1)),
+			hsl(var(--fds-accent-light-2))
+		);
+		--fds-accent-text-disabled: light-dark(hsla(0, 0%, 0%, 36.14%), hsla(0, 0%, 100%, 36.28%));
+		--fds-text-on-accent-primary: light-dark(hsl(0, 0%, 100%), hsl(0, 0%, 0%));
+		--fds-text-on-accent-secondary: light-dark(hsla(0, 0%, 100%, 70%), hsla(0, 0%, 0%, 0.5));
+		--fds-text-on-accent-disabled: light-dark(
+			var(--fds-text-on-accent-secondary),
+			hsla(0, 0%, 100%, 0.53)
+		);
+		--fds-text-on-accent-selected: light-dark(
+			var(--fds-text-on-accent-primary),
+			hsl(0, 0%, 100%)
+		);
+		--fds-control-fill-default: light-dark(hsla(0, 0%, 100%, 70%), hsla(0, 0%, 100%, 0.061));
+		--fds-control-fill-secondary: light-dark(hsla(0, 0%, 98%, 50%), hsla(0, 0%, 100%, 0.084));
+		--fds-control-fill-tertiary: light-dark(hsla(0, 0%, 98%, 30%), hsla(0, 0%, 100%, 0.033));
+		--fds-control-fill-disabled: light-dark(
+			var(--fds-control-fill-tertiary),
+			hsla(0, 0%, 100%, 0.042)
+		);
+		--fds-control-fill-input-active: light-dark(hsl(0, 0%, 100%), hsla(0, 0%, 12%, 70%));
+		--fds-control-strong-fill-default: light-dark(
+			hsla(0, 0%, 0%, 44.58%),
+			hsla(0, 0%, 100%, 54.42%)
+		);
+		--fds-control-strong-fill-disabled: light-dark(
+			hsla(0, 0%, 0%, 31.73%),
+			hsla(0, 0%, 100%, 24.65%)
+		);
+		--fds-control-solid-fill-default: light-dark(hsl(0, 0%, 100%), hsl(0, 0%, 27%));
+		--fds-control-alt-fill-secondary: light-dark(hsla(0, 0%, 0%, 2.41%), hsla(0, 0%, 0%, 0.1));
+		--fds-control-alt-fill-tertiary: light-dark(
+			hsla(0, 0%, 0%, 5.78%),
+			hsla(0, 0%, 100%, 0.042)
+		);
+		--fds-control-alt-fill-quarternary: light-dark(
+			hsla(0, 0%, 0%, 9.24%),
+			hsla(0, 0%, 100%, 0.07)
+		);
+		--fds-control-alt-fill-disabled: light-dark(
+			var(--fds-control-alt-fill-transparent),
+			var(--fds-control-fill-transparent)
+		);
+		--fds-control-on-image-fill-default: light-dark(
+			hsla(0, 0%, 100%, 79%),
+			hsla(0, 0%, 11%, 70%)
+		);
+		--fds-control-on-image-fill-secondary: light-dark(hsl(0, 0%, 95%), hsl(0, 0%, 10%));
+		--fds-control-on-image-fill-tertiary: light-dark(hsl(0, 0%, 92%), hsl(0, 0%, 7%));
+		--fds-subtle-fill-secondary: light-dark(hsla(0, 0%, 0%, 3.73%), hsla(0, 0%, 100%, 6.05%));
+		--fds-subtle-fill-tertiary: light-dark(hsla(0, 0%, 0%, 2.41%), hsla(0, 0%, 100%, 4.19%));
+		--fds-subtle-fill-disabled: light-dark(var(--fds-subtle-fill-transparent), transparent);
+		--fds-control-stroke-default: light-dark(hsla(0, 0%, 0%, 5.78%), hsla(0, 0%, 100%, 6.98%));
+		--fds-control-stroke-secondary: light-dark(
+			hsla(0, 0%, 0%, 16.22%),
+			hsla(0, 0%, 100%, 9.3%)
+		);
+		--fds-control-strong-stroke-default: light-dark(
+			hsla(0, 0%, 0%, 44.58%),
+			hsla(0, 0%, 100%, 54.42%)
+		);
+		--fds-control-strong-stroke-disabled: light-dark(
+			hsla(0, 0%, 0%, 21.69%),
+			hsla(0, 0%, 100%, 15.81%)
+		);
+		--fds-control-stroke-on-accent-secondary: light-dark(
+			hsla(0, 0%, 0%, 40%),
+			hsla(0, 0%, 0%, 14%)
+		);
+		--fds-control-stroke-on-accent-disabled: light-dark(
+			var(--fds-control-stroke-on-accent-default),
+			hsla(0, 0%, 0%, 20%)
+		);
+		--fds-control-strong-stroke-on-image-default: light-dark(
+			hsla(0, 0%, 100%, 35%),
+			hsla(0, 0%, 0%, 42%)
+		);
+		--fds-card-stroke-default: light-dark(hsla(0, 0%, 0%, 5.78%), hsla(0, 0%, 0%, 10%));
+		--fds-card-stroke-default-solid: light-dark(hsl(0, 0%, 92%), hsl(0, 0%, 11%));
+		--fds-surface-stroke-flyout: light-dark(hsla(0, 0%, 0%, 5.78%), hsla(0, 0%, 0%, 20%));
+		--fds-divider-stroke-default: light-dark(hsla(0, 0%, 0%, 8.03%), hsla(0, 0%, 100%, 8.37%));
+		--fds-focus-stroke-outer: light-dark(hsla(0, 0%, 0%, 89.56%), hsl(0, 0%, 100%));
+		--fds-focus-stroke-inner: light-dark(hsl(0, 0%, 100%), hsla(0, 0%, 0%, 70%));
+		--fds-card-background-default: light-dark(hsla(0, 0%, 100%, 70%), hsla(0, 0%, 100%, 5.12%));
+		--fds-card-background-secondary: light-dark(
+			hsla(0, 0%, 96%, 50%),
+			hsla(0, 0%, 100%, 3.26%)
+		);
+		--fds-layer-background-default: light-dark(hsla(0, 0%, 100%, 50%), hsla(0, 0%, 23%, 30%));
+		--fds-layer-background-alt: light-dark(hsl(0, 0%, 100%), hsla(0, 0%, 100%, 5.38%));
+		--fds-layer-on-acrylic-background-default: light-dark(
+			hsla(0, 0%, 100%, 25%),
+			hsla(0, 0%, 100%, 3.59%)
+		);
+		--fds-solid-background-base: light-dark(hsl(0, 0%, 95%), hsl(0, 0%, 13%));
+		--fds-solid-background-secondary: light-dark(hsl(0, 0%, 93%), hsl(0, 0%, 11%));
+		--fds-solid-background-tertiary: light-dark(hsl(0, 0%, 98%), hsl(0, 0%, 16%));
+		--fds-solid-background-quarternary: light-dark(hsl(0, 0%, 100%), hsl(0, 0%, 17%));
+		--fds-system-attention: light-dark(hsl(209, 100%, 36%), hsl(199, 100%, 69%));
+		--fds-system-success: light-dark(hsl(120, 78%, 27%), hsl(113, 51%, 58%));
+		--fds-system-caution: light-dark(hsl(36, 100%, 31%), hsl(54, 100%, 49%));
+		--fds-system-critical: light-dark(hsl(5, 75%, 44%), hsl(354, 100%, 80%));
+		--fds-system-neutral: light-dark(hsla(0, 0%, 0%, 44.58%), hsla(0, 0%, 100%, 54.42%));
+		--fds-system-solid-neutral: light-dark(hsl(0, 0%, 54%), hsl(0, 0%, 62%));
+		--fds-system-background-attention: light-dark(
+			hsla(0, 0%, 96%, 50%),
+			hsla(0, 0%, 100%, 3.26%)
+		);
+		--fds-system-background-success: light-dark(hsl(115, 58%, 92%), hsl(67, 39%, 17%));
+		--fds-system-background-caution: light-dark(hsl(47, 100%, 90%), hsl(40, 46%, 18%));
+		--fds-system-background-critical: light-dark(hsl(355, 85%, 95%), hsl(2, 28%, 21%));
+		--fds-system-background-solid-attention: light-dark(hsl(0, 0%, 97%), hsl(0, 0%, 18%));
+		--fds-system-background-solid-neutral: light-dark(hsl(0, 0%, 95%), hsl(0, 0%, 62%));
+	}
+}
+
+/* === shadows, materials and borders === */
+
+/* without data-theme the media blocks of the library apply; these win over them by specificity */
+:root[data-theme='light'] {
+	--fds-card-background-tertiary: hsl(0, 0%, 100%);
+	--fds-mica-background-base:
+		linear-gradient(0deg, hsla(0, 0%, 95%, 0.5), hsla(0, 0%, 95%, 0.5)), hsl(0, 0%, 95%);
+	--fds-acrylic-background-default: transparent, rgba(252, 252, 252, 85%);
+	--fds-acrylic-background-base: transparent, rgba(243, 243, 243, 90%);
+	--fds-control-border-default: var(--fds-control-stroke-default)
+		var(--fds-control-stroke-default) var(--fds-control-stroke-secondary)
+		var(--fds-control-stroke-default);
+	--fds-card-shadow: 0px 2px 4px hsla(0, 0%, 0%, 4%);
+	--fds-tooltip-shadow: 0px 4px 8px hsla(0, 0%, 0%, 14%);
+	--fds-flyout-shadow: 0px 8px 16px hsla(0, 0%, 0%, 14%);
+	--fds-dialog-shadow: 0px 32px 64px hsla(0, 0%, 0%, 18.76%), 0px 2px 21px hsl(0, 0%, 0%, 14.74%);
+	--fds-inactive-window-shadow:
+		0px 16px 32px hsla(0, 0%, 0%, 18%), 0px 2px 10.67px hsla(0, 0%, 0%, 0.1474);
+	--fds-active-window-shadow:
+		0px 32px 64px hsla(0, 0%, 0%, 28%), 0px 2px 21px hsla(0, 0%, 0%, 22%);
+}
+
+:root[data-theme='dark'] {
+	--fds-card-background-tertiary: transparent;
+	--fds-mica-background-base:
+		linear-gradient(0deg, rgb(32, 32, 32, 0.8), rgb(32, 32, 32, 0.8)), #202020;
+	--fds-acrylic-background-default:
+		linear-gradient(0deg, rgb(44, 44, 44, 15%), rgb(44, 44, 44, 15%)), rgba(44, 44, 44, 96%);
+	--fds-acrylic-background-base:
+		linear-gradient(0deg, rgb(32, 32, 32, 50%), rgb(32, 32, 32, 50%)), rgba(32, 32, 32, 96%);
+	--fds-control-border-default: var(--fds-control-stroke-secondary)
+		var(--fds-control-stroke-default) var(--fds-control-stroke-default)
+		var(--fds-control-stroke-default);
+	--fds-card-shadow: 0px 2px 4px hsla(0, 0%, 0%, 0.13);
+	--fds-tooltip-shadow: 0px 4px 8px hsla(0, 0%, 0%, 0.26);
+	--fds-flyout-shadow: 0px 8px 16px hsla(0, 0%, 0%, 0.14);
+	--fds-dialog-shadow: 0px 32px 64px hsla(0, 0%, 0%, 0.37), 0px 2px 21px hsla(0, 0%, 0%, 0.37);
+	--fds-inactive-window-shadow:
+		0px 16px 32px hsla(0, 0%, 0%, 0.37), 0px 2px 10.67px hsla(0, 0%, 0%, 0.37);
+	--fds-active-window-shadow:
+		0px 32px 64px hsla(0, 0%, 0%, 0.56), 0px 2px 21px hsla(0, 0%, 0%, 0.55);
+}

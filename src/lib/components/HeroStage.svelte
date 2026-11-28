@@ -116,18 +116,27 @@
 
 	/* --- theme --- */
 
+	/* the system theme, unless the theme switch set data-theme on the root */
 	.dark-only {
 		display: none;
 	}
 
 	@media (prefers-color-scheme: dark) {
-		.light-only {
+		:global(:root:not([data-theme='light'])) .light-only {
 			display: none;
 		}
 
-		.dark-only {
+		:global(:root:not([data-theme='light'])) .dark-only {
 			display: block;
 		}
+	}
+
+	:global(:root[data-theme='dark']) .light-only {
+		display: none;
+	}
+
+	:global(:root[data-theme='dark']) .dark-only {
+		display: block;
 	}
 
 	/* === placeholders === */

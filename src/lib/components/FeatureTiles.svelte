@@ -96,7 +96,7 @@
 	const Languages = ['English', 'Deutsch', 'Čeština', 'Français', 'Español', 'Polski', 'Türkçe'];
 </script>
 
-<section class="features" aria-labelledby="features-title">
+<section class="features" id="features" aria-labelledby="features-title">
 	<h2 id="features-title">What it does</h2>
 
 	<div class="grid">

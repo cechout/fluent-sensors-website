@@ -104,7 +104,6 @@
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 96px 24px 0;
-		scroll-margin-top: 24px;
 	}
 
 	h2 {

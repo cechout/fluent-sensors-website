@@ -1,5 +1,5 @@
-/* site-wide tokens on top of fluent-svelte/theme.css, which already switches light and dark through
-   prefers-color-scheme and carries the windows default accent (#0078d4, the app follows the system accent) */
+/* site-wide tokens on top of fluent-svelte/theme.css and its switchable layer in src/lib/fluent/theme.css,
+   which carry the windows default accent (#0078d4, the app follows the system accent) */
 
 /* === fonts === */
 
@@ -19,8 +19,25 @@
 
 /* === page === */
 
+/* color-scheme decides every light-dark() token; the theme switch narrows it with data-theme */
 :root {
+	--navbar-height: 56px;
 	color-scheme: light dark; /* scrollbars and native inputs follow the theme */
+	scroll-padding-top: calc(var(--navbar-height) + 16px); /* anchors land below the sticky bar */
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:root {
+		scroll-behavior: smooth;
+	}
 }
 
 body {

@@ -26,7 +26,7 @@
 	];
 </script>
 
-<section class="faq" aria-labelledby="faq-title">
+<section class="faq" id="faq" aria-labelledby="faq-title">
 	<h2 id="faq-title">Questions</h2>
 	<div class="list">
 		{#each Questions as item (item.question)}

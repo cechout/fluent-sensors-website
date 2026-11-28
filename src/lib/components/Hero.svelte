@@ -47,9 +47,11 @@
 </section>
 
 <style>
+	/* reaches up under the translucent navigation bar, so the glow starts at the top of the page */
 	.hero {
 		position: relative;
-		padding: 64px 24px 0;
+		margin-top: calc(var(--navbar-height) * -1);
+		padding: calc(var(--navbar-height) + 64px) 24px 0;
 	}
 
 	/* --- backdrop --- */
@@ -139,7 +141,7 @@
 
 	@media (max-width: 600px) {
 		.hero {
-			padding: 40px 16px 0;
+			padding: calc(var(--navbar-height) + 40px) 16px 0;
 		}
 
 		h1 {
