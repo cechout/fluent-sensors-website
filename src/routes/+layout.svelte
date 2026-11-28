@@ -1,6 +1,6 @@
 <script lang="ts">
 	import 'fluent-svelte/theme.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/icon.png';
 	import '#lib/styles/tokens.css';
 	import type { LayoutProps } from './$types';
 
