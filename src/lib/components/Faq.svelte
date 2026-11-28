@@ -1,6 +1,7 @@
 <script lang="ts">
 	// common questions, one expander each
 	import { Expander } from 'fluent-svelte';
+	import SectionHeader from '#lib/components/SectionHeader.svelte';
 
 	const Questions = [
 		{
@@ -27,7 +28,9 @@
 </script>
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
-	<h2 id="faq-title">Questions</h2>
+	<SectionHeader tag="Questions" title="Before you install." id="faq-title">
+		Why the app runs as administrator, what PawnIO is, and which download to pick.
+	</SectionHeader>
 	<div class="list">
 		{#each Questions as item (item.question)}
 			<Expander>
@@ -43,14 +46,6 @@
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 96px 24px 0;
-	}
-
-	h2 {
-		margin: 0 0 24px;
-		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
-		font-weight: 600;
-		line-height: 36px;
 	}
 
 	.list {

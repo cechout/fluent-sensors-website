@@ -4,6 +4,7 @@
 	import IconInstaller from '~icons/fluent/arrow-download-24-regular';
 	import IconPortable from '~icons/fluent/folder-zip-24-regular';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
+	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import {
 		AppRepositoryUrl,
 		InstallerUrl,
@@ -33,8 +34,8 @@
 </script>
 
 <section class="download" id="download" aria-labelledby="download-title">
-	<h2 id="download-title">Download</h2>
-	<p class="lead">
+	<SectionHeader tag="Download" title="Get Fluent Sensors." id="download-title">
+		Free, from the Microsoft Store or straight from GitHub.
 		{#if release}
 			Version {release.version}, released {releaseDate}.
 			<a href={release.url} target="_blank" rel="noopener">Release notes</a>
@@ -43,7 +44,7 @@
 				All releases on GitHub
 			</a>
 		{/if}
-	</p>
+	</SectionHeader>
 
 	<div class="channels">
 		<!--  microsoft store  -->
@@ -104,23 +105,6 @@
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 96px 24px 0;
-	}
-
-	h2 {
-		margin: 0;
-		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
-		font-weight: 600;
-		line-height: 36px;
-	}
-
-	.lead {
-		margin: 8px 0 24px;
-		color: var(--fds-text-secondary);
-	}
-
-	a {
-		color: var(--fds-accent-text-primary);
 	}
 
 	.channels {

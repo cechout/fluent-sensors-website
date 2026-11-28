@@ -10,6 +10,7 @@
 	import IconTranslate from '~icons/fluent/translate-24-regular';
 	import IconWidgetBoard from '~icons/fluent/apps-24-regular';
 	import IconWidgets from '~icons/fluent/window-ad-24-regular';
+	import SectionHeader from '#lib/components/SectionHeader.svelte';
 
 	interface Tile {
 		title: string;
@@ -97,7 +98,10 @@
 </script>
 
 <section class="features" id="features" aria-labelledby="features-title">
-	<h2 id="features-title">What it does</h2>
+	<SectionHeader tag="Features" title="Know what your PC is doing." id="features-title">
+		Read any sensor, keep the ones that matter in view, and let colors and limits tell you when
+		something runs hot.
+	</SectionHeader>
 
 	<div class="grid">
 		{#each Tiles as tile (tile.title)}
@@ -139,14 +143,6 @@
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 96px 24px 0;
-	}
-
-	h2 {
-		margin: 0 0 24px;
-		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
-		font-weight: 600;
-		line-height: 36px;
 	}
 
 	.grid {
