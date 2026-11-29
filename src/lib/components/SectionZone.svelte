@@ -29,8 +29,13 @@
 		border-bottom: 1px solid var(--fds-divider-stroke-default);
 	}
 
+	/* the layer color of windows, but softer than the official token: layer fill is 50 percent white
+	   over the page color in the light theme, which separates the strips more than this page wants */
 	.alternate {
-		background: var(--fds-layer-background-default);
+		background: light-dark(
+			color-mix(in srgb, #fff 30%, var(--fds-solid-background-base)),
+			color-mix(in srgb, #3a3a3a 20%, var(--fds-solid-background-base))
+		);
 	}
 
 	@media (max-width: 600px) {

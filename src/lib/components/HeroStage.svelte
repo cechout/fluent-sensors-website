@@ -10,7 +10,7 @@
 
 	// --- revisit: hero screenshots ---
 	// the slots stay empty until the screenshot session; each then gets a light and a dark still of the
-	// running app, taken at the native resolution of a 16:10 screen, and the layer positions in the
+	// running app, taken at the native resolution of a 16:9 screen, and the layer positions in the
 	// style block are tuned to them
 	const Wallpaper: Still = {};
 	const MainWindow: Still = {};
@@ -55,7 +55,7 @@
 		container-type: inline-size;
 		view-timeline: --stage block;
 		position: relative;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border-radius: 12px;
 		box-shadow: 0 16px 48px rgb(0 0 0 / 0.18);
@@ -156,7 +156,7 @@
 		aspect-ratio: 7 / 10;
 	}
 
-	/* the windows 11 taskbar, 48 px on a 1600 px tall screen at 150 % */
+	/* the windows 11 taskbar, 48 px on a 1080 px tall screen, close enough at the usual scalings */
 	.taskbar {
 		position: absolute;
 		right: 0;
@@ -188,11 +188,11 @@
 			}
 
 			.window {
-				--drift: 6%;
+				--drift: 9%;
 			}
 
 			.widget {
-				--drift: 14%;
+				--drift: 22%;
 			}
 		}
 	}

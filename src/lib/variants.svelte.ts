@@ -15,6 +15,15 @@ export const VariantGroups = [
 		]
 	},
 	{
+		key: 'heroButtons',
+		label: 'The two buttons in the hero',
+		options: [
+			['large', 'One size larger'],
+			['bold', 'Bold, same size'],
+			['both', 'Larger and bold']
+		]
+	},
+	{
 		key: 'tileGlow',
 		label: 'Glow in one tile',
 		options: [
@@ -34,20 +43,13 @@ export const VariantGroups = [
 		]
 	},
 	{
-		key: 'releaseRow',
-		label: 'The releases before this one',
+		key: 'communityLayout',
+		label: 'The community section',
 		options: [
-			['plate', 'A flat button each (WinUI)'],
-			['plain', 'Text only, no plate']
-		]
-	},
-	{
-		key: 'releaseGap',
-		label: 'Between a version and its date',
-		options: [
-			['leader', 'A dotted line'],
-			['closed', 'Nothing, the date follows the version'],
-			['open', 'The gap stays open']
+			['woven', 'A number in every tile'],
+			['band', 'A band under the tiles'],
+			['chips', 'Four chips under the lead'],
+			['card', 'One card of four numbers (Files)']
 		]
 	}
 ] as const;

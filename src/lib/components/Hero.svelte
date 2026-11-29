@@ -53,7 +53,7 @@
 
 		<!--  download buttons  -->
 		<!--  (store first; the github builds come with the notes on pawnio further down)  -->
-		<div class="actions">
+		<div class="actions size-{variants.heroButtons}">
 			<Button variant="accent" href={StoreUrl} target="_blank" rel="noopener">
 				<IconStore />Get it from Microsoft Store
 			</Button>
@@ -130,7 +130,7 @@
 		margin-top: 28px;
 	}
 
-	/* roomier than a standard winui button, but the same text size as everywhere */
+	/* roomier than a standard winui button; how much weight the two carry is a design variant */
 	.actions :global(.button) {
 		padding: 10px 24px 12px;
 	}
@@ -139,6 +139,24 @@
 		width: 16px;
 		height: 16px;
 		margin-right: 8px;
+	}
+
+	.size-large :global(.button),
+	.size-both :global(.button) {
+		padding: 12px 28px 14px;
+		font-size: var(--fds-body-large-font-size);
+		line-height: 24px;
+	}
+
+	.size-large :global(svg),
+	.size-both :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+
+	.size-bold :global(.button),
+	.size-both :global(.button) {
+		font-weight: 600;
 	}
 
 	/* --- facts --- */

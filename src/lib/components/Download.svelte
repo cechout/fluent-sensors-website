@@ -102,7 +102,6 @@
 	<div class="split">
 		<!--  the newest release, then the ones before it as stops on a line  -->
 		<article class="latest">
-			<span class="meta">Latest release</span>
 			{#if release}
 				<!--
 					revisit: release page
@@ -112,25 +111,27 @@
 				-->
 				<a class="headline" href={release.url} target="_blank" rel="noopener">
 					<span class="headline-text">
+						<span class="sub">Latest release</span>
 						<strong class="version">{release.version}</strong>
-						<span class="meta">Release notes · {releaseDate}</span>
+						<span class="sub">Release notes · {releaseDate}</span>
 					</span>
 					<IconChevron />
 				</a>
 			{:else}
+				<span class="sub">Latest release</span>
 				<strong class="version">GitHub</strong>
-				<span class="meta">The version is read at build time</span>
+				<span class="sub">The version is read at build time</span>
 			{/if}
 
 			{#if earlier.length}
-				<ol class="earlier row-{variants.releaseRow} gap-{variants.releaseGap}">
+				<ol class="earlier">
 					{#each earlier as item (item.version)}
 						<li>
 							<a href={item.url} target="_blank" rel="noopener">
 								<span class="dot" aria-hidden="true"></span>
 								<span>{item.version}</span>
 								<span class="leader" aria-hidden="true"></span>
-								<span class="meta">{shortDate(item.publishedAt)}</span>
+								<span class="sub">{shortDate(item.publishedAt)}</span>
 								<IconOpen />
 							</a>
 						</li>
@@ -213,6 +214,13 @@
 		display: none;
 	}
 
+	/* the grey lines of the release card; the caption size above stays with the channels, where it
+	   carries nothing but the version and the file size */
+	.sub {
+		color: var(--fds-text-tertiary);
+		font-size: var(--fds-body-font-size);
+	}
+
 	/* === the release card === */
 
 	.latest {
@@ -232,8 +240,8 @@
 		grid-template-columns: 1fr auto;
 		align-items: center;
 		gap: 12px;
-		margin: 0 -12px 8px;
-		padding: 6px 12px 10px;
+		margin: -12px -12px 8px;
+		padding: 12px;
 		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-text-primary);
 		text-decoration: none;
@@ -295,22 +303,31 @@
 		top: 50%;
 	}
 
+	/* a short piece past the last release, so the line stops short rather than ending on a dot */
 	.earlier li:last-child::before {
-		bottom: 50%;
+		bottom: calc(50% - 10px);
 	}
 
+	/* a flat winui button per release, reaching into the padding of the card like the one above */
 	.earlier a {
 		display: grid;
 		grid-template-columns: 9px auto 1fr auto 16px;
 		align-items: center;
 		gap: 10px;
-		padding: 6px 0;
+		margin: 0 -12px;
+		padding: 7px 12px;
+		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-text-primary);
 		text-decoration: none;
 	}
 
 	.earlier a:hover {
+		background: var(--fds-subtle-fill-secondary);
 		color: var(--fds-accent-text-primary);
+	}
+
+	.earlier a:active {
+		background: var(--fds-subtle-fill-tertiary);
 	}
 
 	.earlier a :global(svg) {
@@ -336,24 +353,8 @@
 		background: var(--fds-accent-default);
 	}
 
-	/* a flat winui button per release, reaching into the padding of the card like the one above */
-	.row-plate a {
-		margin: 0 -12px;
-		padding: 7px 12px;
-		border-radius: var(--fds-control-corner-radius);
-	}
-
-	.row-plate a:hover {
-		background: var(--fds-subtle-fill-secondary);
-	}
-
-	.row-plate a:active {
-		background: var(--fds-subtle-fill-tertiary);
-	}
-
-	/* what sits between a version and its date: a dotted line over the gap, nothing, or the date
-	   straight behind the version and the space after it */
-	.gap-leader .leader {
+	/* the dotted line that ties a version to its date */
+	.leader {
 		align-self: center;
 		height: 1px;
 		background: repeating-linear-gradient(
@@ -361,14 +362,6 @@
 			var(--fds-text-tertiary) 0 1px,
 			transparent 1px 4px
 		);
-	}
-
-	.gap-closed .leader {
-		order: 1;
-	}
-
-	.gap-closed a {
-		grid-template-columns: 9px auto auto 1fr 16px;
 	}
 
 	/* down at the bottom edge, however tall the card ends up beside the channels */

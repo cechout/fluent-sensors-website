@@ -1,11 +1,12 @@
 <script lang="ts">
-	// the community section: the numbers from github, then four equal tiles for sponsoring and the ways
+	// the community section: the numbers from github and four equal tiles for sponsoring and the ways
 	// to help with the app
-	import IconOpen from '~icons/fluent/open-16-regular';
+	// where the numbers go is a design variant: one per tile, a band under them, chips or a card
 	import IconCode from '~icons/fluent/code-24-regular';
-	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
+	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
 	import IconTranslate from '~icons/fluent/translate-24-regular';
+	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import TileGlow from '#lib/components/TileGlow.svelte';
 	import { AppLanguages } from '#lib/languages.ts';
@@ -24,42 +25,75 @@
 	// the heart color of the section, for the glow in the sponsor tile
 	const SponsorHue = '#d13654';
 
+	// each way carries the number that belongs to it, for the layout that puts one in every tile
 	const Ways = [
 		{
 			id: 'translate',
 			title: 'Help translate',
 			text: 'Bring the app to more people in their own language, on Crowdin.',
 			href: 'https://crowdin.com/project/fluent-sensors',
-			icon: IconTranslate
+			label: 'Crowdin',
+			icon: IconTranslate,
+			fact: 'languages'
 		},
 		{
 			id: 'code',
 			title: 'Contribute code',
 			text: 'Build the app from source and open a pull request.',
 			href: `${AppRepositoryUrl}/blob/main/.github/CONTRIBUTING.md`,
-			icon: IconCode
+			label: 'Contributing guide',
+			icon: IconCode,
+			fact: 'commits'
 		},
 		{
 			id: 'feedback',
 			title: 'Share feedback',
 			text: 'Report a bug or suggest an idea on GitHub.',
 			href: `${AppRepositoryUrl}/issues/new/choose`,
-			icon: IconFeedback
+			label: 'Open an issue',
+			icon: IconFeedback,
+			fact: 'downloads'
 		}
-	];
+	] as const;
 
+	let layout = $derived(variants.communityLayout);
+
+	// the long label carries a number standing on its own, the short one fits in a chip
 	let numbers = $derived(
 		facts
-			? [
-					{ value: facts.stars.toLocaleString('en-US'), label: 'stars on GitHub' },
-					{
-						value: facts.downloads.toLocaleString('en-US'),
-						label: 'downloads on GitHub'
+			? {
+					stars: {
+						value: facts.stars.toLocaleString('en-US'),
+						label: 'stars on GitHub',
+						short: 'stars'
 					},
-					{ value: `${facts.releases}`, label: 'releases so far' },
-					{ value: `${AppLanguages.length}`, label: 'languages' }
-				]
-			: []
+					downloads: {
+						value: facts.downloads.toLocaleString('en-US'),
+						label: 'downloads on GitHub',
+						short: 'downloads'
+					},
+					releases: {
+						value: `${facts.releases}`,
+						label: 'releases so far',
+						short: 'releases'
+					},
+					commits: {
+						value: facts.commits.toLocaleString('en-US'),
+						label: 'commits so far',
+						short: 'commits'
+					},
+					languages: {
+						value: `${AppLanguages.length}`,
+						label: 'languages',
+						short: 'languages'
+					}
+				}
+			: null
+	);
+
+	// the four that stand together; the tiles pick the one that fits them instead
+	let row = $derived(
+		numbers ? [numbers.stars, numbers.downloads, numbers.releases, numbers.languages] : []
 	);
 </script>
 
@@ -70,9 +104,18 @@
 			people who use it make every version better.
 		</SectionHeader>
 
-		{#if numbers.length}
-			<dl class="numbers">
-				{#each numbers as number (number.label)}
+		{#if row.length && layout === 'chips'}
+			<!--  the numbers as four chips, right under the lead  -->
+			<div class="chips">
+				{#each row as number (number.label)}
+					<span class="pill">{number.value} {number.short}</span>
+				{/each}
+			</div>
+		{/if}
+
+		{#if row.length && layout === 'card'}
+			<dl class="stats as-card">
+				{#each row as number (number.label)}
 					<div>
 						<dt>{number.label}</dt>
 						<dd>{number.value}</dd>
@@ -82,25 +125,52 @@
 		{/if}
 
 		<div class="four-tiles">
-			<a class="tile sponsor-tile" href={SponsorUrl} target="_blank" rel="noopener">
+			<article class="tile">
 				<TileGlow hue={SponsorHue} at={variants.tileGlow} fade={variants.tileGlowFade} />
-				<span class="heart"><IconHeart /></span>
+				{#if layout === 'woven' && numbers}
+					<div class="number">
+						<span class="value">{numbers.stars.value}</span>
+						<span>{numbers.stars.label}</span>
+					</div>
+				{:else}
+					<span class="heart"><IconHeart /></span>
+				{/if}
 				<strong>Sponsor</strong>
 				<span>
 					A hobby project of one developer. Sponsorships keep new versions coming.
 				</span>
-				<span class="go">GitHub Sponsors <IconOpen /></span>
-			</a>
+				<div class="go"><LinkButton href={SponsorUrl}>GitHub Sponsors</LinkButton></div>
+			</article>
 			{#each Ways as way (way.id)}
 				{@const Icon = way.icon}
-				<a class="tile" href={way.href} target="_blank" rel="noopener">
-					<span class="way-icon"><Icon /></span>
+				{@const number = numbers?.[way.fact]}
+				<article class="tile">
+					{#if layout === 'woven' && number}
+						<div class="number">
+							<span class="value">{number.value}</span>
+							<span>{number.label}</span>
+						</div>
+					{:else}
+						<span class="way-icon"><Icon /></span>
+					{/if}
 					<strong>{way.title}</strong>
 					<span>{way.text}</span>
-					<span class="go">Open <IconOpen /></span>
-				</a>
+					<div class="go"><LinkButton href={way.href}>{way.label}</LinkButton></div>
+				</article>
 			{/each}
 		</div>
+
+		{#if row.length && layout === 'band'}
+			<!--  the numbers as a quiet band under the tiles, two hairlines instead of a card  -->
+			<dl class="stats as-band">
+				{#each row as number (number.label)}
+					<div>
+						<dt>{number.label}</dt>
+						<dd>{number.value}</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
 	</div>
 </section>
 
@@ -111,34 +181,24 @@
 		padding: 96px 24px 0;
 	}
 
-	a {
-		color: inherit;
-		text-decoration: none;
-	}
+	/* === the numbers === */
 
-	/* --- the numbers --- */
-
-	.numbers {
+	/* four of them side by side; the card is the shape files uses, the band is a quiet line under the
+	   tiles instead of a block above them */
+	.stats {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
-		margin: 0 0 12px;
-		border: 1px solid var(--fds-card-stroke-default);
-		border-radius: var(--fds-overlay-corner-radius);
-		background: var(--fds-card-background-default);
+		margin: 0;
 	}
 
-	.numbers div {
+	.stats div {
 		display: flex;
 		flex-direction: column-reverse;
 		align-items: center;
 		padding: 20px 12px;
 	}
 
-	.numbers div + div {
-		border-left: 1px solid var(--fds-divider-stroke-default);
-	}
-
-	.numbers dd {
+	.stats dd {
 		margin: 0;
 		font-family: var(--fds-font-family-display);
 		font-size: var(--fds-title-font-size);
@@ -146,11 +206,37 @@
 		line-height: 36px;
 	}
 
-	.numbers dt {
+	.stats dt {
 		color: var(--fds-text-secondary);
 	}
 
-	/* --- the four tiles --- */
+	.as-card {
+		margin-bottom: 12px;
+		border: 1px solid var(--fds-card-stroke-default);
+		border-radius: var(--fds-overlay-corner-radius);
+		background: var(--fds-card-background-default);
+	}
+
+	.as-card div + div {
+		border-left: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.as-band {
+		margin-top: 24px;
+		border-top: 1px solid var(--fds-divider-stroke-default);
+		border-bottom: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	/* the same pill the section tags and the hero facts use */
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+
+	/* === the four tiles === */
 
 	.four-tiles {
 		display: grid;
@@ -158,7 +244,8 @@
 		gap: 12px;
 	}
 
-	/* isolated, so the glow of the sponsor tile lies over its background and under its text */
+	/* a tile is no button; the link inside it is the only thing to click
+	   isolated, so the glow of the sponsor tile lies over its background and under its text */
 	.tile {
 		position: relative;
 		display: flex;
@@ -169,10 +256,6 @@
 		border: 1px solid var(--fds-card-stroke-default);
 		border-radius: var(--fds-overlay-corner-radius);
 		background: var(--fds-card-background-default);
-	}
-
-	.tile:hover {
-		background: var(--fds-card-background-secondary);
 	}
 
 	.heart {
@@ -210,38 +293,46 @@
 		height: 24px;
 	}
 
+	/* the number of this one tile, where the icon sits in the other layouts */
+	.number {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		margin-bottom: 12px;
+	}
+
+	.value {
+		font-family: var(--fds-font-family-display);
+		font-size: var(--fds-title-font-size);
+		font-weight: 600;
+		line-height: 36px;
+	}
+
+	.number span:not(.value) {
+		color: var(--fds-text-secondary);
+	}
+
 	.tile strong {
 		font-size: var(--fds-body-large-font-size);
 		line-height: 24px;
 	}
 
-	.tile > span:not(.go, .heart, .way-icon) {
+	.tile > span:not(.heart, .way-icon) {
 		flex: 1;
 		color: var(--fds-text-secondary);
 	}
 
 	.go {
-		display: flex;
-		align-items: center;
-		gap: 4px;
 		margin-top: 12px;
-		color: var(--fds-accent-text-primary);
-		font-weight: 600;
-	}
-
-	/* the open glyph, because every one of these four leaves the site */
-	.go :global(svg) {
-		width: 16px;
-		height: 16px;
 	}
 
 	@media (max-width: 900px) {
-		.numbers,
+		.stats,
 		.four-tiles {
 			grid-template-columns: repeat(2, 1fr);
 		}
 
-		.numbers div:nth-child(3) {
+		.as-card div:nth-child(3) {
 			border-left: none;
 		}
 	}
@@ -251,11 +342,11 @@
 			padding: 64px 16px 0;
 		}
 
-		.numbers {
+		.stats {
 			grid-template-columns: 1fr;
 		}
 
-		.numbers div + div {
+		.as-card div + div {
 			border-top: 1px solid var(--fds-divider-stroke-default);
 			border-left: none;
 		}

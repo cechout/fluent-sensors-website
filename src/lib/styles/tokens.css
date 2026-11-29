@@ -23,7 +23,9 @@
 :root {
 	--navbar-height: 56px;
 	color-scheme: light dark; /* scrollbars and native inputs follow the theme */
-	scroll-padding-top: calc(var(--navbar-height) + 16px); /* anchors land below the sticky bar */
+	/* an anchor lands exactly at the lower edge of the sticky bar, so the strip it opens meets it
+	   flush and the divider above it disappears behind the bar */
+	scroll-padding-top: var(--navbar-height);
 }
 
 :root[data-theme='light'] {
