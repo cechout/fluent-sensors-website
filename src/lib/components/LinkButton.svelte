@@ -1,12 +1,10 @@
 <script lang="ts">
-	// a link that says where it goes: an arrow while it stays on the site, the open glyph when it
-	// leaves it; the shape is a design variant
-	// the glyph follows the address, so a link that moves onto a page of this site later changes by
-	// itself
+	// a link that says where it goes: the chevron on this site, the open glyph when it leaves it
+	// the shape is the hyperlink button of winui, a plate that fills under the pointer
 	import type { Snippet } from 'svelte';
-	import IconInside from '~icons/fluent/arrow-right-16-regular';
 	import IconOutside from '~icons/fluent/open-16-regular';
-	import { variants } from '#lib/variants.svelte.ts';
+	import IconInside from '~icons/fluent/chevron-right-16-regular';
+	import { leavesSite } from '#lib/links.ts';
 
 	interface Props {
 		href: string;
@@ -15,12 +13,11 @@
 
 	let { href, children }: Props = $props();
 
-	let outside = $derived(!href.startsWith('/') && !href.startsWith('#'));
+	let outside = $derived(leavesSite(href));
 </script>
 
 <a
-	class="link style-{variants.linkStyle}"
-	class:outside
+	class="link"
 	{href}
 	target={outside ? '_blank' : undefined}
 	rel={outside ? 'noopener' : undefined}
@@ -34,10 +31,14 @@
 </a>
 
 <style>
+	/* pulled back by its own padding, so the text keeps the line it sits on */
 	.link {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
+		margin-left: -12px;
+		padding: 5px 12px 7px;
+		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-accent-text-primary);
 		font-weight: 600;
 		text-decoration: none;
@@ -48,38 +49,17 @@
 		height: 16px;
 	}
 
-	.link:focus-visible {
-		outline: 2px solid var(--fds-focus-stroke-outer);
-		outline-offset: 1px;
-	}
-
-	/* text and glyph, nothing behind them; the arrow steps forward under the pointer */
-	.style-plain:hover {
-		text-decoration: underline;
-	}
-
-	.style-plain:not(.outside) :global(svg) {
-		transition: transform 167ms; /* fast duration of winui */
-	}
-
-	.style-plain:not(.outside):hover :global(svg) {
-		transform: translateX(3px);
-	}
-
-	/* the hyperlink button of winui: a plate that fills under the pointer, pulled back by its own
-	   padding so the text keeps the line it sits on */
-	.style-plate {
-		margin-left: -11px;
-		padding: 5px 11px 7px;
-		border-radius: var(--fds-control-corner-radius);
-	}
-
-	.style-plate:hover {
+	.link:hover {
 		background: var(--fds-subtle-fill-secondary);
 	}
 
-	.style-plate:active {
+	.link:active {
 		background: var(--fds-subtle-fill-tertiary);
 		color: var(--fds-accent-text-secondary);
+	}
+
+	.link:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 1px;
 	}
 </style>

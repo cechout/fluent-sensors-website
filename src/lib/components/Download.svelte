@@ -4,7 +4,9 @@
 	import type { Component } from 'svelte';
 	import { Button, InfoBar } from 'fluent-svelte';
 	import IconInstaller from '~icons/fluent/arrow-download-24-regular';
+	import IconChevron from '~icons/fluent/chevron-right-20-regular';
 	import IconPortable from '~icons/fluent/folder-zip-24-regular';
+	import IconOpen from '~icons/fluent/open-16-regular';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
@@ -71,7 +73,7 @@
 		}
 	]);
 
-	// the ones before the newest; four of them, the line runs out under the last
+	// the ones before the newest; four of them, the line ends on the last
 	let earlier = $derived(history.slice(1, 5));
 
 	function facts(asset?: ReleaseAsset) {
@@ -102,37 +104,38 @@
 		<article class="latest">
 			<span class="meta">Latest release</span>
 			{#if release}
-				<strong class="version">{release.version}</strong>
-				<span class="meta">{releaseDate}</span>
 				<!--
 					revisit: release page
-					the notes live on github until the blog (M3) gives every release a page of this
-					site; the link then points there and turns into an inside link by itself
+					every release gets a page of this site with the blog (M3), and these links point
+					there; until then they go to github, while the newest one already carries the
+					chevron of a link that stays on the site
 				-->
-				<LinkButton href={release.url}>Release notes</LinkButton>
+				<a class="headline" href={release.url} target="_blank" rel="noopener">
+					<span class="headline-text">
+						<strong class="version">{release.version}</strong>
+						<span class="meta">Release notes · {releaseDate}</span>
+					</span>
+					<IconChevron />
+				</a>
 			{:else}
 				<strong class="version">GitHub</strong>
 				<span class="meta">The version is read at build time</span>
 			{/if}
 
 			{#if earlier.length}
-				<ol class="earlier">
+				<ol class="earlier row-{variants.releaseRow} gap-{variants.releaseGap}">
 					{#each earlier as item (item.version)}
 						<li>
 							<a href={item.url} target="_blank" rel="noopener">
 								<span class="dot" aria-hidden="true"></span>
 								<span>{item.version}</span>
+								<span class="leader" aria-hidden="true"></span>
 								<span class="meta">{shortDate(item.publishedAt)}</span>
+								<IconOpen />
 							</a>
 						</li>
 					{/each}
 				</ol>
-				<!--  the line does not stop, it runs out  -->
-				<div class="tail" aria-hidden="true">
-					<span></span>
-					<span></span>
-					<span></span>
-				</div>
 			{/if}
 
 			<div class="all">
@@ -215,12 +218,47 @@
 	.latest {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		gap: 4px;
+		gap: 2px;
 		padding: 20px;
 		border: 1px solid var(--fds-card-stroke-default);
 		border-radius: var(--fds-overlay-corner-radius);
 		background: var(--fds-card-background-default);
+	}
+
+	/* the newest release over the width of the card, a flat winui button pulled back by its own
+	   padding so the version keeps the line of the label above it */
+	.headline {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 12px;
+		margin: 0 -12px 8px;
+		padding: 6px 12px 10px;
+		border-radius: var(--fds-control-corner-radius);
+		color: var(--fds-text-primary);
+		text-decoration: none;
+	}
+
+	.headline:hover {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.headline:active {
+		background: var(--fds-subtle-fill-tertiary);
+	}
+
+	.headline-text {
+		display: grid;
+	}
+
+	.headline :global(svg) {
+		width: 20px;
+		height: 20px;
+		color: var(--fds-text-tertiary);
+	}
+
+	.headline:hover :global(svg) {
+		color: var(--fds-accent-text-primary);
 	}
 
 	.version {
@@ -232,16 +270,20 @@
 
 	/* the releases before this one, each a stop on one line */
 	.earlier {
-		position: relative;
 		width: 100%;
-		margin: 12px 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.earlier::before {
+	.earlier li {
+		position: relative;
+	}
+
+	/* the line runs from the first dot to the last, whatever the rows measure */
+	.earlier li::before {
 		position: absolute;
-		top: 15px;
+		top: 0;
 		bottom: 0;
 		left: 4px;
 		width: 1px;
@@ -249,17 +291,35 @@
 		content: '';
 	}
 
+	.earlier li:first-child::before {
+		top: 50%;
+	}
+
+	.earlier li:last-child::before {
+		bottom: 50%;
+	}
+
 	.earlier a {
 		display: grid;
-		grid-template-columns: 9px 1fr auto;
+		grid-template-columns: 9px auto 1fr auto 16px;
 		align-items: center;
-		gap: 12px;
-		padding: 5px 0;
+		gap: 10px;
+		padding: 6px 0;
 		color: var(--fds-text-primary);
 		text-decoration: none;
 	}
 
 	.earlier a:hover {
+		color: var(--fds-accent-text-primary);
+	}
+
+	.earlier a :global(svg) {
+		width: 16px;
+		height: 16px;
+		color: var(--fds-text-tertiary);
+	}
+
+	.earlier a:hover :global(svg) {
 		color: var(--fds-accent-text-primary);
 	}
 
@@ -276,36 +336,45 @@
 		background: var(--fds-accent-default);
 	}
 
-	/* three dots under the last stop, each one fainter than the one above it */
-	.tail {
-		display: grid;
-		grid-template-columns: 9px;
-		justify-items: center;
-		gap: 5px;
-		padding-top: 6px;
+	/* a flat winui button per release, reaching into the padding of the card like the one above */
+	.row-plate a {
+		margin: 0 -12px;
+		padding: 7px 12px;
+		border-radius: var(--fds-control-corner-radius);
 	}
 
-	.tail span {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--fds-accent-default);
+	.row-plate a:hover {
+		background: var(--fds-subtle-fill-secondary);
 	}
 
-	.tail span:nth-child(1) {
-		opacity: 0.4;
+	.row-plate a:active {
+		background: var(--fds-subtle-fill-tertiary);
 	}
 
-	.tail span:nth-child(2) {
-		opacity: 0.22;
+	/* what sits between a version and its date: a dotted line over the gap, nothing, or the date
+	   straight behind the version and the space after it */
+	.gap-leader .leader {
+		align-self: center;
+		height: 1px;
+		background: repeating-linear-gradient(
+			to right,
+			var(--fds-text-tertiary) 0 1px,
+			transparent 1px 4px
+		);
 	}
 
-	.tail span:nth-child(3) {
-		opacity: 0.1;
+	.gap-closed .leader {
+		order: 1;
 	}
 
+	.gap-closed a {
+		grid-template-columns: 9px auto auto 1fr 16px;
+	}
+
+	/* down at the bottom edge, however tall the card ends up beside the channels */
 	.all {
-		margin-top: 16px;
+		margin-top: auto;
+		padding-top: 12px;
 	}
 
 	/* === the channels === */

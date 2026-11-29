@@ -34,11 +34,20 @@ export const VariantGroups = [
 		]
 	},
 	{
-		key: 'linkStyle',
-		label: 'Link buttons',
+		key: 'releaseRow',
+		label: 'The releases before this one',
 		options: [
-			['plain', 'Text and glyph'],
-			['plate', 'Hyperlink button (WinUI)']
+			['plate', 'A flat button each (WinUI)'],
+			['plain', 'Text only, no plate']
+		]
+	},
+	{
+		key: 'releaseGap',
+		label: 'Between a version and its date',
+		options: [
+			['leader', 'A dotted line'],
+			['closed', 'Nothing, the date follows the version'],
+			['open', 'The gap stays open']
 		]
 	}
 ] as const;
