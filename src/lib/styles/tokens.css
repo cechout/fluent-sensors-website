@@ -48,3 +48,42 @@ body {
 	font-size: var(--fds-body-font-size);
 	line-height: 20px; /* body text ramp of winui, 14 over 20 */
 }
+
+/* === pills === */
+
+/* every pill on the page: the section tags, the hero facts and the chips in the tiles
+   the border is the one of the standard winui button; fluent-svelte gives it
+   border-color: var(--fds-control-border-default), a four value shorthand whose bottom edge is a step
+   darker, and background-clip: padding-box so the fill does not bleed into that edge
+   padding follows the button ramp as well, 4px over 6px by 11px */
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 11px 6px;
+	border: 1px solid;
+	border-color: var(--fds-control-border-default);
+	border-radius: 999px;
+	background-color: var(--fds-control-fill-default);
+	background-clip: padding-box;
+	color: var(--fds-text-primary);
+	font-size: var(--fds-body-font-size);
+	line-height: 20px;
+	text-decoration: none;
+}
+
+/* a pill that is a link or a button */
+.pill-action:hover {
+	background-color: var(--fds-control-fill-secondary);
+}
+
+.pill-action:active {
+	border-color: var(--fds-control-stroke-default);
+	background-color: var(--fds-control-fill-tertiary);
+	color: var(--fds-text-secondary);
+}
+
+.pill-action:focus-visible {
+	outline: 2px solid var(--fds-focus-stroke-outer);
+	outline-offset: 1px;
+}

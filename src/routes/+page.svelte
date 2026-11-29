@@ -21,9 +21,9 @@
 
 <main>
 	<Hero release={data.release} facts={data.facts} />
-	<!--  each section on its strip; the hues color the glows of that background variant  -->
-	<SectionZone hue="#44b248"><FeatureTiles /></SectionZone>
-	<SectionZone hue="#d13654" alternate><GetInvolved facts={data.facts} /></SectionZone>
-	<SectionZone hue="#0078d4"><Download release={data.release} /></SectionZone>
-	<SectionZone hue="#ba93fb" alternate><Faq /></SectionZone>
+	<!--  each section on its own strip  -->
+	<SectionZone><FeatureTiles /></SectionZone>
+	<SectionZone alternate><GetInvolved facts={data.facts} /></SectionZone>
+	<SectionZone><Download release={data.release} /></SectionZone>
+	<SectionZone alternate><Faq /></SectionZone>
 </main>

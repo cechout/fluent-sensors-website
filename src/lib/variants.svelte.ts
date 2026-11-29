@@ -8,22 +8,20 @@
 export const VariantGroups = [
 	{
 		key: 'heroBackground',
-		label: 'Hero background',
+		label: 'Hero glow',
 		options: [
-			['glow', 'Soft glow, still'],
-			['drift', 'Drifting glow (Files)'],
-			['waves', 'Flowing lines (FluentFlyout)'],
-			['traces', 'Live sensor graph'],
-			['wall', 'Wall of sensor cards (iStat Menus)']
+			['sheet', 'Diagonal sheet (Files)'],
+			['curtain', 'Curtain across the width'],
+			['center', 'Only the middle']
 		]
 	},
 	{
 		key: 'heroFacts',
 		label: 'Hero facts',
 		options: [
-			['version', 'Version line'],
-			['pills', 'Fact pills (FluentFlyout)'],
-			['announce', 'Whats new pill and a fact line']
+			['pills', 'Fact pills'],
+			['strip', 'One bar with dividers'],
+			['stats', 'Large numbers, no box']
 		]
 	},
 	{
@@ -36,40 +34,39 @@ export const VariantGroups = [
 		]
 	},
 	{
-		key: 'community',
-		label: 'Community',
-		options: [
-			['cards', 'Two cards (Files)'],
-			['facts', 'Numbers, then four tiles'],
-			['bento', 'Sponsor banner and three tiles'],
-			['band', 'Own band, list beside']
-		]
-	},
-	{
 		key: 'sectionBackground',
 		label: 'Section backgrounds',
 		options: [
 			['plain', 'One background'],
 			['bands', 'Alternating layers'],
-			['glows', 'A glow per section'],
 			['circuit', 'Circuit traces']
 		]
 	},
 	{
-		key: 'tileHover',
-		label: 'Tile hover',
+		key: 'tileGlow',
+		label: 'Glow in one tile',
 		options: [
-			['none', 'None'],
-			['reveal', 'Reveal light (Windows 10)']
+			['corner', 'Top left'],
+			['top', 'Top middle'],
+			['bottom', 'Bottom middle'],
+			['none', 'None']
 		]
 	},
 	{
-		key: 'tileClick',
-		label: 'Tile click',
+		key: 'tileLayout',
+		label: 'Feature grid',
 		options: [
-			['none', 'None'],
-			['expand', 'Grows to the full row'],
-			['dialog', 'Opens a dialog']
+			['bento', 'Graphs tall, taskbar beside'],
+			['flow', 'Taskbar across the top'],
+			['frame', 'Taskbar top left, graphs right']
+		]
+	},
+	{
+		key: 'faqLayout',
+		label: 'Questions',
+		options: [
+			['narrow', 'One column, narrow'],
+			['columns', 'Two columns']
 		]
 	}
 ] as const;

@@ -21,7 +21,7 @@
 	{/if}
 
 	<div class="heading">
-		<span class="tag">
+		<span class="tag" class:pill={variants.sectionHeader === 'pill'}>
 			{#if variants.sectionHeader === 'split' && Icon}<Icon />{/if}{tag}
 		</span>
 		<h2 {id}>{title}</h2>
@@ -47,13 +47,16 @@
 		align-items: center;
 	}
 
+	/* the centered variant wears the shared pill, with the border of a standard winui button */
 	.tag {
 		margin-bottom: 12px;
-		padding: 4px 16px;
-		border-radius: 999px;
-		background: var(--fds-subtle-fill-secondary);
 		color: var(--fds-text-secondary);
 		font-weight: 600;
+	}
+
+	.tag.pill {
+		padding-right: 15px;
+		padding-left: 15px;
 	}
 
 	h2 {
@@ -105,8 +108,6 @@
 
 	.icon .tag {
 		margin-bottom: 4px;
-		padding: 0;
-		background: none;
 		color: var(--fds-accent-text-primary);
 	}
 
@@ -130,8 +131,6 @@
 		align-items: center;
 		gap: 8px;
 		margin-bottom: 8px;
-		padding: 0;
-		background: none;
 		color: var(--fds-accent-text-primary);
 	}
 

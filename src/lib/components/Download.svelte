@@ -5,13 +5,15 @@
 	import IconPortable from '~icons/fluent/folder-zip-24-regular';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
+	import TileGlow from '#lib/components/TileGlow.svelte';
 	import {
 		AppRepositoryUrl,
 		InstallerUrl,
-		StoreUrl,
 		type LatestRelease,
-		type ReleaseAsset
+		type ReleaseAsset,
+		StoreUrl
 	} from '#lib/releases.ts';
+	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Props {
 		release: LatestRelease | null;
@@ -52,8 +54,9 @@
 	</SectionHeader>
 
 	<div class="channels">
-		<!--  microsoft store  -->
+		<!--  microsoft store, the way most people should take it  -->
 		<article class="channel">
+			<TileGlow hue="var(--fds-accent-default)" at={variants.tileGlow} />
 			<span class="channel-icon"><IconStore /></span>
 			<h3>Microsoft Store</h3>
 			<p>
@@ -118,8 +121,11 @@
 		gap: 12px;
 	}
 
+	/* isolated, so the glow of the store card lies over its background and under its text */
 	.channel {
+		position: relative;
 		display: flex;
+		isolation: isolate;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 4px;

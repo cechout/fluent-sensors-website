@@ -1,24 +1,21 @@
 <script lang="ts">
 	// the full-width strip behind one section of the one-pager, in one of the design variants: plain, a
-	// layer on every second strip, a glow in the color of the section, or faint circuit traces
+	// layer on every second strip, or faint circuit traces
 	import type { Snippet } from 'svelte';
 	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Props {
-		hue: string; // glow color of the section
 		alternate?: boolean; // every second strip; takes the layer and the traces
 		children: Snippet;
 	}
 
-	let { hue, alternate = false, children }: Props = $props();
+	let { alternate = false, children }: Props = $props();
 	const uid = $props.id();
 	const patternId = `circuit-${uid}`;
 </script>
 
-<div class="zone {variants.sectionBackground}" class:alternate style:--hue={hue}>
-	{#if variants.sectionBackground === 'glows'}
-		<div class="glow" aria-hidden="true"></div>
-	{:else if variants.sectionBackground === 'circuit' && alternate}
+<div class="zone {variants.sectionBackground}" class:alternate>
+	{#if variants.sectionBackground === 'circuit' && alternate}
 		<!--  traces and vias that meet across the tile edges, so the pattern runs on  -->
 		<svg class="traces" aria-hidden="true">
 			<defs>
@@ -73,27 +70,6 @@
 	.bands.alternate {
 		border-block: 1px solid var(--fds-card-stroke-default);
 		background: var(--fds-layer-background-default);
-	}
-
-	/* === glows === */
-
-	.glow {
-		position: absolute;
-		top: 24px;
-		left: 50%;
-		z-index: -1;
-		width: min(1100px, 100%);
-		height: 560px;
-		transform: translateX(-50%);
-		background: radial-gradient(
-			50% 50% at 50% 35%,
-			light-dark(
-				color-mix(in srgb, var(--hue) 16%, transparent),
-				color-mix(in srgb, var(--hue) 20%, transparent)
-			),
-			transparent
-		);
-		pointer-events: none;
 	}
 
 	/* === circuit === */

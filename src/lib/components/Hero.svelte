@@ -1,13 +1,15 @@
 <script lang="ts">
-	// top of the start page: name, pitch and the store button over a soft glow, the app on a desktop below
+	// top of the start page: name, pitch and the store button over the glow, the app on a desktop below
 	import { Button } from 'fluent-svelte';
-	import IconArrow from '~icons/fluent/arrow-right-16-regular';
+	import IconFree from '~icons/fluent/checkmark-circle-20-regular';
+	import IconDownloads from '~icons/fluent/arrow-download-20-regular';
 	import IconStar from '~icons/fluent/star-20-filled';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
+	import IconVersion from '~icons/fluent/tag-20-regular';
 	import appIcon from '#lib/assets/icon.png';
 	import HeroBackdrop from '#lib/components/HeroBackdrop.svelte';
 	import HeroStage from '#lib/components/HeroStage.svelte';
-	import { AppRepositoryUrl, StoreUrl, type LatestRelease } from '#lib/releases.ts';
+	import { AppRepositoryUrl, type LatestRelease, StoreUrl } from '#lib/releases.ts';
 	import { compactCount, type RepositoryFacts } from '#lib/repository.ts';
 	import { variants } from '#lib/variants.svelte.ts';
 
@@ -17,6 +19,31 @@
 	}
 
 	let { release, facts }: Props = $props();
+
+	// the same four facts in every variant, so only their shape differs
+	let factList = $derived(
+		[
+			release && {
+				icon: IconVersion,
+				value: release.version,
+				label: 'Latest version',
+				href: release.url
+			},
+			facts && {
+				icon: IconDownloads,
+				value: compactCount(facts.downloads),
+				label: 'Downloads on GitHub',
+				href: `${AppRepositoryUrl}/releases`
+			},
+			facts && {
+				icon: IconStar,
+				value: compactCount(facts.stars),
+				label: 'Stars on GitHub',
+				href: `${AppRepositoryUrl}/stargazers`
+			},
+			{ icon: IconFree, value: 'MIT', label: 'Free and open source', href: null }
+		].filter((fact) => fact !== null)
+	);
 </script>
 
 <section class="hero">
@@ -24,13 +51,6 @@
 
 	<!--  name and pitch  -->
 	<div class="intro">
-		{#if variants.heroFacts === 'announce' && release}
-			<a class="announce" href={release.url} target="_blank" rel="noopener">
-				<span class="badge">New</span>
-				Whats new in {release.version}
-				<IconArrow />
-			</a>
-		{/if}
 		<img class="icon" src={appIcon} alt="" width="72" height="72" />
 		<h1>Fluent Sensors</h1>
 		<p class="pitch">Every sensor of your PC, in a native Windows 11 app.</p>
@@ -47,41 +67,60 @@
 			</Button>
 			<Button href="#download">Installer and portable</Button>
 		</div>
-		<!--  facts: the version, or numbers from github in pills or one line  -->
+
+		<!--  the numbers from github, in one of the design variants  -->
 		{#if variants.heroFacts === 'pills'}
-			<ul class="pills">
-				{#if release}
+			<!--  a pill per fact, the number on a stronger fill  -->
+			<ul class="facts pills">
+				{#each factList as fact (fact.label)}
 					<li>
-						<a href={release.url} target="_blank" rel="noopener">
-							<b>{release.version}</b><span>Latest version</span>
-						</a>
+						{#if fact.href}
+							<a
+								class="pill pill-action"
+								href={fact.href}
+								target="_blank"
+								rel="noopener"
+							>
+								<b>{fact.value}</b><span>{fact.label}</span>
+							</a>
+						{:else}
+							<span class="pill"><b>{fact.value}</b><span>{fact.label}</span></span>
+						{/if}
 					</li>
-				{/if}
-				{#if facts}
-					<li>
-						<a href="{AppRepositoryUrl}/releases" target="_blank" rel="noopener">
-							<b>{compactCount(facts.downloads)}</b><span>Downloads on GitHub</span>
-						</a>
-					</li>
-					<li>
-						<a href="{AppRepositoryUrl}/stargazers" target="_blank" rel="noopener">
-							<b>{compactCount(facts.stars)}</b><span>GitHub stars</span>
-						</a>
-					</li>
-				{/if}
-				<li><span class="plain">Free and open source</span></li>
+				{/each}
 			</ul>
-		{:else if variants.heroFacts === 'announce'}
-			{#if facts}
-				<p class="fact-line">
-					<IconStar />
-					{facts.stars} stars on GitHub · {facts.downloads.toLocaleString('en-US')} downloads
-					·
-					{facts.releases} releases · MIT license
-				</p>
-			{/if}
-		{:else if release}
-			<p class="version">Version {release.version}</p>
+		{:else if variants.heroFacts === 'strip'}
+			<!--  all four in one bar with dividers, like a winui command bar  -->
+			<ul class="facts strip">
+				{#each factList as fact (fact.label)}
+					{@const Icon = fact.icon}
+					<li>
+						{#if fact.href}
+							<a href={fact.href} target="_blank" rel="noopener">
+								<Icon /><b>{fact.value}</b>{fact.label}
+							</a>
+						{:else}
+							<span><Icon /><b>{fact.value}</b>{fact.label}</span>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<!--  large numbers on the page itself, no container around them  -->
+			<dl class="facts stats">
+				{#each factList as fact (fact.label)}
+					<div>
+						<dd>
+							{#if fact.href}
+								<a href={fact.href} target="_blank" rel="noopener">{fact.value}</a>
+							{:else}
+								{fact.value}
+							{/if}
+						</dd>
+						<dt>{fact.label}</dt>
+					</div>
+				{/each}
+			</dl>
 		{/if}
 	</div>
 
@@ -148,100 +187,118 @@
 		margin-right: 8px;
 	}
 
-	.version {
-		margin: 8px 0 0;
-		color: var(--fds-text-tertiary);
-		font-size: var(--fds-caption-font-size);
-	}
-
 	/* --- facts --- */
 
-	/* a number and its label in one pill, the number on a stronger fill */
-	.pills {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 8px;
+	.facts {
 		margin: 24px 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.pills a,
-	.pills .plain {
-		display: flex;
-		overflow: hidden;
-		border: 1px solid var(--fds-card-stroke-default);
-		border-radius: 999px;
-		background: var(--fds-card-background-default);
-		color: var(--fds-text-secondary);
+	.facts a {
+		color: inherit;
 		text-decoration: none;
 	}
 
-	.pills a:hover {
-		border-color: var(--fds-control-stroke-default);
-		background: var(--fds-card-background-secondary);
+	/* === pills === */
+
+	/* the pill carries the border; the two halves split its padding between them */
+	.pills {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.pills .pill {
+		overflow: hidden;
+		padding: 0;
+		color: var(--fds-text-secondary);
 	}
 
 	.pills b {
-		padding: 4px 10px 4px 14px;
+		padding: 4px 10px 6px 14px;
 		background: var(--fds-subtle-fill-secondary);
 		color: var(--fds-text-primary);
 		font-weight: 600;
 	}
 
-	.pills span {
-		padding: 4px 14px 4px 10px;
+	.pills .pill > span {
+		padding: 4px 14px 6px 10px;
 	}
 
-	.pills .plain {
-		padding: 4px 14px;
+	/* === strip === */
+
+	/* one bar for all of them, hairlines between; it wraps to two lines on a narrow screen */
+	.strip {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		border: 1px solid;
+		border-color: var(--fds-control-border-default);
+		border-radius: 999px;
+		background-color: var(--fds-control-fill-default);
+		background-clip: padding-box;
+		color: var(--fds-text-secondary);
 	}
 
-	.announce {
+	.strip li + li {
+		border-left: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.strip a,
+	.strip span {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		margin-bottom: 24px;
-		padding: 4px 12px 4px 4px;
-		border: 1px solid var(--fds-card-stroke-default);
-		border-radius: 999px;
-		background: var(--fds-card-background-default);
+		gap: 6px;
+		padding: 6px 16px 8px;
+	}
+
+	.strip a:hover {
 		color: var(--fds-text-primary);
-		text-decoration: none;
 	}
 
-	.announce:hover {
-		background: var(--fds-card-background-secondary);
-	}
-
-	.badge {
-		padding: 2px 10px;
-		border-radius: 999px;
-		background: var(--fds-accent-default);
-		color: var(--fds-text-on-accent-primary);
-		font-size: var(--fds-caption-font-size);
+	.strip b {
+		color: var(--fds-text-primary);
 		font-weight: 600;
 	}
 
-	.announce :global(svg) {
+	.strip :global(svg) {
 		width: 16px;
 		height: 16px;
-		color: var(--fds-text-secondary);
+		color: var(--fds-text-tertiary);
 	}
 
-	/* plain text with the star inline, so a narrow screen wraps it like a sentence */
-	.fact-line {
-		margin: 16px 0 0;
-		color: var(--fds-text-secondary);
+	/* === stats === */
+
+	/* the number large in the display font, the label small below it */
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 8px;
+		margin-top: 28px;
 	}
 
-	.fact-line :global(svg) {
-		width: 16px;
-		height: 16px;
-		margin-right: 4px;
-		vertical-align: -3px;
-		color: #e7ac2a; /* electrical yellow of the app palette */
+	.stats div {
+		padding: 0 20px;
+	}
+
+	.stats div + div {
+		border-left: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.stats dd {
+		margin: 0;
+		font-family: var(--fds-font-family-display);
+		font-size: var(--fds-title-font-size);
+		font-weight: 600;
+		line-height: 36px;
+	}
+
+	.stats dt {
+		color: var(--fds-text-secondary);
+		font-size: var(--fds-caption-font-size);
 	}
 
 	/* --- stage --- */
@@ -260,6 +317,14 @@
 
 		h1 {
 			font-size: var(--fds-title-large-font-size);
+		}
+
+		.strip li + li {
+			border-left: none;
+		}
+
+		.stats div {
+			padding: 0 12px;
 		}
 
 		.stage {
