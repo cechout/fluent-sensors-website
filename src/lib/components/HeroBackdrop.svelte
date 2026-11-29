@@ -65,10 +65,13 @@
 
 	/* === sheet === */
 
-	/* one diagonal wash, green through teal into the accent blue and out into the page color, the way
-	   files.community paints its hero; the hue swings the whole sheet at once, so the color moves
-	   without anything moving on the page
-	   the mask holds it back under the navigation bar and lets it go over the upper half of the picture */
+	/* one diagonal wash, green through teal into the accent blue and out into the page color; the hue
+	   swings the whole sheet at once, so the color moves without anything moving on the page
+	   the mask holds it back under the navigation bar and lets it go over the upper half of the picture
+
+	   the recipe is the hero wash of the Files website, rule #hero-section .rainbow-background, used
+	   under the MIT license, copyright Files Community: https://github.com/files-community/Website
+	   ours carries the colors of this app, runs weaker and fades out higher up */
 	.sheet {
 		background: linear-gradient(
 			to bottom right,

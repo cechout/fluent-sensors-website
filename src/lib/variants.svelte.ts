@@ -23,6 +23,24 @@ export const VariantGroups = [
 			['bottom', 'Bottom middle'],
 			['none', 'None']
 		]
+	},
+	{
+		key: 'tileGlowFade',
+		label: 'How far the tile glow carries',
+		options: [
+			['tail', 'A few percent to the end'],
+			['even', 'Even ramp over the card'],
+			['out', 'Out before the end (Files)']
+		]
+	},
+	{
+		key: 'downloadLayout',
+		label: 'Download section',
+		options: [
+			['split', 'Release card beside the channels'],
+			['channels', 'Three channels, facts inside'],
+			['timeline', 'Three channels over a release rail']
+		]
 	}
 ] as const;
 

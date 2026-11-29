@@ -69,3 +69,61 @@ export async function loadLatestRelease(
 		return null;
 	}
 }
+
+// === release history ===
+
+export interface ReleaseSummary {
+	version: string; // without the leading v
+	publishedAt: string;
+	url: string;
+}
+
+// the dev server loads the page on every request; one answer per ten minutes keeps it under the rate
+// limit of github (60 calls an hour without a token)
+const CacheMs = 10 * 60 * 1000;
+let cached: { at: number; releases: Promise<ReleaseSummary[]> } | undefined;
+
+// the newest published releases for the rail in the download section, newest first; drafts and
+// prereleases are left out, the same rule the in-app updater and the blog follow
+//
+// empty when github cannot be reached, so an offline build still renders; the rail is then left out
+// https://docs.github.com/en/rest/releases/releases#list-releases
+export function loadReleaseHistory(
+	fetch: typeof globalThis.fetch,
+	token?: string
+): Promise<ReleaseSummary[]> {
+	if (cached && Date.now() - cached.at < CacheMs) return cached.releases;
+	cached = { at: Date.now(), releases: fetchHistory(fetch, token) };
+	return cached.releases;
+}
+
+async function fetchHistory(
+	fetch: typeof globalThis.fetch,
+	token?: string
+): Promise<ReleaseSummary[]> {
+	try {
+		const response = await fetch(
+			`https://api.github.com/repos/${AppRepository}/releases?per_page=12`,
+			{
+				headers: {
+					accept: 'application/vnd.github+json',
+					...(token ? { authorization: `Bearer ${token}` } : {})
+				}
+			}
+		);
+		if (!response.ok) throw new Error(`github answered ${response.status}`);
+
+		const releases: (GitHubRelease & { draft: boolean; prerelease: boolean })[] =
+			await response.json();
+		return releases
+			.filter((release) => !release.draft && !release.prerelease)
+			.map((release) => ({
+				version: release.tag_name.replace(/^v/, ''),
+				publishedAt: release.published_at,
+				url: release.html_url
+			}));
+	} catch (error) {
+		console.warn(`release history not loaded, the page renders without it: ${error}`);
+		return [];
+	}
+}

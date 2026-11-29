@@ -1,13 +1,14 @@
-import { loadLatestRelease } from '#lib/releases.ts';
+import { loadLatestRelease, loadReleaseHistory } from '#lib/releases.ts';
 import { loadRepositoryFacts } from '#lib/repository.ts';
 import type { PageServerLoad } from './$types';
 
 // runs once while prerendering; GITHUB_TOKEN lifts the rate limit in the deploy workflow
 export const load: PageServerLoad = async ({ fetch }) => {
 	const token = process.env.GITHUB_TOKEN;
-	const [release, facts] = await Promise.all([
+	const [release, facts, history] = await Promise.all([
 		loadLatestRelease(fetch, token),
-		loadRepositoryFacts(fetch, token)
+		loadRepositoryFacts(fetch, token),
+		loadReleaseHistory(fetch, token)
 	]);
-	return { release, facts };
+	return { release, facts, history };
 };

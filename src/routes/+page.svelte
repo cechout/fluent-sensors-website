@@ -24,6 +24,6 @@
 	<!--  each section on its own strip  -->
 	<SectionZone><FeatureTiles /></SectionZone>
 	<SectionZone alternate><GetInvolved facts={data.facts} /></SectionZone>
-	<SectionZone><Download release={data.release} /></SectionZone>
+	<SectionZone><Download release={data.release} history={data.history} /></SectionZone>
 	<SectionZone alternate><Faq /></SectionZone>
 </main>

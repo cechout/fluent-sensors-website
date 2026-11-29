@@ -2,20 +2,10 @@
 	// the feature grid below the hero: tiles of different sizes, each with a visual of its own
 	// a tile that has pictures opens a dialog with its own row of them
 	// design variants: how the grid is laid out, and where the glow sits in the taskbar tile
-	import type { Component } from 'svelte';
-	import IconColors from '~icons/fluent/color-24-regular';
 	import IconClose from '~icons/fluent/dismiss-20-regular';
 	import IconExpand from '~icons/fluent/arrow-maximize-16-regular';
 	import IconNext from '~icons/fluent/chevron-right-20-regular';
 	import IconPrevious from '~icons/fluent/chevron-left-20-regular';
-	import IconCsv from '~icons/fluent/document-table-24-regular';
-	import IconGraphs from '~icons/fluent/pulse-square-24-regular';
-	import IconSensors from '~icons/fluent/developer-board-24-regular';
-	import IconTaskbar from '~icons/fluent/panel-left-text-24-regular';
-	import IconThreshold from '~icons/fluent/temperature-24-regular';
-	import IconTranslate from '~icons/fluent/translate-24-regular';
-	import IconWidgetBoard from '~icons/fluent/apps-24-regular';
-	import IconWidgets from '~icons/fluent/window-ad-24-regular';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import TileGlow from '#lib/components/TileGlow.svelte';
 	import { AppLanguages } from '#lib/languages.ts';
@@ -24,7 +14,6 @@
 	interface Tile {
 		title: string;
 		text: string;
-		icon: Component;
 		visual?: 'shot' | 'colors' | 'languages';
 		shots?: string[]; // the pictures of this tile; a tile without them does not open
 	}
@@ -36,21 +25,18 @@
 		sensors: {
 			title: 'Every sensor your PC has',
 			text: 'Temperatures, loads, clocks, voltages, power and fans of CPU, GPU, memory, storage, network and battery, read by LibreHardwareMonitor. Windows adds what it knows itself, like the display and the Wi-Fi signal.',
-			icon: IconSensors,
 			visual: 'shot',
 			shots: ['The sensor list', 'A hardware group opened', 'Pinned sensors on top']
 		},
 		taskbar: {
 			title: 'In your taskbar',
 			text: 'A small live graph right on the taskbar, and a flyout in the look of the Windows flyouts.',
-			icon: IconTaskbar,
 			visual: 'shot',
 			shots: ['The graph in the taskbar', 'The flyout above it']
 		},
 		widgets: {
 			title: 'Up to five desktop widgets',
 			text: 'Each with its own sensors and time range; on top of every window, between them or pinned to the desktop, in Mica, Acrylic or a solid color.',
-			icon: IconWidgets,
 			visual: 'shot',
 			shots: [
 				'Two widgets on the desktop',
@@ -61,41 +47,35 @@
 		graphs: {
 			title: 'Graphs for every part',
 			text: 'A page of live graphs per hardware, like the Task Manager, with the facts about the part next to them.',
-			icon: IconGraphs,
 			visual: 'shot',
 			shots: ['The CPU page', 'The GPU page', 'A single graph large']
 		},
 		colors: {
 			title: 'Colors that mean something',
 			text: 'Color the sensors by their hardware, or by what they measure.',
-			icon: IconColors,
 			visual: 'colors'
 		},
 		thresholds: {
 			title: 'Thresholds',
 			text: 'Give a sensor a limit; values beyond it take its color, in the list and in the graphs.',
-			icon: IconThreshold,
 			visual: 'shot',
 			shots: ['A threshold on a sensor', 'The value over its limit']
 		},
 		csv: {
 			title: 'CSV logging',
 			text: 'Record your pinned sensors to a CSV file, with a small readout on top while it runs.',
-			icon: IconCsv,
 			visual: 'shot',
 			shots: ['The logging bar', 'The file in Excel']
 		},
 		board: {
 			title: 'On the Widgets board',
 			text: 'The Microsoft Store version adds a Fluent Sensors widget to the Windows Widgets board (Win + W).',
-			icon: IconWidgetBoard,
 			visual: 'shot',
 			shots: ['The widget on the board']
 		},
 		languages: {
 			title: 'Seven languages',
 			text: 'The app speaks',
-			icon: IconTranslate,
 			visual: 'languages'
 		}
 	};
@@ -171,7 +151,6 @@
 	<div class="grid">
 		{#each Layout as place (place.id)}
 			{@const tile = Tiles[place.id]}
-			{@const Icon = tile.icon}
 			{@const opens = Boolean(tile.shots)}
 			<!--  the role turns to button only on a tile that opens, which the check cannot follow  -->
 			<!--  svelte-ignore a11y_no_noninteractive_tabindex  -->
@@ -185,14 +164,17 @@
 				onkeydown={(event) => onTileKey(event, place.id)}
 			>
 				{#if place.id === 'taskbar'}
-					<TileGlow hue={TaskbarHue} at={variants.tileGlow} />
+					<TileGlow
+						hue={TaskbarHue}
+						at={variants.tileGlow}
+						fade={variants.tileGlowFade}
+					/>
 				{/if}
 				{#if opens}
 					<span class="expand-hint" aria-hidden="true"><IconExpand /></span>
 				{/if}
 
 				<div class="text">
-					<span class="tile-icon"><Icon /></span>
 					<h3>{tile.title}</h3>
 					<p>
 						{tile.text}{#if tile.visual === 'languages'}:{/if}
@@ -340,14 +322,8 @@
 		min-height: 0;
 	}
 
-	.tile-icon :global(svg) {
-		width: 24px;
-		height: 24px;
-		color: var(--fds-accent-text-primary);
-	}
-
 	h3 {
-		margin: 8px 0 4px;
+		margin: 0 0 4px;
 		font-size: var(--fds-body-large-font-size);
 		font-weight: 600;
 		line-height: 24px;

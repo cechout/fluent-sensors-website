@@ -1,11 +1,10 @@
 <script lang="ts">
-	// the bar at the top of every page: name, section links, the theme button and github
+	// the bar at the top of every page: name, section links, the theme toggle and github
 	// it floats over the page, so the hero glow shows through it
 	import { onMount } from 'svelte';
 	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
-	import IconSystem from '~icons/fluent/desktop-24-regular';
 	import IconGitHub from '~icons/simple-icons/github';
 	import appIcon from '#lib/assets/icon.png';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
@@ -18,23 +17,27 @@
 		{ label: 'Questions', href: '/#faq' }
 	];
 
-	const Themes = [
-		{ value: 'system', label: 'System theme', icon: IconSystem },
-		{ value: 'light', label: 'Light theme', icon: IconLight },
-		{ value: 'dark', label: 'Dark theme', icon: IconDark }
-	] as const;
+	// the toggle has two sides, light and dark; until it is clicked it shows what the system is on
+	// the prerendered page cannot know that, so there dark stays null and neither side is marked
+	const canRead = typeof matchMedia !== 'undefined';
+	const SystemQuery = '(prefers-color-scheme: dark)';
 
-	let theme = $state<ThemeChoice>('system');
-	let current = $derived(Themes.find((item) => item.value === theme) ?? Themes[0]);
-	let ThemeIcon = $derived(current.icon);
+	let choice = $state<ThemeChoice>('system');
+	let systemDark = $state(canRead ? matchMedia(SystemQuery).matches : null);
+	let dark = $derived(choice === 'system' ? systemDark : choice === 'dark');
 
-	onMount(() => (theme = readTheme()));
+	onMount(() => {
+		choice = readTheme();
 
-	// one button through the three choices: system, light, dark and round again
-	function cycle() {
-		const at = Themes.findIndex((item) => item.value === theme);
-		const next = Themes[(at + 1) % Themes.length].value;
-		theme = next;
+		// while no side is pinned the toggle follows the windows setting
+		const system = matchMedia(SystemQuery);
+		const onSystem = () => (systemDark = system.matches);
+		system.addEventListener('change', onSystem);
+		return () => system.removeEventListener('change', onSystem);
+	});
+
+	function choose(next: 'light' | 'dark') {
+		choice = next;
 		applyTheme(next);
 	}
 </script>
@@ -54,16 +57,24 @@
 
 		<span class="spacer"></span>
 
-		<!--  the icon is the current choice; system follows the windows setting  -->
-		<button
-			class="theme"
-			type="button"
-			aria-label="Theme: {current.label}"
-			title={current.label}
-			onclick={cycle}
-		>
-			<ThemeIcon />
-		</button>
+		<div class="theme" role="group" aria-label="Theme">
+			<button
+				type="button"
+				aria-label="Light theme"
+				aria-pressed={dark === false}
+				onclick={() => choose('light')}
+			>
+				<IconLight />
+			</button>
+			<button
+				type="button"
+				aria-label="Dark theme"
+				aria-pressed={dark === true}
+				onclick={() => choose('dark')}
+			>
+				<IconDark />
+			</button>
+		</div>
 
 		<span class="github">
 			<Button variant="accent" href={AppRepositoryUrl} target="_blank" rel="noopener">
@@ -140,29 +151,54 @@
 		height: 16px;
 	}
 
-	/* the subtle icon button of winui: no border until the pointer is on it */
+	/* === the theme toggle === */
+
+	/* two sides in one control, the way winui joins toggle buttons; the chosen one carries the accent */
 	.theme {
+		display: flex;
+		overflow: hidden;
+		border: 1px solid;
+		border-color: var(--fds-control-border-default);
+		border-radius: var(--fds-control-corner-radius);
+		background-color: var(--fds-control-fill-default);
+		background-clip: padding-box;
+	}
+
+	.theme button {
 		display: grid;
 		place-items: center;
 		width: 32px;
-		height: 32px;
+		height: 30px;
 		border: none;
-		border-radius: var(--fds-control-corner-radius);
 		background: var(--fds-subtle-fill-transparent);
 		color: var(--fds-text-primary);
 		cursor: pointer;
 	}
 
-	.theme:hover {
+	.theme button:hover {
 		background: var(--fds-subtle-fill-secondary);
 	}
 
-	.theme:active {
+	.theme button:active {
 		background: var(--fds-subtle-fill-tertiary);
 		color: var(--fds-text-secondary);
 	}
 
-	.theme:focus-visible {
+	.theme button[aria-pressed='true'] {
+		background: var(--fds-accent-default);
+		color: var(--fds-text-on-accent-primary);
+	}
+
+	.theme button[aria-pressed='true']:hover {
+		background: var(--fds-accent-secondary);
+	}
+
+	.theme button[aria-pressed='true']:active {
+		background: var(--fds-accent-tertiary);
+		color: var(--fds-text-on-accent-secondary);
+	}
+
+	.theme button:focus-visible {
 		outline: 2px solid var(--fds-focus-stroke-outer);
 		outline-offset: 1px;
 	}

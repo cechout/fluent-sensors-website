@@ -2,10 +2,10 @@
 	// the community section: the numbers from github, then four equal tiles for sponsoring and the ways
 	// to help with the app
 	import IconArrow from '~icons/fluent/arrow-right-20-regular';
-	import IconCode from '~icons/fluent/code-20-regular';
-	import IconFeedback from '~icons/fluent/person-feedback-20-regular';
+	import IconCode from '~icons/fluent/code-24-regular';
+	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
-	import IconTranslate from '~icons/fluent/translate-20-regular';
+	import IconTranslate from '~icons/fluent/translate-24-regular';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import TileGlow from '#lib/components/TileGlow.svelte';
 	import { AppLanguages } from '#lib/languages.ts';
@@ -83,7 +83,7 @@
 
 		<div class="four-tiles">
 			<a class="tile sponsor-tile" href={SponsorUrl} target="_blank" rel="noopener">
-				<TileGlow hue={SponsorHue} at={variants.tileGlow} />
+				<TileGlow hue={SponsorHue} at={variants.tileGlow} fade={variants.tileGlowFade} />
 				<span class="heart"><IconHeart /></span>
 				<strong>Sponsor</strong>
 				<span>
@@ -189,22 +189,25 @@
 		color: var(--heart);
 	}
 
+	/* no plate behind these three, so the tiles read like the feature tiles; it keeps the height of
+	   the heart beside it, so the four titles sit on one line */
 	.way-icon {
 		display: grid;
 		flex: none;
-		place-items: center;
-		width: 40px;
+		place-items: center start;
 		height: 40px;
 		margin-bottom: 12px;
-		border-radius: var(--fds-control-corner-radius);
-		background: var(--fds-subtle-fill-secondary);
 		color: var(--fds-accent-text-primary);
 	}
 
-	.heart :global(svg),
-	.way-icon :global(svg) {
+	.heart :global(svg) {
 		width: 20px;
 		height: 20px;
+	}
+
+	.way-icon :global(svg) {
+		width: 24px;
+		height: 24px;
 	}
 
 	.tile strong {
