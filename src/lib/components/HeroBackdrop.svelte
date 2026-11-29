@@ -47,13 +47,16 @@
 
 	/* light enough that the page carries the color and the color does not carry the page */
 	.glow {
-		--green: hsl(122 50% 50%);
-		--mint: hsl(142 70% 62%);
-		--blue: hsl(206 95% 45%);
+		/* dark mode gets darker colors: a light tone on a near black page lights it up however small the
+		   opacity, while a dark one tints it */
+		--green: light-dark(hsl(122 50% 50%), hsl(122 45% 32%));
+		--teal: light-dark(hsl(166 65% 46%), hsl(166 55% 28%));
+		--mint: light-dark(hsl(142 70% 62%), hsl(142 50% 36%));
+		--blue: light-dark(hsl(206 95% 45%), hsl(206 85% 32%));
 
 		position: absolute;
 		inset: 0;
-		opacity: light-dark(0.26, 0.3);
+		opacity: light-dark(0.3, 0.34);
 	}
 
 	.paused {
@@ -70,15 +73,15 @@
 		background: linear-gradient(
 			to bottom right,
 			var(--green),
-			hsl(166 65% 46%),
+			var(--teal),
 			var(--blue),
 			var(--fds-solid-background-base)
 		);
 		mask-image: linear-gradient(
 			to bottom,
-			rgb(0 0 0 / 0.35) 0%,
-			rgb(0 0 0 / 0.95) 30%,
-			rgb(0 0 0 / 0.6) 62%,
+			rgb(0 0 0 / 0.22) 0%,
+			rgb(0 0 0 / 0.45) 35%,
+			rgb(0 0 0 / 0.55) 62%,
 			transparent 88%
 		);
 		animation: hue-sheet 30s ease-in-out infinite;
@@ -102,16 +105,17 @@
 	.center {
 		background:
 			radial-gradient(
-				58% 44% at 50% 26%,
-				color-mix(in srgb, var(--mint) 90%, transparent),
-				transparent 70%
+				72% 52% at 50% 24%,
+				color-mix(in srgb, var(--mint) 55%, transparent),
+				transparent 74%
 			),
 			radial-gradient(
-				72% 52% at 50% 44%,
-				color-mix(in srgb, var(--blue) 70%, transparent),
-				transparent 72%
+				92% 62% at 50% 42%,
+				color-mix(in srgb, var(--blue) 42%, transparent),
+				transparent 76%
 			);
-		mask-image: linear-gradient(to bottom, black 48%, transparent 84%);
+		mask-image: linear-gradient(to bottom, black 45%, transparent 82%);
+		opacity: light-dark(0.15, 0.22);
 		animation: breathe 24s ease-in-out infinite alternate;
 	}
 

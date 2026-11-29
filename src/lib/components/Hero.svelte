@@ -1,5 +1,5 @@
 <script lang="ts">
-	// top of the start page: name, pitch and the store button over the glow, the app on a desktop below
+	// top of the start page: name, one line of pitch and the store button over the glow, the app below
 	import { Button } from 'fluent-svelte';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import appIcon from '#lib/assets/icon.png';
@@ -45,10 +45,10 @@
 	<div class="intro">
 		<img class="icon" src={appIcon} alt="" width="72" height="72" />
 		<h1>Fluent Sensors</h1>
-		<p class="pitch">Every sensor of your PC, in a native Windows 11 app.</p>
 		<p class="lead">
-			Temperatures, loads, clocks and power of CPU, GPU, memory, storage and more, in a sensor
-			list, live graphs, desktop widgets and your taskbar. Free and open source.
+			Every sensor of your PC, in a native Windows 11 app. Temperatures, loads, clocks and
+			power in a sensor list, live graphs, desktop widgets and your taskbar. Free and open
+			source.
 		</p>
 
 		<!--  download buttons  -->
@@ -93,7 +93,7 @@
 
 	/* --- intro --- */
 
-	/* two text sizes in here and no more: the name in the display size, everything else body large */
+	/* two blocks and two text sizes: the name in the display size, the line below it body large */
 	.intro {
 		position: relative;
 		display: flex;
@@ -116,14 +116,9 @@
 		line-height: 1.1;
 	}
 
-	.pitch {
-		margin: 12px 0 0;
-		font-family: var(--fds-font-family-display);
-	}
-
 	.lead {
 		max-width: 620px;
-		margin: 12px 0 0;
+		margin: 16px 0 0;
 		color: var(--fds-text-secondary);
 	}
 
@@ -135,17 +130,15 @@
 		margin-top: 28px;
 	}
 
-	/* a step larger than a winui button, since these two carry the page */
+	/* roomier than a standard winui button, but the same text size as everywhere */
 	.actions :global(.button) {
-		padding: 9px 24px 11px;
-		font-size: var(--fds-body-large-font-size);
-		line-height: 24px;
+		padding: 10px 24px 12px;
 	}
 
 	.actions :global(svg) {
-		width: 20px;
-		height: 20px;
-		margin-right: 10px;
+		width: 16px;
+		height: 16px;
+		margin-right: 8px;
 	}
 
 	/* --- facts --- */

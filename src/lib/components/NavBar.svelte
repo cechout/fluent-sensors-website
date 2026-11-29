@@ -1,5 +1,5 @@
 <script lang="ts">
-	// the bar at the top of every page: name, section links, the theme toggle and github
+	// the bar at the top of every page: name, section links, the theme button and github
 	// it floats over the page, so the hero glow shows through it
 	import { onMount } from 'svelte';
 	import { Button } from 'fluent-svelte';
@@ -25,26 +25,17 @@
 	] as const;
 
 	let theme = $state<ThemeChoice>('system');
-	let buttons: HTMLButtonElement[] = [];
+	let current = $derived(Themes.find((item) => item.value === theme) ?? Themes[0]);
+	let ThemeIcon = $derived(current.icon);
 
 	onMount(() => (theme = readTheme()));
 
-	function choose(choice: ThemeChoice) {
-		theme = choice;
-		applyTheme(choice);
-	}
-
-	// a radio group moves with the arrow keys, and the chosen one is the only stop for the tab key
-	function onKey(event: KeyboardEvent) {
-		const back = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
-		const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
-		if (!back && !forward) return;
-
-		event.preventDefault();
+	// one button through the three choices: system, light, dark and round again
+	function cycle() {
 		const at = Themes.findIndex((item) => item.value === theme);
-		const next = (at + (forward ? 1 : -1) + Themes.length) % Themes.length;
-		choose(Themes[next].value);
-		buttons[next]?.focus();
+		const next = Themes[(at + 1) % Themes.length].value;
+		theme = next;
+		applyTheme(next);
 	}
 </script>
 
@@ -63,27 +54,16 @@
 
 		<span class="spacer"></span>
 
-		<!--  theme toggle: system follows the windows setting  -->
-		<!--  the group itself is not a tab stop; the chosen segment is  -->
-		<div class="theme" role="radiogroup" aria-label="Theme" tabindex={-1} onkeydown={onKey}>
-			{#each Themes as item, index (item.value)}
-				{@const Icon = item.icon}
-				{@const chosen = theme === item.value}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={chosen}
-					aria-label={item.label}
-					title={item.label}
-					tabindex={chosen ? 0 : -1}
-					class:chosen
-					bind:this={buttons[index]}
-					onclick={() => choose(item.value)}
-				>
-					<Icon />
-				</button>
-			{/each}
-		</div>
+		<!--  the icon is the current choice; system follows the windows setting  -->
+		<button
+			class="theme"
+			type="button"
+			aria-label="Theme: {current.label}"
+			title={current.label}
+			onclick={cycle}
+		>
+			<ThemeIcon />
+		</button>
 
 		<span class="github">
 			<Button variant="accent" href={AppRepositoryUrl} target="_blank" rel="noopener">
@@ -160,48 +140,31 @@
 		height: 16px;
 	}
 
-	/* --- theme toggle --- */
-
-	/* three segments on one track; the chosen one is raised out of it, the way a winui segmented
-	   control marks its selection */
+	/* the subtle icon button of winui: no border until the pointer is on it */
 	.theme {
-		display: flex;
-		gap: 2px;
-		padding: 2px;
-		border: 1px solid;
-		border-color: var(--fds-control-border-default);
-		border-radius: 999px;
-		background-color: var(--fds-control-fill-tertiary);
-		background-clip: padding-box;
-	}
-
-	.theme button {
 		display: grid;
 		place-items: center;
 		width: 32px;
-		height: 26px;
-		border: 1px solid transparent;
-		border-radius: 999px;
-		background: none;
-		color: var(--fds-text-secondary);
+		height: 32px;
+		border: none;
+		border-radius: var(--fds-control-corner-radius);
+		background: var(--fds-subtle-fill-transparent);
+		color: var(--fds-text-primary);
 		cursor: pointer;
 	}
 
-	.theme button:hover {
-		background-color: var(--fds-subtle-fill-secondary);
-		color: var(--fds-text-primary);
+	.theme:hover {
+		background: var(--fds-subtle-fill-secondary);
 	}
 
-	.theme .chosen {
-		border-color: var(--fds-control-border-default);
-		background-color: var(--fds-control-fill-default);
-		box-shadow: var(--fds-card-shadow);
-		color: var(--fds-text-primary);
+	.theme:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
 	}
 
-	.theme button:focus-visible {
+	.theme:focus-visible {
 		outline: 2px solid var(--fds-focus-stroke-outer);
-		outline-offset: 2px;
+		outline-offset: 1px;
 	}
 
 	.github {
