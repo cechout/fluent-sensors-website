@@ -157,10 +157,6 @@
 		padding: 0 20px;
 	}
 
-	.facts div + div {
-		border-left: 1px solid var(--fds-divider-stroke-default);
-	}
-
 	.facts dd {
 		margin: 0;
 		font-family: var(--fds-font-family-display);

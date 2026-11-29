@@ -34,12 +34,11 @@ export const VariantGroups = [
 		]
 	},
 	{
-		key: 'downloadLayout',
-		label: 'Download section',
+		key: 'linkStyle',
+		label: 'Link buttons',
 		options: [
-			['split', 'Release card beside the channels'],
-			['channels', 'Three channels, facts inside'],
-			['timeline', 'Three channels over a release rail']
+			['plain', 'Text and glyph'],
+			['plate', 'Hyperlink button (WinUI)']
 		]
 	}
 ] as const;

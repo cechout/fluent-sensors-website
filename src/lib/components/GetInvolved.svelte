@@ -1,7 +1,7 @@
 <script lang="ts">
 	// the community section: the numbers from github, then four equal tiles for sponsoring and the ways
 	// to help with the app
-	import IconArrow from '~icons/fluent/arrow-right-20-regular';
+	import IconOpen from '~icons/fluent/open-16-regular';
 	import IconCode from '~icons/fluent/code-24-regular';
 	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
@@ -89,7 +89,7 @@
 				<span>
 					A hobby project of one developer. Sponsorships keep new versions coming.
 				</span>
-				<span class="go">GitHub Sponsors <IconArrow /></span>
+				<span class="go">GitHub Sponsors <IconOpen /></span>
 			</a>
 			{#each Ways as way (way.id)}
 				{@const Icon = way.icon}
@@ -97,7 +97,7 @@
 					<span class="way-icon"><Icon /></span>
 					<strong>{way.title}</strong>
 					<span>{way.text}</span>
-					<span class="go">Open <IconArrow /></span>
+					<span class="go">Open <IconOpen /></span>
 				</a>
 			{/each}
 		</div>
@@ -229,14 +229,10 @@
 		font-weight: 600;
 	}
 
+	/* the open glyph, because every one of these four leaves the site */
 	.go :global(svg) {
 		width: 16px;
 		height: 16px;
-		transition: transform 167ms; /* fast duration of winui */
-	}
-
-	.tile:hover .go :global(svg) {
-		transform: translateX(3px);
 	}
 
 	@media (max-width: 900px) {
