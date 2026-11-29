@@ -9,7 +9,6 @@
 	import IconNext from '~icons/fluent/chevron-right-20-regular';
 	import IconPrevious from '~icons/fluent/chevron-left-20-regular';
 	import IconCsv from '~icons/fluent/document-table-24-regular';
-	import IconFeatures from '~icons/fluent/sparkle-24-regular';
 	import IconGraphs from '~icons/fluent/pulse-square-24-regular';
 	import IconSensors from '~icons/fluent/developer-board-24-regular';
 	import IconTaskbar from '~icons/fluent/panel-left-text-24-regular';
@@ -103,52 +102,24 @@
 
 	interface Placement {
 		id: string;
-		span: 2 | 3 | 4 | 6; // of six columns
+		span: 2 | 3 | 6; // of six columns
 		rows?: 2;
 		shape?: 'flat' | 'small'; // flat lays the text beside the picture, small carries no picture
 	}
 
-	// the three grids; the order is the order in the markup, so the browser fills the rows with it
-	const Layouts: Record<string, Placement[]> = {
-		// the tall graphs page on the left, the flat taskbar and the sensor list beside it
-		bento: [
-			{ id: 'graphs', span: 3, rows: 2 },
-			{ id: 'taskbar', span: 3, shape: 'flat' },
-			{ id: 'sensors', span: 3 },
-			{ id: 'widgets', span: 2 },
-			{ id: 'thresholds', span: 2 },
-			{ id: 'csv', span: 2 },
-			{ id: 'board', span: 2 },
-			{ id: 'colors', span: 2, shape: 'small' },
-			{ id: 'languages', span: 2, shape: 'small' }
-		],
-		// the taskbar across the whole width, the way it sits on the screen
-		flow: [
-			{ id: 'taskbar', span: 6, shape: 'flat' },
-			{ id: 'graphs', span: 3, rows: 2 },
-			{ id: 'sensors', span: 3 },
-			{ id: 'widgets', span: 3 },
-			{ id: 'thresholds', span: 2 },
-			{ id: 'csv', span: 2 },
-			{ id: 'board', span: 2 },
-			{ id: 'colors', span: 3, shape: 'small' },
-			{ id: 'languages', span: 3, shape: 'small' }
-		],
-		// the taskbar and the languages share the top row, the graphs page stands on the right
-		frame: [
-			{ id: 'taskbar', span: 4, shape: 'flat' },
-			{ id: 'languages', span: 2, shape: 'small' },
-			{ id: 'sensors', span: 3 },
-			{ id: 'graphs', span: 3, rows: 2 },
-			{ id: 'widgets', span: 3 },
-			{ id: 'thresholds', span: 3 },
-			{ id: 'csv', span: 3 },
-			{ id: 'board', span: 4 },
-			{ id: 'colors', span: 2, shape: 'small' }
-		]
-	};
-
-	let placements = $derived(Layouts[variants.tileLayout] ?? Layouts.bento);
+	// the taskbar runs across the whole width, the way it sits on the screen; the graphs page is the one
+	// picture that is taller than it is wide, so it takes two rows beside the others
+	const Layout: Placement[] = [
+		{ id: 'taskbar', span: 6, shape: 'flat' },
+		{ id: 'graphs', span: 3, rows: 2 },
+		{ id: 'sensors', span: 3 },
+		{ id: 'widgets', span: 3 },
+		{ id: 'thresholds', span: 2 },
+		{ id: 'csv', span: 2 },
+		{ id: 'board', span: 2 },
+		{ id: 'colors', span: 3, shape: 'small' },
+		{ id: 'languages', span: 3, shape: 'small' }
+	];
 
 	// the type groups and their colors as the app has them, one value for both themes
 	const ColorGroups = [
@@ -192,18 +163,13 @@
 </script>
 
 <section class="features" id="features" aria-labelledby="features-title">
-	<SectionHeader
-		tag="Features"
-		title="Know what your PC is doing."
-		id="features-title"
-		icon={IconFeatures}
-	>
+	<SectionHeader tag="Features" title="Know what your PC is doing." id="features-title">
 		Read any sensor, keep the ones that matter in view, and let colors and limits tell you when
 		something runs hot.
 	</SectionHeader>
 
 	<div class="grid">
-		{#each placements as place (place.id)}
+		{#each Layout as place (place.id)}
 			{@const tile = Tiles[place.id]}
 			{@const Icon = tile.icon}
 			{@const opens = Boolean(tile.shots)}
@@ -341,10 +307,6 @@
 
 	.span-3 {
 		grid-column: span 3;
-	}
-
-	.span-4 {
-		grid-column: span 4;
 	}
 
 	.span-6 {
@@ -604,7 +566,6 @@
 			grid-column: span 1;
 		}
 
-		.span-4,
 		.span-6 {
 			grid-column: span 2;
 		}
@@ -628,7 +589,6 @@
 			grid-template-columns: 1fr;
 		}
 
-		.span-4,
 		.span-6 {
 			grid-column: span 1;
 		}

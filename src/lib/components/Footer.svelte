@@ -125,8 +125,8 @@
 </footer>
 
 <style>
+	/* no gap above it: the last strip of the page runs into this line */
 	footer {
-		margin-top: 96px;
 		border-top: 1px solid var(--fds-divider-stroke-default);
 		background: var(--fds-solid-background-secondary);
 	}
@@ -228,10 +228,6 @@
 	}
 
 	@media (max-width: 720px) {
-		footer {
-			margin-top: 64px;
-		}
-
 		.inner {
 			padding: 40px 16px 32px;
 		}

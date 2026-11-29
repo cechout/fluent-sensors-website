@@ -1,8 +1,8 @@
 <script lang="ts">
-	// the bar at the top of every page: name, section links, theme menu, github and a download button
+	// the bar at the top of every page: name, section links, the theme toggle and github
 	// it floats over the page, so the hero glow shows through it
 	import { onMount } from 'svelte';
-	import { Button, IconButton, MenuFlyout, MenuFlyoutItem } from 'fluent-svelte';
+	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
 	import IconSystem from '~icons/fluent/desktop-24-regular';
@@ -19,19 +19,32 @@
 	];
 
 	const Themes = [
-		{ value: 'system', label: 'Use system setting', icon: IconSystem },
-		{ value: 'light', label: 'Light', icon: IconLight },
-		{ value: 'dark', label: 'Dark', icon: IconDark }
+		{ value: 'system', label: 'System theme', icon: IconSystem },
+		{ value: 'light', label: 'Light theme', icon: IconLight },
+		{ value: 'dark', label: 'Dark theme', icon: IconDark }
 	] as const;
 
 	let theme = $state<ThemeChoice>('system');
-	let ThemeIcon = $derived(Themes.find((t) => t.value === theme)?.icon ?? IconSystem);
+	let buttons: HTMLButtonElement[] = [];
 
 	onMount(() => (theme = readTheme()));
 
 	function choose(choice: ThemeChoice) {
 		theme = choice;
 		applyTheme(choice);
+	}
+
+	// a radio group moves with the arrow keys, and the chosen one is the only stop for the tab key
+	function onKey(event: KeyboardEvent) {
+		const back = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+		const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+		if (!back && !forward) return;
+
+		event.preventDefault();
+		const at = Themes.findIndex((item) => item.value === theme);
+		const next = (at + (forward ? 1 : -1) + Themes.length) % Themes.length;
+		choose(Themes[next].value);
+		buttons[next]?.focus();
 	}
 </script>
 
@@ -50,35 +63,33 @@
 
 		<span class="spacer"></span>
 
-		<!--  theme menu  -->
-		<!--  (the icon shows the current choice; system follows the windows setting)  -->
-		<MenuFlyout placement="bottom" alignment="end">
-			<IconButton aria-label="Theme" title="Theme"><ThemeIcon /></IconButton>
-			<svelte:fragment slot="flyout">
-				{#each Themes as item (item.value)}
-					{@const Icon = item.icon}
-					<MenuFlyoutItem
-						selected={theme === item.value}
-						onclick={() => choose(item.value)}
-					>
-						<Icon slot="icon" />
-						{item.label}
-					</MenuFlyoutItem>
-				{/each}
-			</svelte:fragment>
-		</MenuFlyout>
+		<!--  theme toggle: system follows the windows setting  -->
+		<!--  the group itself is not a tab stop; the chosen segment is  -->
+		<div class="theme" role="radiogroup" aria-label="Theme" tabindex={-1} onkeydown={onKey}>
+			{#each Themes as item, index (item.value)}
+				{@const Icon = item.icon}
+				{@const chosen = theme === item.value}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={chosen}
+					aria-label={item.label}
+					title={item.label}
+					tabindex={chosen ? 0 : -1}
+					class:chosen
+					bind:this={buttons[index]}
+					onclick={() => choose(item.value)}
+				>
+					<Icon />
+				</button>
+			{/each}
+		</div>
 
-		<IconButton
-			href={AppRepositoryUrl}
-			target="_blank"
-			rel="noopener"
-			aria-label="Fluent Sensors on GitHub"
-			title="GitHub"
-		>
-			<IconGitHub />
-		</IconButton>
-
-		<span class="download"><Button variant="accent" href="/#download">Download</Button></span>
+		<span class="github">
+			<Button variant="accent" href={AppRepositoryUrl} target="_blank" rel="noopener">
+				<IconGitHub />GitHub
+			</Button>
+		</span>
 	</nav>
 </header>
 
@@ -94,13 +105,13 @@
 
 	nav {
 		display: flex;
+		box-sizing: border-box;
 		align-items: center;
 		gap: 4px;
 		max-width: 1240px;
 		height: var(--navbar-height);
 		margin: 0 auto;
 		padding: 0 24px;
-		box-sizing: border-box;
 	}
 
 	.brand {
@@ -149,8 +160,56 @@
 		height: 16px;
 	}
 
-	.download {
+	/* --- theme toggle --- */
+
+	/* three segments on one track; the chosen one is raised out of it, the way a winui segmented
+	   control marks its selection */
+	.theme {
+		display: flex;
+		gap: 2px;
+		padding: 2px;
+		border: 1px solid;
+		border-color: var(--fds-control-border-default);
+		border-radius: 999px;
+		background-color: var(--fds-control-fill-tertiary);
+		background-clip: padding-box;
+	}
+
+	.theme button {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 26px;
+		border: 1px solid transparent;
+		border-radius: 999px;
+		background: none;
+		color: var(--fds-text-secondary);
+		cursor: pointer;
+	}
+
+	.theme button:hover {
+		background-color: var(--fds-subtle-fill-secondary);
+		color: var(--fds-text-primary);
+	}
+
+	.theme .chosen {
+		border-color: var(--fds-control-border-default);
+		background-color: var(--fds-control-fill-default);
+		box-shadow: var(--fds-card-shadow);
+		color: var(--fds-text-primary);
+	}
+
+	.theme button:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 2px;
+	}
+
+	.github {
 		margin-left: 8px;
+	}
+
+	.github :global(svg) {
+		margin-right: 8px;
 	}
 
 	@media (max-width: 720px) {

@@ -36,12 +36,7 @@
 </script>
 
 <section class="download" id="download" aria-labelledby="download-title">
-	<SectionHeader
-		tag="Download"
-		title="Get Fluent Sensors."
-		id="download-title"
-		icon={IconInstaller}
-	>
+	<SectionHeader tag="Download" title="Get Fluent Sensors." id="download-title">
 		Free, from the Microsoft Store or straight from GitHub.
 		{#if release}
 			Version {release.version}, released {releaseDate}.

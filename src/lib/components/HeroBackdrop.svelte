@@ -1,11 +1,11 @@
 <script lang="ts">
-	// the glow behind the hero, in one of the design variants; all three cover the whole section and
-	// fade into the page at the bottom
+	// the glow behind the hero, in one of the two design variants; both start under the navigation bar
+	// and are gone again around the middle of the picture below the text
 	// they drift and hold still under reduced motion or while the hero is out of view
 	import { onMount } from 'svelte';
 
 	interface Props {
-		variant: string; // sheet, curtain or center
+		variant: string; // sheet or center
 	}
 
 	let { variant }: Props = $props();
@@ -45,15 +45,15 @@
 		pointer-events: none;
 	}
 
+	/* light enough that the page carries the color and the color does not carry the page */
 	.glow {
 		--green: hsl(122 50% 50%);
 		--mint: hsl(142 70% 62%);
-		--sky: hsl(199 95% 56%);
 		--blue: hsl(206 95% 45%);
 
 		position: absolute;
 		inset: 0;
-		opacity: light-dark(0.42, 0.56);
+		opacity: light-dark(0.26, 0.3);
 	}
 
 	.paused {
@@ -62,10 +62,10 @@
 
 	/* === sheet === */
 
-	/* one diagonal wash over the whole section, green through teal into the accent blue and out into the
-	   page color, the way files.community paints its hero; the hue swings the whole sheet at once, so the
-	   color moves without anything moving on the page
-	   the mask holds it back under the navigation bar and lets it go at the bottom edge */
+	/* one diagonal wash, green through teal into the accent blue and out into the page color, the way
+	   files.community paints its hero; the hue swings the whole sheet at once, so the color moves
+	   without anything moving on the page
+	   the mask holds it back under the navigation bar and lets it go over the upper half of the picture */
 	.sheet {
 		background: linear-gradient(
 			to bottom right,
@@ -76,10 +76,10 @@
 		);
 		mask-image: linear-gradient(
 			to bottom,
-			rgb(0 0 0 / 0.3) 0%,
-			rgb(0 0 0 / 0.95) 40%,
-			rgb(0 0 0 / 0.95) 72%,
-			transparent 100%
+			rgb(0 0 0 / 0.35) 0%,
+			rgb(0 0 0 / 0.95) 30%,
+			rgb(0 0 0 / 0.6) 62%,
+			transparent 88%
 		);
 		animation: hue-sheet 30s ease-in-out infinite;
 	}
@@ -95,41 +95,6 @@
 		}
 	}
 
-	/* === curtain === */
-
-	/* a band across the full width that falls off downwards; twice as wide as the section and drifting
-	   sideways, so the colors smear through from left to right */
-	.curtain {
-		background-image: linear-gradient(
-			100deg,
-			var(--blue),
-			var(--green),
-			var(--mint),
-			var(--sky),
-			var(--blue),
-			var(--green)
-		);
-		background-size: 220% 100%;
-		mask-image: linear-gradient(
-			to bottom,
-			rgb(0 0 0 / 0.55) 0%,
-			rgb(0 0 0 / 0.95) 30%,
-			rgb(0 0 0 / 0.5) 65%,
-			transparent 95%
-		);
-		animation: slide-curtain 48s linear infinite;
-	}
-
-	@keyframes slide-curtain {
-		from {
-			background-position: 0% 0;
-		}
-
-		to {
-			background-position: 120% 0;
-		}
-	}
-
 	/* === center === */
 
 	/* the middle glows and the sides stay the page color; two fields over each other, the green one
@@ -137,16 +102,16 @@
 	.center {
 		background:
 			radial-gradient(
-				58% 48% at 50% 28%,
+				58% 44% at 50% 26%,
 				color-mix(in srgb, var(--mint) 90%, transparent),
 				transparent 70%
 			),
 			radial-gradient(
-				72% 58% at 50% 48%,
+				72% 52% at 50% 44%,
 				color-mix(in srgb, var(--blue) 70%, transparent),
 				transparent 72%
 			);
-		mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+		mask-image: linear-gradient(to bottom, black 48%, transparent 84%);
 		animation: breathe 24s ease-in-out infinite alternate;
 	}
 

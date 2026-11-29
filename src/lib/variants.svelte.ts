@@ -11,35 +11,7 @@ export const VariantGroups = [
 		label: 'Hero glow',
 		options: [
 			['sheet', 'Diagonal sheet (Files)'],
-			['curtain', 'Curtain across the width'],
 			['center', 'Only the middle']
-		]
-	},
-	{
-		key: 'heroFacts',
-		label: 'Hero facts',
-		options: [
-			['pills', 'Fact pills'],
-			['strip', 'One bar with dividers'],
-			['stats', 'Large numbers, no box']
-		]
-	},
-	{
-		key: 'sectionHeader',
-		label: 'Section headers',
-		options: [
-			['pill', 'Pill, centered (Files)'],
-			['icon', 'Icon tile, centered'],
-			['split', 'Left, lead beside']
-		]
-	},
-	{
-		key: 'sectionBackground',
-		label: 'Section backgrounds',
-		options: [
-			['plain', 'One background'],
-			['bands', 'Alternating layers'],
-			['circuit', 'Circuit traces']
 		]
 	},
 	{
@@ -50,23 +22,6 @@ export const VariantGroups = [
 			['top', 'Top middle'],
 			['bottom', 'Bottom middle'],
 			['none', 'None']
-		]
-	},
-	{
-		key: 'tileLayout',
-		label: 'Feature grid',
-		options: [
-			['bento', 'Graphs tall, taskbar beside'],
-			['flow', 'Taskbar across the top'],
-			['frame', 'Taskbar top left, graphs right']
-		]
-	},
-	{
-		key: 'faqLayout',
-		label: 'Questions',
-		options: [
-			['narrow', 'One column, narrow'],
-			['columns', 'Two columns']
 		]
 	}
 ] as const;

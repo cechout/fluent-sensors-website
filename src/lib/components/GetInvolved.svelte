@@ -3,7 +3,6 @@
 	// to help with the app
 	import IconArrow from '~icons/fluent/arrow-right-20-regular';
 	import IconCode from '~icons/fluent/code-20-regular';
-	import IconCommunity from '~icons/fluent/people-community-24-regular';
 	import IconFeedback from '~icons/fluent/person-feedback-20-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
 	import IconTranslate from '~icons/fluent/translate-20-regular';
@@ -66,12 +65,7 @@
 
 <section class="community" id="community" aria-labelledby="community-title">
 	<div class="inner">
-		<SectionHeader
-			tag="Community"
-			title="Built in the open."
-			id="community-title"
-			icon={IconCommunity}
-		>
+		<SectionHeader tag="Community" title="Built in the open." id="community-title">
 			Fluent Sensors is free and open source. Bug reports, translations and code from the
 			people who use it make every version better.
 		</SectionHeader>
