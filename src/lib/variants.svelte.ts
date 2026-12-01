@@ -17,11 +17,38 @@ export const VariantGroups = [
 		]
 	},
 	{
+		key: 'makerNote',
+		label: 'Saying it is one developer',
+		options: [
+			['card', 'A maker card over the tiles'],
+			['tile', 'The sponsor tile becomes his'],
+			['infobar', 'A help wanted infobar']
+		]
+	},
+	{
 		key: 'blogList',
 		label: 'The older posts on the blog',
 		options: [
 			['cards', 'As cards with the banner (Files)'],
 			['line', 'On one line, like the release card']
+		]
+	},
+	{
+		key: 'bannerShape',
+		label: 'Release banners',
+		options: [
+			['flat', 'As uploaded, 43 to 10'],
+			['cropped', 'Taller, cut to the app'],
+			['framed', 'Whole, in a taller frame']
+		]
+	},
+	{
+		key: 'textSize',
+		label: 'Running text',
+		options: [
+			['14', '14 over 20 (WinUI body)'],
+			['15', '15 over 22'],
+			['16', '16 over 24 (Files)']
 		]
 	}
 ] as const;

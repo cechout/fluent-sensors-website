@@ -1,9 +1,10 @@
 import { error } from '@sveltejs/kit';
+import { relayPicture } from '#lib/pictures.ts';
 import { loadReleaseNotes } from '#lib/releases.ts';
 import type { EntryGenerator, RequestHandler } from './$types';
 
-// the pictures of the release notes, fetched from github once while the site is built and written
-// next to the page they belong to; the address github hands out for one runs out after five minutes
+// the pictures of the release notes, written next to the page they belong to; the address github
+// hands out for one in its html runs out after five minutes
 export const prerender = true;
 export const trailingSlash = 'never';
 
@@ -21,12 +22,5 @@ export const GET: RequestHandler = async ({ fetch, params }) => {
 	];
 	if (!source) error(404, `No picture ${params.index} in the notes of ${params.version}`);
 
-	// one answer that does not come through would fail the whole build, so it gets three tries
-	let response = await fetch(source);
-	for (let attempt = 1; !response.ok && attempt < 3; attempt++) response = await fetch(source);
-	if (!response.ok) error(502, `github answered ${response.status} for ${source}`);
-
-	return new Response(await response.arrayBuffer(), {
-		headers: { 'content-type': response.headers.get('content-type') ?? 'image/png' }
-	});
+	return relayPicture(fetch, source);
 };

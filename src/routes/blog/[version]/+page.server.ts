@@ -17,6 +17,8 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 	return {
 		note,
 		newer: notes[index - 1]?.version ?? null,
-		older: notes[index + 1]?.version ?? null
+		older: notes[index + 1]?.version ?? null,
+		// every release for the navigation down the left
+		all: notes.map(({ version, publishedAt }) => ({ version, publishedAt }))
 	};
 };

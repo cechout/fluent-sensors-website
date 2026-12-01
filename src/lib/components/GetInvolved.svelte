@@ -1,7 +1,8 @@
 <script lang="ts">
-	// the community section: the numbers from github and four equal tiles for sponsoring and the ways
-	// to help with the app
-	// where the numbers go is a design variant: one per tile, a band under them, chips or a card
+	// the community section: the numbers from github, the developer behind the app and four equal tiles
+	// for sponsoring and the ways to help with it
+	// where the numbers go and how the section says that one student builds the app are design variants
+	import { Button, InfoBar } from 'fluent-svelte';
 	import IconCode from '~icons/fluent/code-24-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
 	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
@@ -21,6 +22,11 @@
 	let { facts }: Props = $props();
 
 	const SponsorUrl = 'https://github.com/sponsors/cechout';
+	const ProfileUrl = 'https://github.com/cechout';
+	const ContributingUrl = `${AppRepositoryUrl}/blob/main/.github/CONTRIBUTING.md`;
+
+	// served by this site, see routes/pictures
+	const MakerPicture = '/pictures/maker.png';
 
 	// the heart color of the section, for the glow in the sponsor tile
 	const SponsorHue = '#d13654';
@@ -40,7 +46,7 @@
 			id: 'code',
 			title: 'Contribute code',
 			text: 'Build the app from source and open a pull request.',
-			href: `${AppRepositoryUrl}/blob/main/.github/CONTRIBUTING.md`,
+			href: ContributingUrl,
 			label: 'Contributing guide',
 			icon: IconCode,
 			fact: 'commits'
@@ -57,6 +63,7 @@
 	] as const;
 
 	let layout = $derived(variants.communityLayout);
+	let maker = $derived(variants.makerNote);
 
 	// the long label carries a number standing on its own, the short one fits in a chip
 	let numbers = $derived(
@@ -124,21 +131,70 @@
 			</dl>
 		{/if}
 
+		{#if maker === 'card'}
+			<!--  the one who builds it, in his own words  -->
+			<article class="maker">
+				<img class="maker-face" src={MakerPicture} width="72" height="72" alt="" />
+				<div class="maker-text">
+					<strong>Hi, I am Daniel.</strong>
+					<span class="sub">
+						A student from Germany, building Fluent Sensors on my own, in my free time.
+					</span>
+					<p>
+						So far this is a one-person project, and I am no professional developer. If
+						you know WinUI 3, C# or hardware monitoring well, a review, a fix or a
+						better idea from you makes a real difference, and I am grateful for every
+						one of them.
+					</p>
+					<div class="maker-links">
+						<LinkButton href={ContributingUrl}>Contributing guide</LinkButton>
+						<LinkButton href={ProfileUrl}>My GitHub profile</LinkButton>
+					</div>
+				</div>
+			</article>
+		{:else if maker === 'infobar'}
+			<div class="maker-bar">
+				<InfoBar
+					severity="information"
+					closable={false}
+					title="One developer, help welcome"
+					message="Fluent Sensors is built by one student in Germany, in his free time. If you know WinUI 3, C# or hardware monitoring, your help makes a real difference."
+				>
+					<Button slot="action" href={ContributingUrl} target="_blank" rel="noopener">
+						Contributing guide
+					</Button>
+				</InfoBar>
+			</div>
+		{/if}
+
 		<div class="four-tiles">
 			<article class="tile">
 				<TileGlow hue={SponsorHue} />
-				{#if layout === 'woven' && numbers}
-					<div class="number">
-						<span class="value">{numbers.stars.value}</span>
-						<span>{numbers.stars.label}</span>
-					</div>
+				{#if maker === 'tile'}
+					<!--  his face, with the heart as a badge on its corner  -->
+					<span class="face" class:large={layout === 'woven'}>
+						<img src={MakerPicture} alt="" />
+						<span class="badge"><IconHeart /></span>
+					</span>
+					<strong>Sponsor</strong>
+					<span>
+						One student in Germany builds Fluent Sensors in his free time. A
+						sponsorship, or a hand with the code, keeps it going.
+					</span>
 				{:else}
-					<span class="heart"><IconHeart /></span>
+					{#if layout === 'woven' && numbers}
+						<div class="number">
+							<span class="value">{numbers.stars.value}</span>
+							<span>{numbers.stars.label}</span>
+						</div>
+					{:else}
+						<span class="heart"><IconHeart /></span>
+					{/if}
+					<strong>Sponsor</strong>
+					<span>
+						A hobby project of one developer. Sponsorships keep new versions coming.
+					</span>
 				{/if}
-				<strong>Sponsor</strong>
-				<span>
-					A hobby project of one developer. Sponsorships keep new versions coming.
-				</span>
 				<div class="go"><LinkButton href={SponsorUrl}>GitHub Sponsors</LinkButton></div>
 			</article>
 			{#each Ways as way (way.id)}
@@ -236,6 +292,56 @@
 		margin-bottom: 12px;
 	}
 
+	/* === the developer === */
+
+	.maker {
+		display: flex;
+		align-items: flex-start;
+		gap: 20px;
+		margin-bottom: 12px;
+		padding: 24px;
+		border: 1px solid var(--fds-card-stroke-default);
+		border-radius: var(--fds-overlay-corner-radius);
+		background: var(--fds-card-background-default);
+	}
+
+	.maker-face {
+		flex: none;
+		border-radius: 50%;
+	}
+
+	.maker-text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.maker strong {
+		font-size: var(--fds-body-large-font-size);
+		line-height: 24px;
+	}
+
+	.sub {
+		color: var(--fds-text-tertiary);
+	}
+
+	.maker p {
+		max-width: 72ch;
+		margin: 10px 0 0;
+		color: var(--fds-text-secondary);
+	}
+
+	.maker-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
+		margin-top: 12px;
+	}
+
+	.maker-bar {
+		margin-bottom: 12px;
+	}
+
 	/* === the four tiles === */
 
 	.four-tiles {
@@ -293,6 +399,48 @@
 		height: 24px;
 	}
 
+	/* his face in the sponsor tile, as tall as what the other three tiles carry on top, so the four
+	   titles stay on one line */
+	.face {
+		position: relative;
+		flex: none;
+		width: 40px;
+		height: 40px;
+		margin-bottom: 12px;
+	}
+
+	.face.large {
+		width: 56px;
+		height: 56px;
+	}
+
+	.face img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+	}
+
+	.badge {
+		--heart: light-dark(#d13654, #ff8fa3);
+
+		position: absolute;
+		right: -4px;
+		bottom: -4px;
+		display: grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: light-dark(#fff, #2c2c2c);
+		color: var(--heart);
+	}
+
+	.badge :global(svg) {
+		width: 13px;
+		height: 13px;
+	}
+
 	/* the number of this one tile, where the icon sits in the other layouts */
 	.number {
 		display: flex;
@@ -317,7 +465,7 @@
 		line-height: 24px;
 	}
 
-	.tile > span:not(.heart, .way-icon) {
+	.tile > span:not(.heart, .way-icon, .face) {
 		flex: 1;
 		color: var(--fds-text-secondary);
 	}
@@ -340,6 +488,10 @@
 	@media (max-width: 600px) {
 		.inner {
 			padding: 64px 16px 0;
+		}
+
+		.maker {
+			flex-direction: column;
 		}
 
 		.stats {

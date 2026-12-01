@@ -1,25 +1,13 @@
 <script lang="ts">
 	// the three ways to get the app, the newest release and what the hardware access needs
 	// the releases sit on a line of their own on the left, so the section title stays a title
-	import type { Component } from 'svelte';
 	import { Button, InfoBar } from 'fluent-svelte';
-	import IconInstaller from '~icons/fluent/arrow-download-24-regular';
 	import IconChevron from '~icons/fluent/chevron-right-20-regular';
-	import IconPortable from '~icons/fluent/folder-zip-24-regular';
 	import IconSmallChevron from '~icons/fluent/chevron-right-16-regular';
-	import IconStore from '~icons/fluent/store-microsoft-24-regular';
+	import ChannelRows from '#lib/components/ChannelRows.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
-	import TileGlow from '#lib/components/TileGlow.svelte';
-	import {
-		AppRepositoryUrl,
-		InstallerUrl,
-		type LatestRelease,
-		type ReleaseAsset,
-		type ReleaseSummary,
-		releasePath,
-		StoreUrl
-	} from '#lib/releases.ts';
+	import { type LatestRelease, type ReleaseSummary, releasePath } from '#lib/releases.ts';
 
 	interface Props {
 		release: LatestRelease | null;
@@ -28,58 +16,10 @@
 
 	let { release, history }: Props = $props();
 
-	interface Channel {
-		id: string;
-		title: string;
-		text: string;
-		meta: string;
-		href: string;
-		label: string;
-		icon: Component;
-		accent?: boolean;
-	}
-
 	let releaseDate = $derived(release ? longDate(release.publishedAt) : '');
-
-	// the version and the file size sit on the channel they belong to
-	let channels: Channel[] = $derived([
-		{
-			id: 'store',
-			title: 'Microsoft Store',
-			text: 'Updates through the Store. Adds the widget for the Windows Widgets board. Windows 11.',
-			meta: 'Always the current version',
-			href: StoreUrl,
-			label: 'Get it from Microsoft Store',
-			icon: IconStore,
-			accent: true
-		},
-		{
-			id: 'installer',
-			title: 'Installer',
-			text: 'Updates itself from inside the app. Windows 10 and 11.',
-			meta: facts(release?.installer),
-			href: release?.installer?.url ?? InstallerUrl,
-			label: 'Download installer',
-			icon: IconInstaller
-		},
-		{
-			id: 'portable',
-			title: 'Portable',
-			text: 'A zip to run from any folder, no installation. Updates itself too. Windows 10 and 11.',
-			meta: facts(release?.portable),
-			href: release?.portable?.url ?? `${AppRepositoryUrl}/releases/latest`,
-			icon: IconPortable,
-			label: 'Download zip'
-		}
-	]);
 
 	// the ones before the newest; four of them, the line ends on the last
 	let earlier = $derived(history.slice(1, 5));
-
-	function facts(asset?: ReleaseAsset) {
-		if (!asset || !release) return '';
-		return `${release.version} · ${Math.round(asset.size / 1048576)} MB`;
-	}
 
 	function longDate(iso: string) {
 		return new Date(iso).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -138,32 +78,7 @@
 			</div>
 		</article>
 
-		<div class="rows">
-			{#each channels as channel (channel.id)}
-				{@const Icon = channel.icon}
-				<article class="channel">
-					{#if channel.id === 'store'}
-						<TileGlow hue="var(--fds-accent-default)" />
-					{/if}
-					<span class="channel-icon"><Icon /></span>
-					<div class="row-text">
-						<h3>{channel.title}</h3>
-						<p>{channel.text}</p>
-					</div>
-					<div class="row-action">
-						<span class="meta">{channel.meta}</span>
-						<Button
-							variant={channel.accent ? 'accent' : 'standard'}
-							href={channel.href}
-							target="_blank"
-							rel="noopener"
-						>
-							{channel.label}
-						</Button>
-					</div>
-				</article>
-			{/each}
-		</div>
+		<ChannelRows {release} />
 	</div>
 
 	<!--  pawnio note  -->
@@ -194,18 +109,7 @@
 		gap: 12px;
 	}
 
-	.meta {
-		margin: 0;
-		color: var(--fds-text-tertiary);
-		font-size: var(--fds-caption-font-size);
-	}
-
-	.meta:empty {
-		display: none;
-	}
-
-	/* the grey lines of the release card; the caption size above stays with the channels, where it
-	   carries nothing but the version and the file size */
+	/* the grey lines of the release card, in the body size; the caption size stays with the channels */
 	.sub {
 		color: var(--fds-text-tertiary);
 		font-size: var(--fds-body-font-size);
@@ -360,59 +264,6 @@
 		padding-top: 12px;
 	}
 
-	/* === the channels === */
-
-	.rows {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-
-	/* icon, text, then the button on the right
-	   isolated, so the glow of the store channel lies over its background and under its text */
-	.channel {
-		position: relative;
-		display: flex;
-		flex: 1;
-		isolation: isolate;
-		align-items: center;
-		gap: 16px;
-		padding: 20px;
-		border: 1px solid var(--fds-card-stroke-default);
-		border-radius: var(--fds-overlay-corner-radius);
-		background: var(--fds-card-background-default);
-	}
-
-	.channel-icon :global(svg) {
-		width: 24px;
-		height: 24px;
-		color: var(--fds-accent-text-primary);
-	}
-
-	.row-text {
-		flex: 1;
-	}
-
-	h3 {
-		margin: 0;
-		font-size: var(--fds-body-large-font-size);
-		font-weight: 600;
-		line-height: 24px;
-	}
-
-	.row-text p {
-		margin: 0;
-		color: var(--fds-text-secondary);
-	}
-
-	.row-action {
-		display: flex;
-		flex: none;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 4px;
-	}
-
 	.note {
 		margin-top: 12px;
 	}
@@ -426,15 +277,6 @@
 	@media (max-width: 600px) {
 		.download {
 			padding: 64px 16px 0;
-		}
-
-		.channel {
-			flex-direction: column;
-			align-items: flex-start;
-		}
-
-		.row-action {
-			align-items: flex-start;
 		}
 	}
 </style>

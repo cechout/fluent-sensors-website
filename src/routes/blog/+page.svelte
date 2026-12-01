@@ -3,6 +3,7 @@
 	// or on one line, which is a design variant
 	import IconSmallChevron from '~icons/fluent/chevron-right-16-regular';
 	import IconChevron from '~icons/fluent/chevron-right-20-regular';
+	import Banner from '#lib/components/Banner.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import { releasePath, releasePicturePath } from '#lib/releases.ts';
 	import { variants } from '#lib/variants.svelte.ts';
@@ -35,12 +36,11 @@
 		<!--  the newest release across the full width, its banner on top  -->
 		<a class="post newest" href={releasePath(newest.version)}>
 			{#if newest.banner}
-				<img
-					class="picture"
+				<Banner
 					src={releasePicturePath(newest.version, 0)}
 					width={newest.banner.width}
 					height={newest.banner.height}
-					alt=""
+					tall="21 / 9"
 				/>
 			{/if}
 			<div class="post-text">
@@ -79,22 +79,21 @@
 			{/each}
 		</ol>
 	{:else}
-		<ul class="cards">
+		<ul class="cards" class:tall={variants.bannerShape !== 'flat'}>
 			{#each older as post (post.version)}
 				<li>
 					<a class="post" href={releasePath(post.version)}>
 						{#if post.banner}
-							<img
-								class="picture"
+							<Banner
 								src={releasePicturePath(post.version, 0)}
 								width={post.banner.width}
 								height={post.banner.height}
-								alt=""
-								loading="lazy"
+								tall="16 / 9"
+								lazy
 							/>
 						{:else}
-							<!--  the releases before 1.0.0 have no banner; the version stands in for it  -->
-							<span class="picture blank" aria-hidden="true">{post.version}</span>
+							<!--  the releases before 1.0.0 and 1.1.1 have no banner; the version stands in for it  -->
+							<span class="blank" aria-hidden="true">{post.version}</span>
 						{/if}
 						<div class="post-text">
 							<span class="sub">{longDate(post.publishedAt)}</span>
@@ -145,23 +144,20 @@
 		background: var(--fds-card-background-secondary);
 	}
 
-	/* every banner has the same wide shape; a card cuts it to that shape whatever was uploaded */
-	.picture {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 43 / 10;
-		object-fit: cover;
-	}
-
+	/* where a release has no banner, a plate of the same shape holds the version */
 	.blank {
 		display: grid;
+		aspect-ratio: 43 / 10;
 		place-items: center;
 		background: var(--fds-subtle-fill-secondary);
 		color: var(--fds-text-tertiary);
 		font-family: var(--fds-font-family-display);
 		font-size: var(--fds-title-font-size);
 		font-weight: 600;
+	}
+
+	.tall .blank {
+		aspect-ratio: 16 / 9;
 	}
 
 	.post-text {

@@ -48,7 +48,20 @@ body {
 	color: var(--fds-text-primary);
 	font-family: var(--fds-font-family-text);
 	font-size: var(--fds-body-font-size);
-	line-height: 20px; /* body text ramp of winui, 14 over 20 */
+	line-height: var(--body-line, 20px); /* body text ramp of winui, 14 over 20 */
+}
+
+/* --- revisit: design variants --- */
+/* the size of the running text, compared on the page: 14 over 20 is the body ramp of winui, 16 over 24
+   is what files sets its running text in; the root layout puts the pick on the root */
+:root[data-text='15'] {
+	--fds-body-font-size: 15px;
+	--body-line: 22px;
+}
+
+:root[data-text='16'] {
+	--fds-body-font-size: 16px;
+	--body-line: 24px;
 }
 
 /* === pills === */

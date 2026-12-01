@@ -1,7 +1,7 @@
 // numbers about the app repository for the hero and the community section, read from github at build
 // time like the releases
 
-import { AppRepository } from '#lib/releases.ts';
+import { AppRepository, loadReleases } from '#lib/releases.ts';
 
 export interface RepositoryFacts {
 	stars: number;
@@ -28,7 +28,6 @@ export function loadRepositoryFacts(
 }
 
 // https://docs.github.com/en/rest/repos/repos#get-a-repository
-// https://docs.github.com/en/rest/releases/releases#list-releases
 async function fetchFacts(
 	fetch: typeof globalThis.fetch,
 	token?: string
@@ -45,19 +44,13 @@ async function fetchFacts(
 	};
 
 	try {
-		const [repository, releases, commits] = await Promise.all([
+		// the releases come from the answer the rest of the site shares
+		const [repository, published, commits] = await Promise.all([
 			get('').then((r) => r.json()),
-			get('/releases?per_page=100').then((r) => r.json()),
+			loadReleases(fetch, token),
 			get('/commits?per_page=1')
 		]);
-
-		const published = (
-			releases as {
-				draft: boolean;
-				prerelease: boolean;
-				assets: { download_count: number }[];
-			}[]
-		).filter((release) => !release.draft && !release.prerelease);
+		if (!published.length) throw new Error('no releases');
 
 		return {
 			stars: repository.stargazers_count,
