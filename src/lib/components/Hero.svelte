@@ -5,9 +5,8 @@
 	import appIcon from '#lib/assets/icon.png';
 	import HeroBackdrop from '#lib/components/HeroBackdrop.svelte';
 	import HeroStage from '#lib/components/HeroStage.svelte';
-	import { AppRepositoryUrl, type LatestRelease, StoreUrl } from '#lib/releases.ts';
+	import { type LatestRelease, StoreUrl } from '#lib/releases.ts';
 	import { compactCount, type RepositoryFacts } from '#lib/repository.ts';
-	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Props {
 		release: LatestRelease | null;
@@ -20,26 +19,23 @@
 		[
 			release && {
 				value: release.version,
-				label: 'Latest version',
-				href: release.url
+				label: 'Latest version'
 			},
 			facts && {
 				value: compactCount(facts.downloads),
-				label: 'Downloads on GitHub',
-				href: `${AppRepositoryUrl}/releases`
+				label: 'Downloads on GitHub'
 			},
 			facts && {
 				value: compactCount(facts.stars),
-				label: 'Stars on GitHub',
-				href: `${AppRepositoryUrl}/stargazers`
+				label: 'Stars on GitHub'
 			},
-			{ value: 'MIT', label: 'Free and open source', href: null }
+			{ value: 'MIT', label: 'Free and open source' }
 		].filter((fact) => fact !== null)
 	);
 </script>
 
 <section class="hero">
-	<HeroBackdrop variant={variants.heroBackground} />
+	<HeroBackdrop />
 
 	<!--  name and pitch  -->
 	<div class="intro">
@@ -53,7 +49,7 @@
 
 		<!--  download buttons  -->
 		<!--  (store first; the github builds come with the notes on pawnio further down)  -->
-		<div class="actions size-{variants.heroButtons}">
+		<div class="actions">
 			<Button variant="accent" href={StoreUrl} target="_blank" rel="noopener">
 				<IconStore />Get it from Microsoft Store
 			</Button>
@@ -64,13 +60,7 @@
 		<dl class="facts">
 			{#each factList as fact (fact.label)}
 				<div>
-					<dd>
-						{#if fact.href}
-							<a href={fact.href} target="_blank" rel="noopener">{fact.value}</a>
-						{:else}
-							{fact.value}
-						{/if}
-					</dd>
+					<dd>{fact.value}</dd>
 					<dt>{fact.label}</dt>
 				</div>
 			{/each}
@@ -130,33 +120,17 @@
 		margin-top: 28px;
 	}
 
-	/* roomier than a standard winui button; how much weight the two carry is a design variant */
+	/* roomier than a standard winui button and semibold, so the two carry more than the other buttons
+	   on the page without leaving the type ramp */
 	.actions :global(.button) {
 		padding: 10px 24px 12px;
+		font-weight: 600;
 	}
 
 	.actions :global(svg) {
 		width: 16px;
 		height: 16px;
 		margin-right: 8px;
-	}
-
-	.size-large :global(.button),
-	.size-both :global(.button) {
-		padding: 12px 28px 14px;
-		font-size: var(--fds-body-large-font-size);
-		line-height: 24px;
-	}
-
-	.size-large :global(svg),
-	.size-both :global(svg) {
-		width: 20px;
-		height: 20px;
-	}
-
-	.size-bold :global(.button),
-	.size-both :global(.button) {
-		font-weight: 600;
 	}
 
 	/* --- facts --- */
@@ -187,11 +161,6 @@
 		color: var(--fds-text-secondary);
 		font-size: var(--fds-body-font-size);
 		line-height: 20px;
-	}
-
-	.facts a {
-		color: inherit;
-		text-decoration: none;
 	}
 
 	/* --- stage --- */

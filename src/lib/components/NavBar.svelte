@@ -14,7 +14,8 @@
 		{ label: 'Features', href: '/#features' },
 		{ label: 'Community', href: '/#community' },
 		{ label: 'Download', href: '/#download' },
-		{ label: 'Questions', href: '/#faq' }
+		{ label: 'Questions', href: '/#faq' },
+		{ label: 'Blog', href: '/blog/' }
 	];
 
 	// the toggle has two sides, light and dark; until it is clicked it shows what the system is on

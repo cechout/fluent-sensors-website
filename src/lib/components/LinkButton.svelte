@@ -1,6 +1,7 @@
 <script lang="ts">
 	// a link that says where it goes: the chevron on this site, the open glyph when it leaves it
-	// the shape is the hyperlink button of winui, a plate that fills under the pointer
+	// the shape is the hyperlink button of winui, a plate that fills under the pointer; inside a
+	// sentence the plate hugs the word and takes no room of its own
 	import type { Snippet } from 'svelte';
 	import IconOutside from '~icons/fluent/open-16-regular';
 	import IconInside from '~icons/fluent/chevron-right-16-regular';
@@ -8,16 +9,18 @@
 
 	interface Props {
 		href: string;
+		inline?: boolean; // in running text rather than on a line of its own
 		children: Snippet;
 	}
 
-	let { href, children }: Props = $props();
+	let { href, inline = false, children }: Props = $props();
 
 	let outside = $derived(leavesSite(href));
 </script>
 
 <a
 	class="link"
+	class:inline
 	{href}
 	target={outside ? '_blank' : undefined}
 	rel={outside ? 'noopener' : undefined}
@@ -45,8 +48,23 @@
 	}
 
 	.link :global(svg) {
+		flex: none;
 		width: 16px;
 		height: 16px;
+	}
+
+	/* inside a sentence the padding is taken back on every side, so the line keeps its height and the
+	   words around it keep their places; the weight is the one of the sentence */
+	.inline {
+		gap: 3px;
+		margin: -2px -4px;
+		padding: 2px 4px;
+		font-weight: inherit;
+	}
+
+	.inline :global(svg) {
+		width: 1em;
+		height: 1em;
 	}
 
 	.link:hover {

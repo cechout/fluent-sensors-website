@@ -9,7 +9,6 @@
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import TileGlow from '#lib/components/TileGlow.svelte';
 	import { AppLanguages } from '#lib/languages.ts';
-	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Tile {
 		title: string;
@@ -164,11 +163,7 @@
 				onkeydown={(event) => onTileKey(event, place.id)}
 			>
 				{#if place.id === 'taskbar'}
-					<TileGlow
-						hue={TaskbarHue}
-						at={variants.tileGlow}
-						fade={variants.tileGlowFade}
-					/>
+					<TileGlow hue={TaskbarHue} />
 				{/if}
 				{#if opens}
 					<span class="expand-hint" aria-hidden="true"><IconExpand /></span>

@@ -6,15 +6,16 @@
 		tag: string;
 		title: string;
 		id: string; // of the headline, for aria-labelledby on the section
+		heading?: 'h1' | 'h2'; // h1 where the section is the whole page
 		children?: Snippet; // the lead
 	}
 
-	let { tag, title, id, children }: Props = $props();
+	let { tag, title, id, heading = 'h2', children }: Props = $props();
 </script>
 
 <header>
 	<span class="tag pill">{tag}</span>
-	<h2 {id}>{title}</h2>
+	<svelte:element this={heading} class="title" {id}>{title}</svelte:element>
 
 	{#if children}
 		<p class="lead">{@render children()}</p>
@@ -39,7 +40,7 @@
 		font-weight: 600;
 	}
 
-	h2 {
+	.title {
 		max-width: 760px;
 		margin: 0;
 		font-family: var(--fds-font-family-display);
@@ -67,7 +68,7 @@
 			margin-bottom: 32px;
 		}
 
-		h2 {
+		.title {
 			font-size: var(--fds-title-font-size);
 			line-height: 36px; /* title ramp of winui, 28 over 36 */
 		}

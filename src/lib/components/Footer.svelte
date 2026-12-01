@@ -4,6 +4,7 @@
 	import { IconButton } from 'fluent-svelte';
 	import IconGitHub from '~icons/simple-icons/github';
 	import appIcon from '#lib/assets/icon.png';
+	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
 
 	// the privacy policy joins the support column once its page exists
@@ -15,7 +16,8 @@
 				{ label: 'Features', href: '/#features' },
 				{ label: 'Community', href: '/#community' },
 				{ label: 'Download', href: '/#download' },
-				{ label: 'Questions', href: '/#faq' }
+				{ label: 'Questions', href: '/#faq' },
+				{ label: 'Blog', href: '/blog/' }
 			]
 		},
 		{
@@ -33,8 +35,7 @@
 					label: 'Report a bug',
 					href: `${AppRepositoryUrl}/issues/new?template=bug_report.yml`
 				},
-				{ label: 'Request a feature', href: `${AppRepositoryUrl}/issues/new` },
-				{ label: 'Release notes', href: `${AppRepositoryUrl}/releases` }
+				{ label: 'Request a feature', href: `${AppRepositoryUrl}/issues/new` }
 			]
 		}
 	];
@@ -57,8 +58,6 @@
 			href: 'https://github.com/tropicaaal/fluent-svelte'
 		}
 	];
-
-	const isExternal = (href: string) => href.startsWith('http');
 </script>
 
 <footer>
@@ -81,9 +80,12 @@
 				</IconButton>
 			</div>
 			<p class="copyright">
-				© 2026 Daniel Čech, <a href="{AppRepositoryUrl}/blob/main/LICENSE.txt">
+				© 2026 Daniel Čech, <LinkButton
+					href="{AppRepositoryUrl}/blob/main/LICENSE.txt"
+					inline
+				>
 					MIT License
-				</a>
+				</LinkButton>
 			</p>
 		</div>
 
@@ -94,15 +96,7 @@
 					<h2>{column.title}</h2>
 					<ul>
 						{#each column.links as link (link.label)}
-							<li>
-								<a
-									href={link.href}
-									target={isExternal(link.href) ? '_blank' : undefined}
-									rel={isExternal(link.href) ? 'noopener' : undefined}
-								>
-									{link.label}
-								</a>
-							</li>
+							<li><LinkButton href={link.href}>{link.label}</LinkButton></li>
 						{/each}
 					</ul>
 				</div>
@@ -117,7 +111,7 @@
 			{#each Credits as credit (credit.label)}
 				<li>
 					{credit.text}
-					<a href={credit.href} target="_blank" rel="noopener">{credit.label}</a>
+					<LinkButton href={credit.href} inline>{credit.label}</LinkButton>
 				</li>
 			{/each}
 		</ul>
@@ -189,22 +183,14 @@
 		line-height: 20px;
 	}
 
+	/* no gap: the plate of each link holds the 12 px between two lines */
 	.columns ul {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 0;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	a {
-		color: var(--fds-accent-text-primary);
-		text-decoration: none;
-	}
-
-	a:hover {
-		text-decoration: underline;
 	}
 
 	/* --- credits --- */

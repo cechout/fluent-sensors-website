@@ -6,7 +6,7 @@
 	import IconInstaller from '~icons/fluent/arrow-download-24-regular';
 	import IconChevron from '~icons/fluent/chevron-right-20-regular';
 	import IconPortable from '~icons/fluent/folder-zip-24-regular';
-	import IconOpen from '~icons/fluent/open-16-regular';
+	import IconSmallChevron from '~icons/fluent/chevron-right-16-regular';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
@@ -17,9 +17,9 @@
 		type LatestRelease,
 		type ReleaseAsset,
 		type ReleaseSummary,
+		releasePath,
 		StoreUrl
 	} from '#lib/releases.ts';
-	import { variants } from '#lib/variants.svelte.ts';
 
 	interface Props {
 		release: LatestRelease | null;
@@ -103,13 +103,7 @@
 		<!--  the newest release, then the ones before it as stops on a line  -->
 		<article class="latest">
 			{#if release}
-				<!--
-					revisit: release page
-					every release gets a page of this site with the blog (M3), and these links point
-					there; until then they go to github, while the newest one already carries the
-					chevron of a link that stays on the site
-				-->
-				<a class="headline" href={release.url} target="_blank" rel="noopener">
+				<a class="headline" href={releasePath(release.version)}>
 					<span class="headline-text">
 						<span class="sub">Latest release</span>
 						<strong class="version">{release.version}</strong>
@@ -127,12 +121,12 @@
 				<ol class="earlier">
 					{#each earlier as item (item.version)}
 						<li>
-							<a href={item.url} target="_blank" rel="noopener">
+							<a href={releasePath(item.version)}>
 								<span class="dot" aria-hidden="true"></span>
 								<span>{item.version}</span>
 								<span class="leader" aria-hidden="true"></span>
 								<span class="sub">{shortDate(item.publishedAt)}</span>
-								<IconOpen />
+								<IconSmallChevron />
 							</a>
 						</li>
 					{/each}
@@ -140,7 +134,7 @@
 			{/if}
 
 			<div class="all">
-				<LinkButton href="{AppRepositoryUrl}/releases">All releases on GitHub</LinkButton>
+				<LinkButton href="/blog/">All releases</LinkButton>
 			</div>
 		</article>
 
@@ -149,11 +143,7 @@
 				{@const Icon = channel.icon}
 				<article class="channel">
 					{#if channel.id === 'store'}
-						<TileGlow
-							hue="var(--fds-accent-default)"
-							at={variants.tileGlow}
-							fade={variants.tileGlowFade}
-						/>
+						<TileGlow hue="var(--fds-accent-default)" />
 					{/if}
 					<span class="channel-icon"><Icon /></span>
 					<div class="row-text">

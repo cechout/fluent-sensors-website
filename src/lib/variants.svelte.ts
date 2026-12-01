@@ -7,42 +7,6 @@
 
 export const VariantGroups = [
 	{
-		key: 'heroBackground',
-		label: 'Hero glow',
-		options: [
-			['sheet', 'Diagonal sheet (Files)'],
-			['center', 'Only the middle']
-		]
-	},
-	{
-		key: 'heroButtons',
-		label: 'The two buttons in the hero',
-		options: [
-			['large', 'One size larger'],
-			['bold', 'Bold, same size'],
-			['both', 'Larger and bold']
-		]
-	},
-	{
-		key: 'tileGlow',
-		label: 'Glow in one tile',
-		options: [
-			['corner', 'Top left'],
-			['top', 'Top middle'],
-			['bottom', 'Bottom middle'],
-			['none', 'None']
-		]
-	},
-	{
-		key: 'tileGlowFade',
-		label: 'How far the tile glow carries',
-		options: [
-			['tail', 'A few percent to the end'],
-			['even', 'Even ramp over the card'],
-			['out', 'Out before the end (Files)']
-		]
-	},
-	{
 		key: 'communityLayout',
 		label: 'The community section',
 		options: [
@@ -50,6 +14,14 @@ export const VariantGroups = [
 			['band', 'A band under the tiles'],
 			['chips', 'Four chips under the lead'],
 			['card', 'One card of four numbers (Files)']
+		]
+	},
+	{
+		key: 'blogList',
+		label: 'The older posts on the blog',
+		options: [
+			['cards', 'As cards with the banner (Files)'],
+			['line', 'On one line, like the release card']
 		]
 	}
 ] as const;

@@ -126,7 +126,7 @@
 
 		<div class="four-tiles">
 			<article class="tile">
-				<TileGlow hue={SponsorHue} at={variants.tileGlow} fade={variants.tileGlowFade} />
+				<TileGlow hue={SponsorHue} />
 				{#if layout === 'woven' && numbers}
 					<div class="number">
 						<span class="value">{numbers.stars.value}</span>
