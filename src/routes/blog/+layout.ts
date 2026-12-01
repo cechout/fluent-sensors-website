@@ -1,3 +1,2 @@
-// every page of the blog becomes a folder with an index.html, so a version with dots in it stays a path
-// that any static host serves
+// every page of the blog becomes a folder with an index.html, the same way the changelog is written
 export const trailingSlash = 'always';

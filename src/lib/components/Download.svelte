@@ -74,7 +74,7 @@
 			{/if}
 
 			<div class="all">
-				<LinkButton href="/blog/">All releases</LinkButton>
+				<LinkButton href="/changelog/">All releases</LinkButton>
 			</div>
 		</article>
 

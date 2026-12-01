@@ -26,20 +26,11 @@ export const VariantGroups = [
 		]
 	},
 	{
-		key: 'blogList',
-		label: 'The older posts on the blog',
+		key: 'blogLead',
+		label: 'The newest post on the blog',
 		options: [
-			['cards', 'As cards with the banner (Files)'],
-			['line', 'On one line, like the release card']
-		]
-	},
-	{
-		key: 'bannerShape',
-		label: 'Release banners',
-		options: [
-			['flat', 'As uploaded, 43 to 10'],
-			['cropped', 'Taller, cut to the app'],
-			['framed', 'Whole, in a taller frame']
+			['side', 'Picture beside the text (FluentFlyout)'],
+			['top', 'Picture over the text (Files)']
 		]
 	},
 	{

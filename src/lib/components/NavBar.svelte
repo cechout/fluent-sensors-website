@@ -15,6 +15,7 @@
 		{ label: 'Community', href: '/#community' },
 		{ label: 'Download', href: '/#download' },
 		{ label: 'Questions', href: '/#faq' },
+		{ label: 'Changelog', href: '/changelog/' },
 		{ label: 'Blog', href: '/blog/' }
 	];
 

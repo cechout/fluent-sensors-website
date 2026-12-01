@@ -24,8 +24,8 @@ export interface GitHubRelease {
 }
 
 // one answer per ten minutes for everything that needs the releases: the newest version, the release
-// line, the download count and the blog; the dev server loads the page on every request, and github
-// allows 60 calls an hour without a token
+// line, the download count and the changelog; the dev server loads the page on every request, and
+// github allows 60 calls an hour without a token
 const CacheMs = 10 * 60 * 1000;
 let cached: { at: number; releases: Promise<GitHubRelease[]> } | undefined;
 
@@ -110,8 +110,8 @@ function toRelease(release: GitHubRelease): LatestRelease {
 
 // === release notes ===
 
-// one release as the blog shows it; the html is the one github renders, so #N, @name and the commit
-// links come out the way they do on github
+// one release as the changelog shows it; the html is the one github renders, so #N, @name and the
+// commit links come out the way they do on github
 export interface ReleaseNote extends LatestRelease {
 	subtitle: string; // what the release name says beyond the tag, mostly nothing
 	intro: string; // the first paragraph as plain text, for the list and the page description
@@ -127,13 +127,13 @@ export interface ReleaseSummary {
 
 // the page of one release on this site
 export function releasePath(version: string) {
-	return `/blog/${version}/`;
+	return `/changelog/${version}/`;
 }
 
 // where this site serves a picture of the notes; the build fetches it from github once, so the
 // browser of a visitor never does
 export function releasePicturePath(version: string, index: number) {
-	return `/blog/${version}/image-${index}.png`;
+	return `/changelog/${version}/image-${index}.png`;
 }
 
 export async function loadReleaseNotes(
@@ -141,6 +141,33 @@ export async function loadReleaseNotes(
 	token?: string
 ): Promise<ReleaseNote[]> {
 	return (await loadReleases(fetch, token)).map(toNote);
+}
+
+export interface ReleasePageData {
+	note: Omit<ReleaseNote, 'pictures'>;
+	newer: string | null;
+	older: string | null;
+	all: ReleaseSummary[]; // for the rail down the left
+}
+
+// one release with the ones around it, for a page of the changelog; the newest when no version is
+// asked for, null when there is no such release
+export async function loadReleasePage(
+	fetch: typeof globalThis.fetch,
+	token?: string,
+	version?: string
+): Promise<ReleasePageData | null> {
+	const notes = await loadReleaseNotes(fetch, token);
+	const index = version ? notes.findIndex((note) => note.version === version) : 0;
+	if (!notes[index]) return null;
+
+	const { pictures, ...note } = notes[index];
+	return {
+		note,
+		newer: notes[index - 1]?.version ?? null,
+		older: notes[index + 1]?.version ?? null,
+		all: notes.map(({ version, publishedAt }) => ({ version, publishedAt }))
+	};
 }
 
 // the versions and dates alone, for the release line in the download section; the notes themselves
