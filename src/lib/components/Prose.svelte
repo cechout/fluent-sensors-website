@@ -16,29 +16,23 @@
 	/* the html comes from outside the component, so every rule reaches into it with :global */
 	.prose {
 		margin-top: 32px;
-		line-height: 1.6;
-	}
-
-	/* the first paragraph is the intro of the release or the post and reads as the lead of the page */
-	.prose > :global(p:first-child) {
-		color: var(--fds-text-secondary);
-		font-size: var(--fds-body-large-font-size);
-		line-height: 28px;
+		font-size: var(--text-read);
+		line-height: var(--text-read-line);
 	}
 
 	.prose :global(h2),
 	.prose :global(h3) {
 		margin: 32px 0 12px;
 		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-subtitle-font-size);
+		font-size: var(--title-read);
 		font-weight: 600;
-		line-height: 28px;
+		line-height: var(--title-read-line);
 	}
 
 	.prose :global(p),
 	.prose :global(ul),
 	.prose :global(ol) {
-		margin: 0 0 12px;
+		margin: 0 0 16px;
 	}
 
 	.prose :global(ul),
@@ -47,7 +41,7 @@
 	}
 
 	.prose :global(li) {
-		margin-bottom: 8px;
+		margin-bottom: 4px;
 	}
 
 	/* the inline hyperlink button of the page: the plate hugs the word and takes no room; no glyph

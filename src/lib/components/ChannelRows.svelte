@@ -1,7 +1,7 @@
 <script lang="ts">
 	// the three ways to get the app as rows: the store, the installer and the zip, each with its button
-	// in the download section they offer the newest release; under a post on the blog the files of that
-	// one release, and a row whose file it does not have is left out
+	// in the download section they offer the newest release, one under the other; under a release in the
+	// changelog the files of that release side by side, and one whose file it does not have is left out
 	import type { Component } from 'svelte';
 	import { Button } from 'fluent-svelte';
 	import IconInstaller from '~icons/fluent/arrow-download-24-regular';
@@ -19,9 +19,10 @@
 	interface Props {
 		release: LatestRelease | null;
 		exact?: boolean; // the files of this release only, never the newest in their place
+		sideBySide?: boolean;
 	}
 
-	let { release, exact = false }: Props = $props();
+	let { release, exact = false, sideBySide = false }: Props = $props();
 
 	interface Channel {
 		id: string;
@@ -78,7 +79,7 @@
 	}
 </script>
 
-<div class="rows">
+<div class="rows" class:columns={sideBySide}>
 	{#each channels as channel (channel.id)}
 		{@const Icon = channel.icon}
 		<article class="channel">
@@ -139,14 +140,15 @@
 
 	h3 {
 		margin: 0;
-		font-size: var(--fds-body-large-font-size);
+		font-size: var(--title-card);
 		font-weight: 600;
-		line-height: 24px;
+		line-height: var(--title-card-line);
 	}
 
 	.row-text p {
 		margin: 0;
 		color: var(--fds-text-secondary);
+		line-height: var(--text-card-line);
 	}
 
 	.row-action {
@@ -155,6 +157,22 @@
 		flex-direction: column;
 		align-items: flex-end;
 		gap: 4px;
+	}
+
+	/* side by side, each channel a card of its own: icon, title and text, then the size and the button
+	   at its foot, so the three buttons stand on one line */
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	}
+
+	.columns .channel {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.columns .row-action {
+		align-items: flex-start;
 	}
 
 	/* the one place the caption size is left for: the version and the file size */

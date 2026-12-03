@@ -319,14 +319,15 @@
 
 	h3 {
 		margin: 0 0 4px;
-		font-size: var(--fds-body-large-font-size);
+		font-size: var(--title-card);
 		font-weight: 600;
-		line-height: 24px;
+		line-height: var(--title-card-line);
 	}
 
 	p {
 		margin: 0;
 		color: var(--fds-text-secondary);
+		line-height: var(--text-card-line);
 	}
 
 	.visual {

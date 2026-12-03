@@ -8,38 +8,11 @@
 export const VariantGroups = [
 	{
 		key: 'communityLayout',
-		label: 'The community section',
+		label: 'The community numbers',
 		options: [
-			['woven', 'A number in every tile'],
-			['band', 'A band under the tiles'],
-			['chips', 'Four chips under the lead'],
-			['card', 'One card of four numbers (Files)']
-		]
-	},
-	{
-		key: 'makerNote',
-		label: 'Saying it is one developer',
-		options: [
-			['card', 'A maker card over the tiles'],
-			['tile', 'The sponsor tile becomes his'],
-			['infobar', 'A help wanted infobar']
-		]
-	},
-	{
-		key: 'blogLead',
-		label: 'The newest post on the blog',
-		options: [
-			['side', 'Picture beside the text (FluentFlyout)'],
-			['top', 'Picture over the text (Files)']
-		]
-	},
-	{
-		key: 'textSize',
-		label: 'Running text',
-		options: [
-			['14', '14 over 20 (WinUI body)'],
-			['15', '15 over 22'],
-			['16', '16 over 24 (Files)']
+			['fitting', 'The one that fits each tile'],
+			['beside', 'Beside the developer'],
+			['sentence', 'In a sentence of his']
 		]
 	}
 ] as const;

@@ -1,9 +1,8 @@
 <script lang="ts">
 	// one release of the changelog: every release down the left, the notes the way github renders them
-	// under the banner, the files of this release, and the way to the release before and after it
+	// under the banner, and the files of this release
 	import ChannelRows from '#lib/components/ChannelRows.svelte';
 	import Crumbs from '#lib/components/Crumbs.svelte';
-	import Pager from '#lib/components/Pager.svelte';
 	import Prose from '#lib/components/Prose.svelte';
 	import { type ReleasePageData, releasePath, releasePicturePath } from '#lib/releases.ts';
 
@@ -11,7 +10,7 @@
 		canonical?: boolean; // the changelog itself shows the newest release, whose own page is indexed
 	}
 
-	let { note, newer, older, all, canonical = false }: Props = $props();
+	let { note, all, canonical = false }: Props = $props();
 
 	let date = $derived(
 		new Date(note.publishedAt).toLocaleDateString('en-US', {
@@ -82,18 +81,8 @@
 		<!--  the files of this very release, the way the download section offers the newest  -->
 		<section class="get" aria-labelledby="get-title">
 			<h2 id="get-title">Get Fluent Sensors {note.version}</h2>
-			<ChannelRows release={note} exact />
+			<ChannelRows release={note} exact sideBySide />
 		</section>
-
-		<Pager
-			label="Other releases"
-			before={older
-				? { href: releasePath(older), caption: 'Release before', label: older }
-				: null}
-			after={newer
-				? { href: releasePath(newer), caption: 'Release after', label: newer }
-				: null}
-		/>
 	</main>
 </div>
 
@@ -101,9 +90,9 @@
 	/* the releases on the left, the notes at the width an answer in the questions section reads at */
 	.page {
 		display: grid;
-		grid-template-columns: 220px minmax(0, 760px);
+		grid-template-columns: 168px minmax(0, 760px);
 		justify-content: center;
-		gap: 48px;
+		gap: 56px;
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 64px 24px 96px;
@@ -144,15 +133,16 @@
 		list-style: none;
 	}
 
-	/* an item of the navigation view: quiet until the pointer comes, the open page on a fill of its own
-	   with a short pill of the accent at its left edge */
+	/* an item of the navigation view, in its compact height: quiet until the pointer comes, the open page
+	   on a fill of its own with a short pill of the accent at its left edge; version and date in two
+	   columns from the left */
 	.rail a {
 		position: relative;
-		display: flex;
+		display: grid;
+		grid-template-columns: 44px auto;
 		align-items: center;
-		justify-content: space-between;
 		gap: 8px;
-		height: 36px;
+		height: 32px;
 		padding: 0 12px;
 		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-text-primary);
@@ -203,9 +193,9 @@
 	.get h2 {
 		margin: 0 0 16px;
 		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-subtitle-font-size);
+		font-size: var(--title-read);
 		font-weight: 600;
-		line-height: 28px;
+		line-height: var(--title-read-line);
 	}
 
 	/* below that the notes take the whole width; the pager at their foot still leads on */

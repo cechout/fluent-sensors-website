@@ -44,9 +44,9 @@
 		max-width: 760px;
 		margin: 0;
 		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-large-font-size);
+		font-size: var(--title-section);
 		font-weight: 600;
-		line-height: 52px; /* title large ramp of winui, 40 over 52 */
+		line-height: var(--title-section-line);
 		text-wrap: balance;
 	}
 
@@ -54,8 +54,8 @@
 		max-width: 600px;
 		margin: 12px 0 0;
 		color: var(--fds-text-secondary);
-		font-size: var(--fds-body-large-font-size);
-		line-height: 26px;
+		font-size: var(--text-read);
+		line-height: var(--text-read-line);
 		text-wrap: balance;
 	}
 
@@ -71,11 +71,6 @@
 		.title {
 			font-size: var(--fds-title-font-size);
 			line-height: 36px; /* title ramp of winui, 28 over 36 */
-		}
-
-		.lead {
-			font-size: var(--fds-body-font-size);
-			line-height: 22px;
 		}
 	}
 </style>

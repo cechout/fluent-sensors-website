@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { prefetchReleasePictures } from '#lib/pictures.ts';
 import { loadReleaseNotes, loadReleasePage } from '#lib/releases.ts';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
@@ -9,6 +10,7 @@ export const entries: EntryGenerator = async () => {
 };
 
 export const load: PageServerLoad = async ({ fetch, params }) => {
+	void prefetchReleasePictures(fetch, process.env.GITHUB_TOKEN);
 	const page = await loadReleasePage(fetch, process.env.GITHUB_TOKEN, params.version);
 	if (!page) error(404, `There is no published release ${params.version}`);
 	return page;

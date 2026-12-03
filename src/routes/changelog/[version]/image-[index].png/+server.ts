@@ -22,5 +22,5 @@ export const GET: RequestHandler = async ({ fetch, params }) => {
 	];
 	if (!source) error(404, `No picture ${params.index} in the notes of ${params.version}`);
 
-	return relayPicture(fetch, source);
+	return relayPicture(source);
 };

@@ -1,8 +1,9 @@
 <script lang="ts">
-	// the community section: the numbers from github, the developer behind the app and four equal tiles
-	// for sponsoring and the ways to help with it
-	// where the numbers go and how the section says that one student builds the app are design variants
-	import { Button, InfoBar } from 'fluent-svelte';
+	// the community section: the developer behind the app in his own words, then four equal tiles for
+	// sponsoring and the ways to help; a review or code from someone who knows the field counts most, so
+	// that tile carries the color of the section
+	// where the numbers from github go is a design variant: the one that fits each tile, beside the
+	// developer, or in a sentence of his
 	import IconCode from '~icons/fluent/code-24-regular';
 	import IconHeart from '~icons/fluent/heart-24-filled';
 	import IconFeedback from '~icons/fluent/person-feedback-24-regular';
@@ -28,10 +29,6 @@
 	// served by this site, see routes/pictures
 	const MakerPicture = '/pictures/maker.png';
 
-	// the heart color of the section, for the glow in the sponsor tile
-	const SponsorHue = '#d13654';
-
-	// each way carries the number that belongs to it, for the layout that puts one in every tile
 	const Ways = [
 		{
 			id: 'translate',
@@ -39,17 +36,15 @@
 			text: 'Bring the app to more people in their own language, on Crowdin.',
 			href: 'https://crowdin.com/project/fluent-sensors',
 			label: 'Crowdin',
-			icon: IconTranslate,
-			fact: 'languages'
+			icon: IconTranslate
 		},
 		{
 			id: 'code',
-			title: 'Contribute code',
-			text: 'Build the app from source and open a pull request.',
+			title: 'Review the code',
+			text: 'Read the code, suggest a better way or open a pull request. C#, WinUI 3 and the Win32 API.',
 			href: ContributingUrl,
 			label: 'Contributing guide',
-			icon: IconCode,
-			fact: 'commits'
+			icon: IconCode
 		},
 		{
 			id: 'feedback',
@@ -57,50 +52,49 @@
 			text: 'Report a bug or suggest an idea on GitHub.',
 			href: `${AppRepositoryUrl}/issues/new/choose`,
 			label: 'Open an issue',
-			icon: IconFeedback,
-			fact: 'downloads'
+			icon: IconFeedback
 		}
 	] as const;
 
 	let layout = $derived(variants.communityLayout);
-	let maker = $derived(variants.makerNote);
 
-	// the long label carries a number standing on its own, the short one fits in a chip
-	let numbers = $derived(
+	const count = (value: number) => value.toLocaleString('en-US');
+
+	// the number that belongs to each tile, for the layout that puts one in every tile
+	let fitting = $derived(
 		facts
 			? {
-					stars: {
-						value: facts.stars.toLocaleString('en-US'),
-						label: 'stars on GitHub',
-						short: 'stars'
-					},
-					downloads: {
-						value: facts.downloads.toLocaleString('en-US'),
-						label: 'downloads on GitHub',
-						short: 'downloads'
-					},
-					releases: {
-						value: `${facts.releases}`,
-						label: 'releases so far',
-						short: 'releases'
-					},
-					commits: {
-						value: facts.commits.toLocaleString('en-US'),
-						label: 'commits so far',
-						short: 'commits'
-					},
-					languages: {
-						value: `${AppLanguages.length}`,
-						label: 'languages',
-						short: 'languages'
-					}
+					sponsor: { value: '1', label: 'developer, in his free time' },
+					translate: { value: `${AppLanguages.length}`, label: 'languages' },
+					code: { value: count(facts.commits), label: 'commits so far' },
+					feedback:
+						facts.closedIssues === null
+							? null
+							: { value: count(facts.closedIssues), label: 'issues closed' }
 				}
 			: null
 	);
 
-	// the four that stand together; the tiles pick the one that fits them instead
-	let row = $derived(
-		numbers ? [numbers.stars, numbers.downloads, numbers.releases, numbers.languages] : []
+	// the four that stand beside the developer
+	let beside = $derived(
+		facts
+			? [
+					{ value: count(facts.stars), label: 'stars on GitHub' },
+					{ value: count(facts.downloads), label: 'downloads on GitHub' },
+					{ value: `${facts.releases}`, label: 'releases so far' },
+					{ value: `${AppLanguages.length}`, label: 'languages' }
+				]
+			: []
+	);
+
+	let since = $derived(
+		facts
+			? new Date(facts.since).toLocaleDateString('en-US', {
+					month: 'long',
+					year: 'numeric',
+					timeZone: 'UTC'
+				})
+			: ''
 	);
 </script>
 
@@ -111,97 +105,68 @@
 			people who use it make every version better.
 		</SectionHeader>
 
-		{#if row.length && layout === 'chips'}
-			<!--  the numbers as four chips, right under the lead  -->
-			<div class="chips">
-				{#each row as number (number.label)}
-					<span class="pill">{number.value} {number.short}</span>
-				{/each}
-			</div>
-		{/if}
-
-		{#if row.length && layout === 'card'}
-			<dl class="stats as-card">
-				{#each row as number (number.label)}
-					<div>
-						<dt>{number.label}</dt>
-						<dd>{number.value}</dd>
-					</div>
-				{/each}
-			</dl>
-		{/if}
-
-		{#if maker === 'card'}
-			<!--  the one who builds it, in his own words  -->
-			<article class="maker">
-				<img class="maker-face" src={MakerPicture} width="72" height="72" alt="" />
-				<div class="maker-text">
-					<strong>Hi, I am Daniel.</strong>
-					<span class="sub">
-						A student from Germany, building Fluent Sensors on my own, in my free time.
-					</span>
+		<!--  the one who builds it, in his own words  -->
+		<article class="maker" class:with-numbers={layout === 'beside' && beside.length}>
+			<img class="face" src={MakerPicture} width="72" height="72" alt="" />
+			<div class="maker-text">
+				<strong>Hi, I am Daniel.</strong>
+				<span class="sub">
+					A student from Germany, building Fluent Sensors on my own, in my free time.
+				</span>
+				<p>
+					I am not a professional developer, and that is where help counts most. If you
+					work with C#, WinUI 3 or the Win32 API, a review of the code, a better way to do
+					something or a pull request would move the app further than anything else. I am
+					grateful for every one.
+				</p>
+				{#if layout === 'sentence' && facts}
 					<p>
-						So far this is a one-person project, and I am no professional developer. If
-						you know WinUI 3, C# or hardware monitoring well, a review, a fix or a
-						better idea from you makes a real difference, and I am grateful for every
-						one of them.
+						Since {since} that has been <span class="figure">{facts.releases}</span>
+						releases and <span class="figure">{count(facts.commits)}</span> commits, in
+						<span class="figure">{AppLanguages.length}</span> languages, with
+						<span class="figure">{count(facts.downloads)}</span> downloads and
+						<span class="figure">{count(facts.stars)}</span> stars on GitHub.
 					</p>
-					<div class="maker-links">
-						<LinkButton href={ContributingUrl}>Contributing guide</LinkButton>
-						<LinkButton href={ProfileUrl}>My GitHub profile</LinkButton>
-					</div>
+				{/if}
+				<div class="maker-links">
+					<LinkButton href={ContributingUrl}>Contributing guide</LinkButton>
+					<LinkButton href={ProfileUrl}>My GitHub profile</LinkButton>
 				</div>
-			</article>
-		{:else if maker === 'infobar'}
-			<div class="maker-bar">
-				<InfoBar
-					severity="information"
-					closable={false}
-					title="One developer, help welcome"
-					message="Fluent Sensors is built by one student in Germany, in his free time. If you know WinUI 3, C# or hardware monitoring, your help makes a real difference."
-				>
-					<Button slot="action" href={ContributingUrl} target="_blank" rel="noopener">
-						Contributing guide
-					</Button>
-				</InfoBar>
 			</div>
-		{/if}
+			{#if layout === 'beside' && beside.length}
+				<dl class="maker-numbers">
+					{#each beside as number (number.label)}
+						<div>
+							<dt>{number.label}</dt>
+							<dd>{number.value}</dd>
+						</div>
+					{/each}
+				</dl>
+			{/if}
+		</article>
 
 		<div class="four-tiles">
 			<article class="tile">
-				<TileGlow hue={SponsorHue} />
-				{#if maker === 'tile'}
-					<!--  his face, with the heart as a badge on its corner  -->
-					<span class="face" class:large={layout === 'woven'}>
-						<img src={MakerPicture} alt="" />
-						<span class="badge"><IconHeart /></span>
-					</span>
-					<strong>Sponsor</strong>
-					<span>
-						One student in Germany builds Fluent Sensors in his free time. A
-						sponsorship, or a hand with the code, keeps it going.
-					</span>
+				{#if layout === 'fitting' && fitting}
+					<div class="number">
+						<span class="value">{fitting.sponsor.value}</span>
+						<span>{fitting.sponsor.label}</span>
+					</div>
 				{:else}
-					{#if layout === 'woven' && numbers}
-						<div class="number">
-							<span class="value">{numbers.stars.value}</span>
-							<span>{numbers.stars.label}</span>
-						</div>
-					{:else}
-						<span class="heart"><IconHeart /></span>
-					{/if}
-					<strong>Sponsor</strong>
-					<span>
-						A hobby project of one developer. Sponsorships keep new versions coming.
-					</span>
+					<span class="heart"><IconHeart /></span>
 				{/if}
+				<strong>Sponsor</strong>
+				<span>Sponsorships keep new versions coming and the app free for everyone.</span>
 				<div class="go"><LinkButton href={SponsorUrl}>GitHub Sponsors</LinkButton></div>
 			</article>
 			{#each Ways as way (way.id)}
 				{@const Icon = way.icon}
-				{@const number = numbers?.[way.fact]}
+				{@const number = layout === 'fitting' ? fitting?.[way.id] : null}
 				<article class="tile">
-					{#if layout === 'woven' && number}
+					{#if way.id === 'code'}
+						<TileGlow hue="var(--fds-accent-default)" />
+					{/if}
+					{#if number}
 						<div class="number">
 							<span class="value">{number.value}</span>
 							<span>{number.label}</span>
@@ -215,18 +180,6 @@
 				</article>
 			{/each}
 		</div>
-
-		{#if row.length && layout === 'band'}
-			<!--  the numbers as a quiet band under the tiles, two hairlines instead of a card  -->
-			<dl class="stats as-band">
-				{#each row as number (number.label)}
-					<div>
-						<dt>{number.label}</dt>
-						<dd>{number.value}</dd>
-					</div>
-				{/each}
-			</dl>
-		{/if}
 	</div>
 </section>
 
@@ -237,66 +190,12 @@
 		padding: 96px 24px 0;
 	}
 
-	/* === the numbers === */
-
-	/* four of them side by side; the card is the shape files uses, the band is a quiet line under the
-	   tiles instead of a block above them */
-	.stats {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		margin: 0;
-	}
-
-	.stats div {
-		display: flex;
-		flex-direction: column-reverse;
-		align-items: center;
-		padding: 20px 12px;
-	}
-
-	.stats dd {
-		margin: 0;
-		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
-		font-weight: 600;
-		line-height: 36px;
-	}
-
-	.stats dt {
-		color: var(--fds-text-secondary);
-	}
-
-	.as-card {
-		margin-bottom: 12px;
-		border: 1px solid var(--fds-card-stroke-default);
-		border-radius: var(--fds-overlay-corner-radius);
-		background: var(--fds-card-background-default);
-	}
-
-	.as-card div + div {
-		border-left: 1px solid var(--fds-divider-stroke-default);
-	}
-
-	.as-band {
-		margin-top: 24px;
-		border-top: 1px solid var(--fds-divider-stroke-default);
-		border-bottom: 1px solid var(--fds-divider-stroke-default);
-	}
-
-	/* the same pill the section tags and the hero facts use */
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 8px;
-		margin-bottom: 12px;
-	}
-
 	/* === the developer === */
 
 	.maker {
-		display: flex;
-		align-items: flex-start;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: start;
 		gap: 20px;
 		margin-bottom: 12px;
 		padding: 24px;
@@ -305,8 +204,12 @@
 		background: var(--fds-card-background-default);
 	}
 
-	.maker-face {
-		flex: none;
+	/* the numbers take the room right of the text */
+	.with-numbers {
+		grid-template-columns: auto 1fr auto;
+	}
+
+	.face {
 		border-radius: 50%;
 	}
 
@@ -317,8 +220,8 @@
 	}
 
 	.maker strong {
-		font-size: var(--fds-body-large-font-size);
-		line-height: 24px;
+		font-size: var(--title-card);
+		line-height: var(--title-card-line);
 	}
 
 	.sub {
@@ -329,6 +232,13 @@
 		max-width: 72ch;
 		margin: 10px 0 0;
 		color: var(--fds-text-secondary);
+		line-height: var(--text-card-line);
+	}
+
+	/* a number inside his sentence, a step darker than the words around it */
+	.figure {
+		color: var(--fds-text-primary);
+		font-weight: 600;
 	}
 
 	.maker-links {
@@ -338,8 +248,32 @@
 		margin-top: 12px;
 	}
 
-	.maker-bar {
-		margin-bottom: 12px;
+	/* two by two, set off from the text by a divider, the numbers the way the hero shows them */
+	.maker-numbers {
+		display: grid;
+		grid-template-columns: repeat(2, auto);
+		align-self: center;
+		gap: 20px 40px;
+		margin: 0;
+		padding-left: 40px;
+		border-left: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.maker-numbers div {
+		display: flex;
+		flex-direction: column-reverse;
+	}
+
+	.maker-numbers dd {
+		margin: 0;
+		font-family: var(--fds-font-family-display);
+		font-size: var(--fds-title-font-size);
+		font-weight: 600;
+		line-height: 36px;
+	}
+
+	.maker-numbers dt {
+		color: var(--fds-text-secondary);
 	}
 
 	/* === the four tiles === */
@@ -351,7 +285,7 @@
 	}
 
 	/* a tile is no button; the link inside it is the only thing to click
-	   isolated, so the glow of the sponsor tile lies over its background and under its text */
+	   isolated, so the glow of the code tile lies over its background and under its text */
 	.tile {
 		position: relative;
 		display: flex;
@@ -399,48 +333,6 @@
 		height: 24px;
 	}
 
-	/* his face in the sponsor tile, as tall as what the other three tiles carry on top, so the four
-	   titles stay on one line */
-	.face {
-		position: relative;
-		flex: none;
-		width: 40px;
-		height: 40px;
-		margin-bottom: 12px;
-	}
-
-	.face.large {
-		width: 56px;
-		height: 56px;
-	}
-
-	.face img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		border-radius: 50%;
-	}
-
-	.badge {
-		--heart: light-dark(#d13654, #ff8fa3);
-
-		position: absolute;
-		right: -4px;
-		bottom: -4px;
-		display: grid;
-		place-items: center;
-		width: 22px;
-		height: 22px;
-		border-radius: 50%;
-		background: light-dark(#fff, #2c2c2c);
-		color: var(--heart);
-	}
-
-	.badge :global(svg) {
-		width: 13px;
-		height: 13px;
-	}
-
 	/* the number of this one tile, where the icon sits in the other layouts */
 	.number {
 		display: flex;
@@ -461,13 +353,14 @@
 	}
 
 	.tile strong {
-		font-size: var(--fds-body-large-font-size);
-		line-height: 24px;
+		font-size: var(--title-card);
+		line-height: var(--title-card-line);
 	}
 
-	.tile > span:not(.heart, .way-icon, .face) {
+	.tile > span:not(.heart, .way-icon) {
 		flex: 1;
 		color: var(--fds-text-secondary);
+		line-height: var(--text-card-line);
 	}
 
 	.go {
@@ -475,12 +368,20 @@
 	}
 
 	@media (max-width: 900px) {
-		.stats,
 		.four-tiles {
 			grid-template-columns: repeat(2, 1fr);
 		}
 
-		.as-card div:nth-child(3) {
+		/* the numbers move under the text */
+		.with-numbers {
+			grid-template-columns: auto 1fr;
+		}
+
+		.maker-numbers {
+			grid-column: 2;
+			justify-content: start;
+			padding: 20px 0 0;
+			border-top: 1px solid var(--fds-divider-stroke-default);
 			border-left: none;
 		}
 	}
@@ -490,17 +391,13 @@
 			padding: 64px 16px 0;
 		}
 
-		.maker {
-			flex-direction: column;
-		}
-
-		.stats {
+		.maker,
+		.with-numbers {
 			grid-template-columns: 1fr;
 		}
 
-		.as-card div + div {
-			border-top: 1px solid var(--fds-divider-stroke-default);
-			border-left: none;
+		.maker-numbers {
+			grid-column: auto;
 		}
 
 		.four-tiles {

@@ -166,6 +166,8 @@
 	.copyright {
 		margin: 16px 0 0;
 		color: var(--fds-text-secondary);
+		font-size: var(--text-read);
+		line-height: var(--text-read-line);
 	}
 
 	/* --- columns --- */
@@ -179,9 +181,9 @@
 	h2 {
 		margin: 0 0 16px;
 		color: var(--fds-text-secondary);
-		font-size: var(--fds-body-font-size);
+		font-size: var(--text-read);
 		font-weight: 400;
-		line-height: 20px;
+		line-height: var(--text-read-line);
 	}
 
 	/* no gap: the plate of each link holds the 12 px between two lines */

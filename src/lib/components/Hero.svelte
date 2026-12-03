@@ -90,7 +90,7 @@
 		flex-direction: column;
 		align-items: center;
 		font-size: var(--fds-body-large-font-size);
-		line-height: 26px;
+		line-height: 30px;
 		text-align: center;
 	}
 

@@ -1,11 +1,10 @@
 <script lang="ts">
-	// the posts written by hand, newest first: the newest one large, the others as cards; how the large
-	// one is laid out is a design variant
+	// the posts written by hand, newest first: the newest one large with its picture beside the text, the
+	// others as cards
 	// the releases are not here, each has its page in the changelog
 	import IconChevron from '~icons/fluent/chevron-right-16-regular';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
-	import { variants } from '#lib/variants.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -33,7 +32,7 @@
 	</SectionHeader>
 
 	{#if lead}
-		<a class="post lead lead-{variants.blogLead}" href="/blog/{lead.slug}/">
+		<a class="post lead" href="/blog/{lead.slug}/">
 			{#if lead.picture}
 				<img class="picture" src={lead.picture} alt="" />
 			{/if}
@@ -131,9 +130,9 @@
 
 	h2 {
 		margin: 0;
-		font-size: var(--fds-body-large-font-size);
+		font-size: var(--title-card);
 		font-weight: 600;
-		line-height: 24px;
+		line-height: var(--title-card-line);
 	}
 
 	/* three lines at most in a card; the post has the rest */
@@ -142,6 +141,8 @@
 		margin: 0;
 		overflow: hidden;
 		color: var(--fds-text-secondary);
+		font-size: var(--text-read);
+		line-height: 24px;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
@@ -150,7 +151,10 @@
 	/* === the newest === */
 
 	/* the title in the title size, the description in full, and a line that says where the card goes */
+	/* the picture beside the text, the way fluentflyout opens its blog */
 	.lead {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 		margin-bottom: 12px;
 	}
 
@@ -161,14 +165,13 @@
 
 	.lead h2 {
 		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
-		line-height: 36px;
+		font-size: var(--title-page);
+		line-height: var(--title-page-line);
 	}
 
 	.lead .intro {
 		display: block;
-		font-size: var(--fds-body-large-font-size);
-		line-height: 26px;
+		line-height: var(--text-read-line);
 		-webkit-line-clamp: none;
 		line-clamp: none;
 	}
@@ -188,20 +191,9 @@
 		height: 16px;
 	}
 
-	/* the picture beside the text, the way fluentflyout opens its blog */
-	.lead-side {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-
-	.lead-side .picture {
+	.lead .picture {
 		order: 2;
 		height: 100%;
-		aspect-ratio: auto;
-	}
-
-	/* the picture over the text, in the shape it was made in */
-	.lead-top .picture {
 		aspect-ratio: auto;
 	}
 
@@ -228,11 +220,11 @@
 			grid-template-columns: repeat(2, 1fr);
 		}
 
-		.lead-side {
+		.lead {
 			grid-template-columns: 1fr;
 		}
 
-		.lead-side .picture {
+		.lead .picture {
 			order: 0;
 			height: auto;
 		}

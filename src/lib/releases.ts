@@ -145,12 +145,10 @@ export async function loadReleaseNotes(
 
 export interface ReleasePageData {
 	note: Omit<ReleaseNote, 'pictures'>;
-	newer: string | null;
-	older: string | null;
 	all: ReleaseSummary[]; // for the rail down the left
 }
 
-// one release with the ones around it, for a page of the changelog; the newest when no version is
+// one release with the list of all of them, for a page of the changelog; the newest when no version is
 // asked for, null when there is no such release
 export async function loadReleasePage(
 	fetch: typeof globalThis.fetch,
@@ -164,8 +162,6 @@ export async function loadReleasePage(
 	const { pictures, ...note } = notes[index];
 	return {
 		note,
-		newer: notes[index - 1]?.version ?? null,
-		older: notes[index + 1]?.version ?? null,
 		all: notes.map(({ version, publishedAt }) => ({ version, publishedAt }))
 	};
 }

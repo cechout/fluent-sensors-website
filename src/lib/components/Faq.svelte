@@ -57,6 +57,11 @@
 		gap: 4px;
 	}
 
+	/* the answers are text in a card */
+	.list :global(.expander-content) {
+		line-height: var(--text-card-line);
+	}
+
 	@media (max-width: 600px) {
 		.faq {
 			padding: 64px 16px 0;

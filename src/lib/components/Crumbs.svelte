@@ -25,9 +25,16 @@
 		gap: 4px 8px;
 		margin: 0;
 		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-title-font-size);
+		font-size: var(--title-page);
 		font-weight: 600;
-		line-height: 36px;
+		line-height: var(--title-page-line);
+	}
+
+	@media (max-width: 600px) {
+		.crumbs {
+			font-size: var(--fds-title-font-size);
+			line-height: 36px;
+		}
 	}
 
 	a {
