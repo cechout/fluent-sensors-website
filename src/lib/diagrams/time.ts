@@ -82,6 +82,7 @@ const AxisTick = 5;
 const AxisFoot = 20;
 
 const MarkOverhang = 92; // room for a mark label centred on the last moment of the axis
+const MarkBleed = 32; // half of that label, which hangs past the end of the axis into the note column
 
 const TrackX = FramePad + LabelWidth;
 
@@ -148,13 +149,23 @@ export function layoutTime(data: TimeData): TimeLayout {
 	// the note column is only reserved when a row carries one; without it the drawing still needs room
 	// for the mark label that hangs over the end of the axis
 	const hasNote = data.rows.some((row) => row.note);
-	const width = TrackX + trackWidth + (hasNote ? NoteGap + NoteWidth + FramePad : MarkOverhang);
+	// the label of a mark on the last moment is centred on it and hangs past the end of the axis, so the
+	// note column starts behind that rather than on top of it
+	const bleed = data.rows.some((row) => row.marks?.length) ? MarkBleed : 0;
+	const noteX = TrackX + trackWidth + bleed + NoteGap;
+	const width = hasNote ? noteX + NoteWidth + FramePad : TrackX + trackWidth + MarkOverhang;
 
 	const rows: PlacedTimeRow[] = [];
 	let y = FramePad;
 
+	const noteChars = Math.floor(NoteWidth / NoteCharWidth);
+
 	for (const row of data.rows) {
-		const barTop = y + (row.marks?.length ? MarkHead : 0);
+		// a note that is taller than the bar is centred against it and reaches above it, and so does the
+		// label of a mark; the row starts low enough for the taller of the two
+		const noteCount = row.note ? Math.ceil(row.note.length / noteChars) : 0;
+		const noteOverhang = Math.max(0, (noteCount * NoteLine - BarHeight) / 2);
+		const barTop = y + Math.max(row.marks?.length ? MarkHead : 0, noteOverhang);
 
 		let at = 0;
 		const blocks = row.segments.map((part) => {
@@ -217,13 +228,11 @@ export function layoutTime(data: TimeData): TimeLayout {
 
 		// a note wraps in its column and is centred against the bar, so a long one does not run off the
 		// drawing and a short one still lines up with its row
-		const noteChars = Math.floor(NoteWidth / NoteCharWidth);
-		const noteCount = row.note ? Math.ceil(row.note.length / noteChars) : 0;
 		const noteLines = row.note
 			? lay(
 					row.note,
 					noteChars,
-					TrackX + trackWidth + NoteGap,
+					noteX,
 					barTop + (BarHeight - noteCount * NoteLine) / 2,
 					NoteLine,
 					NoteBaseline

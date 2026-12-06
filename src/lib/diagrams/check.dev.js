@@ -1,0 +1,243 @@
+// @ts-nocheck -- a hand run dev tool, not part of the site; it is checked by running it
+// measures every drawing of the documentation over the rendered dom and reports what is wrong with it
+//
+// it exists because looking at a screenshot does not catch a box that is four pixels taller than its
+// neighbour, a label that starts above the frame, or two notes that sit on top of each other; all three
+// shipped once and all three are arithmetic
+//
+// nothing imports this file, so it never reaches the build; it lives under src because that is the only
+// tree the dev server will hand out, and it is loaded by hand over an open /docs:
+//   (0, eval)(await (await fetch('/src/lib/diagrams/check.dev.js')).text())
+//
+// every coordinate is read with getBBox, which is the elements own user space; the drawings place
+// everything absolutely and use no transforms, so that is the same space as the viewBox
+
+(() => {
+	// how much two boxes may touch before it counts, in user units
+	const Touch = 1.5;
+	const TextBleed = 0.18; // the em box of a text run is taller than its ink, so it is trimmed before comparing
+	const ArrowReach = 10; // an edge path stops short of its target by the length of the head, so it may end this far out
+	const SameBand = 0.5; // two boxes are neighbours when their vertical ranges overlap by this much
+
+	// a rect a text is allowed to sit on: the plate that is drawn for it, a block of a time row, the
+	// board a part stands on, the swatch of a legend
+	const Backdrops = /^(edge-plate|swatch|board|seg-wait|seg-read|tick|grid)\b/;
+
+	const problems = [];
+
+	function boxOf(element) {
+		try {
+			const b = element.getBBox();
+			return b.width || b.height ? b : null;
+		} catch {
+			return null; // an element that is not rendered has no box
+		}
+	}
+
+	function overlap(a, b, slack = 0) {
+		const x = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+		const y = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+		return x > slack && y > slack ? { x, y } : null;
+	}
+
+	function trim(box) {
+		const cut = box.height * TextBleed;
+		return { x: box.x, y: box.y + cut, width: box.width, height: box.height - 2 * cut };
+	}
+
+	function where(box) {
+		return `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)}`;
+	}
+
+	const figures = [...document.querySelectorAll('figure.diagram')];
+
+	figures.forEach((figure, index) => {
+		const svg = figure.querySelector('svg');
+		if (!svg) return;
+
+		const name = svg.querySelector('title')?.textContent ?? `drawing ${index + 1}`;
+		const view = svg.viewBox.baseVal;
+		const say = (rule, detail) => problems.push({ drawing: index, name, rule, detail });
+
+		const drawn = (selector) =>
+			[...svg.querySelectorAll(selector)].filter((element) => !element.closest('defs'));
+
+		// === 1. nothing leaves the frame, in any direction ===
+
+		for (const element of drawn('rect, text, line, path, polygon')) {
+			const box = boxOf(element);
+			if (!box) continue;
+
+			const label =
+				`${element.tagName}.${element.getAttribute('class') ?? ''} ${(element.textContent ?? '').slice(0, 28)}`.trim();
+			if (box.y < view.y - 0.5) say('clipped at the top', `${label} at ${where(box)}`);
+			if (box.x < view.x - 0.5) say('clipped at the left', `${label} at ${where(box)}`);
+			if (box.x + box.width > view.x + view.width + 0.5)
+				say(
+					'runs off to the right',
+					`${label} ends at ${Math.round(box.x + box.width)}, frame is ${view.width}`
+				);
+			if (box.y + box.height > view.y + view.height + 0.5)
+				say(
+					'runs off the bottom',
+					`${label} ends at ${Math.round(box.y + box.height)}, frame is ${view.height}`
+				);
+		}
+
+		// === 2. no two text runs sit on each other ===
+
+		const texts = drawn('text')
+			.map((element) => ({ element, box: boxOf(element) }))
+			.filter((entry) => entry.box);
+
+		for (let i = 0; i < texts.length; i++) {
+			for (let k = i + 1; k < texts.length; k++) {
+				const hit = overlap(trim(texts[i].box), trim(texts[k].box), Touch);
+				if (!hit) continue;
+				say(
+					'two texts overlap',
+					`"${texts[i].element.textContent.slice(0, 30)}" and "${texts[k].element.textContent.slice(0, 30)}" by ${Math.round(hit.x)}x${Math.round(hit.y)}`
+				);
+			}
+		}
+
+		// === 3. a text only sits on a rect that is drawn for it ===
+
+		const rects = drawn('rect')
+			.map((element) => ({ element, box: boxOf(element) }))
+			.filter((entry) => entry.box);
+
+		for (const text of texts) {
+			for (const rect of rects) {
+				if (text.element.parentElement === rect.element.parentElement) continue; // same piece
+				if (Backdrops.test(rect.element.getAttribute('class') ?? '')) continue;
+				const hit = overlap(trim(text.box), rect.box, Touch);
+				if (!hit) continue;
+				say(
+					'a text sits on a box it does not belong to',
+					`"${text.element.textContent.slice(0, 30)}" over rect.${rect.element.getAttribute('class')} at ${where(rect.box)}`
+				);
+			}
+		}
+
+		// === 4. boxes standing side by side are the same height ===
+
+		const boxes = rects.filter((entry) =>
+			/\bbox\b/.test(entry.element.getAttribute('class') ?? '')
+		);
+
+		for (let i = 0; i < boxes.length; i++) {
+			for (let k = i + 1; k < boxes.length; k++) {
+				const a = boxes[i].box;
+				const b = boxes[k].box;
+
+				// neighbours: they share most of their vertical run and do not overlap sideways
+				const shared = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+				if (shared < Math.min(a.height, b.height) * SameBand) continue;
+				if (overlap(a, b, Touch)) {
+					say('two boxes overlap', `${where(a)} and ${where(b)}`);
+					continue;
+				}
+
+				if (Math.abs(a.y - b.y) > 0.5 || Math.abs(a.height - b.height) > 0.5) {
+					say(
+						'neighbours are not the same height',
+						`${where(a)} against ${where(b)}: top differs by ${Math.round(Math.abs(a.y - b.y))}, height by ${Math.round(Math.abs(a.height - b.height))}`
+					);
+				}
+			}
+		}
+
+		// === 5. every arrow head lands on a box ===
+
+		for (const head of drawn('polygon.head')) {
+			const box = boxOf(head);
+			if (!box) continue;
+			const tipX = box.x + box.width / 2;
+			const tipY = box.y + box.height / 2;
+
+			const lands = boxes.some(({ box: target }) => {
+				const near =
+					tipX > target.x - ArrowReach &&
+					tipX < target.x + target.width + ArrowReach &&
+					tipY > target.y - ArrowReach &&
+					tipY < target.y + target.height + ArrowReach;
+				return near;
+			});
+			if (!lands)
+				say(
+					'an arrow points at nothing',
+					`head at ${Math.round(tipX)},${Math.round(tipY)}`
+				);
+		}
+
+		// === 6. every box hangs on something ===
+
+		// a drawing where a box is connected to nothing is either missing an edge or saying that the part
+		// has nothing to do with the rest, and it never means the second one
+		const edgeEnds = drawn('.edge path.line').flatMap((line) => {
+			const length = line.getTotalLength();
+			return length ? [line.getPointAtLength(0), line.getPointAtLength(length)] : [];
+		});
+
+		if (boxes.length > 1) {
+			const loose = boxes.filter(
+				({ box }) =>
+					!edgeEnds.some(
+						(point) =>
+							point.x > box.x - ArrowReach &&
+							point.x < box.x + box.width + ArrowReach &&
+							point.y > box.y - ArrowReach &&
+							point.y < box.y + box.height + ArrowReach
+					)
+			);
+			for (const { box, element } of loose) {
+				const label = element.parentElement?.querySelector('text')?.textContent ?? where(box);
+				say('nothing connects this box to the rest', label.slice(0, 40));
+			}
+		}
+
+		// === 7. every edge starts and ends at a box ===
+
+		for (const line of drawn('.edge path.line')) {
+			const length = line.getTotalLength();
+			if (!length) continue;
+			for (const [label, point] of [
+				['starts', line.getPointAtLength(0)],
+				['ends', line.getPointAtLength(length)]
+			]) {
+				const touches = boxes.some(
+					({ box }) =>
+						point.x > box.x - ArrowReach &&
+						point.x < box.x + box.width + ArrowReach &&
+						point.y > box.y - ArrowReach &&
+						point.y < box.y + box.height + ArrowReach
+				);
+				if (!touches)
+					say(
+						`an edge ${label} in open space`,
+						`at ${Math.round(point.x)},${Math.round(point.y)}`
+					);
+			}
+		}
+	});
+
+	// one line per drawing, then the detail
+	const byDrawing = figures.map((figure, index) => {
+		const svg = figure.querySelector('svg');
+		const mine = problems.filter((problem) => problem.drawing === index);
+		return {
+			drawing: index,
+			name: svg?.querySelector('title')?.textContent ?? `drawing ${index + 1}`,
+			problems: mine.length
+		};
+	});
+
+	return {
+		ok: problems.length === 0,
+		drawings: byDrawing,
+		problems: problems.map(
+			(problem) => `[${problem.drawing}] ${problem.rule}: ${problem.detail}`
+		)
+	};
+})();

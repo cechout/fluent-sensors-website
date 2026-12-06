@@ -167,18 +167,21 @@ export function layoutStack(data: StackData): StackLayout {
 
 		for (const entry of inBand) {
 			const x = TrackX + entry.box.column * (ColumnWidth + ColumnGap);
-			const top = y + (bandHeight - entry.height) / 2;
-			const noteTop = top + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+			// every box of a band is as tall as the band; only its text is centred, so neighbours line up
+			// on both edges however much each of them has to say
+			const inset = (bandHeight - entry.height) / 2;
+			const textTop = y + inset;
+			const noteTop = textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
 			boxes.push({
 				...entry.box,
 				x,
-				y: top,
+				y,
 				width: entry.boxWidth,
-				height: entry.height,
+				height: bandHeight,
 				labelLines: entry.labelLines.map((text, line) => ({
 					text,
 					x: x + BoxPadX,
-					y: top + BoxPadY + line * LabelLine + 13
+					y: textTop + BoxPadY + line * LabelLine + 13
 				})),
 				noteLines: entry.noteLines.map((text, line) => ({
 					text,
