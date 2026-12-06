@@ -14,6 +14,16 @@ export const VariantGroups = [
 			['beside', 'Beside the developer'],
 			['sentence', 'In a sentence of his']
 		]
+	},
+	{
+		key: 'docsDiagram',
+		label: 'The documentation diagrams',
+		options: [
+			['fluent', 'Fluent surfaces'],
+			['schematic', 'Schematic'],
+			['illustrated', 'Illustrated'],
+			['sketch', 'Sketch']
+		]
 	}
 ] as const;
 
