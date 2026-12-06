@@ -1,0 +1,284 @@
+/* the look of every diagram of the documentation, shared by the drawing components
+   every rule hangs off .diagram, so the generic piece names cannot reach anything else on the page
+   the four visual languages set the custom properties at the foot; Fluent surfaces is the one picked
+   (2026-12-06), the other three are kept while the documentation chapter is built */
+
+/* === the frame === */
+
+.diagram {
+	margin: 32px 0;
+}
+
+/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing */
+.diagram .frame {
+	overflow-x: auto;
+	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
+}
+
+.diagram svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.diagram figcaption {
+	margin-top: 10px;
+	color: var(--fds-text-secondary);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/* === the pieces === */
+
+.diagram .box {
+	fill: var(--node-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+	rx: var(--node-radius);
+	filter: var(--shape-filter, none);
+}
+
+.diagram .node.accent .box {
+	stroke: var(--fds-accent-default);
+	fill: var(--node-fill-accent, var(--node-fill));
+}
+
+.diagram .label {
+	fill: var(--fds-text-primary);
+	font-family: var(--label-font);
+	font-size: 14px;
+	font-weight: var(--label-weight);
+}
+
+.diagram .note {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 12px;
+}
+
+/* the head of a lane or of a bracket group */
+.diagram .lane {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+.diagram .group {
+	fill: var(--fds-text-primary);
+	font-family: var(--label-font);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.diagram .accent .group {
+	fill: var(--fds-accent-text-primary);
+}
+
+/* === edges === */
+
+.diagram .line {
+	fill: none;
+	stroke: var(--edge-color);
+	stroke-width: var(--edge-width);
+	filter: var(--shape-filter, none);
+}
+
+.diagram .head {
+	fill: var(--edge-color);
+	filter: var(--shape-filter, none);
+}
+
+.diagram .edge.accent .line,
+.diagram .edge.accent .head {
+	stroke: var(--fds-accent-default);
+	fill: var(--fds-accent-default);
+}
+
+.diagram .edge.accent .line {
+	fill: none;
+}
+
+.diagram .edge-label {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+}
+
+/* the page behind the label, so it is not read through a line or a box edge */
+.diagram .edge-plate {
+	fill: var(--fds-solid-background-base);
+}
+
+.diagram .grid-dot {
+	fill: var(--fds-divider-stroke-default);
+}
+
+.diagram a:focus-visible .box {
+	outline: 2px solid var(--fds-focus-stroke-outer);
+}
+
+/* === brackets === */
+
+/* the brace that holds a group of rows together */
+.diagram .brace {
+	fill: none;
+	stroke: var(--edge-color);
+	stroke-width: var(--edge-width);
+}
+
+.diagram .accent .brace {
+	stroke: var(--fds-accent-default);
+	stroke-width: 2;
+}
+
+.diagram .row-rule {
+	stroke: var(--fds-divider-stroke-default);
+	stroke-width: 1;
+}
+
+/* === time === */
+
+/* one tick of a cadence row; the width is the time it took */
+.diagram .tick {
+	fill: var(--tick-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+}
+
+.diagram .accent .tick {
+	fill: var(--node-fill-accent, var(--tick-fill));
+	stroke: var(--fds-accent-default);
+}
+
+.diagram .seg-wait {
+	fill: var(--tick-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+}
+
+.diagram .seg-read {
+	fill: var(--read-fill);
+	stroke: var(--fds-accent-default);
+	stroke-width: 1;
+}
+
+/* a moment worth naming, drawn through the row */
+.diagram .mark {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	stroke-dasharray: 3 3;
+}
+
+.diagram .mark-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* the measured span under a row */
+.diagram .span {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+}
+
+.diagram .span-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* === fluent: the boxes are the cards of the app === */
+
+.diagram.fluent {
+	--node-fill: var(--fds-card-background-default);
+	--node-fill-accent: var(--fds-card-background-secondary);
+	--node-stroke: var(--fds-card-stroke-default);
+	--node-stroke-width: 1;
+	--node-radius: 7px; /* the card radius of winui */
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-control-strong-stroke-default);
+	--edge-width: 1.25;
+	--tick-fill: var(--fds-card-background-secondary);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+/* === schematic: a technical drawing on a dotted grid === */
+
+.diagram.schematic {
+	--node-fill: transparent;
+	--node-stroke: var(--fds-text-secondary);
+	--node-stroke-width: 1;
+	--node-radius: 2px;
+	--label-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+	--label-weight: 500;
+	--note-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+	--edge-color: var(--fds-text-secondary);
+	--edge-width: 1;
+	--tick-fill: transparent;
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+/* monospace runs wider than the text face the layout is measured against, so the label gives a step */
+.diagram.schematic .label {
+	font-size: 13px;
+}
+
+.diagram.schematic .note,
+.diagram.schematic .lane,
+.diagram.schematic .edge-label {
+	font-size: 11px;
+}
+
+/* === illustrated: soft tiles like the feature grid of the start page === */
+
+.diagram.illustrated {
+	--node-fill: var(--fds-card-background-secondary);
+	--node-fill-accent: color-mix(in srgb, var(--fds-accent-default) 18%, transparent);
+	--node-stroke: transparent;
+	--node-stroke-width: 0;
+	--node-radius: 12px;
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-control-strong-stroke-default);
+	--edge-width: 2;
+	--tick-fill: var(--fds-card-background-secondary);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 24%, transparent);
+}
+
+.diagram.illustrated .box {
+	filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.18));
+}
+
+.diagram.illustrated .label {
+	font-size: 15px;
+}
+
+/* === sketch: drawn by hand, the other pole of the four === */
+
+.diagram.sketch {
+	--node-fill: var(--fds-card-background-default);
+	--node-stroke: var(--fds-text-secondary);
+	--node-stroke-width: 1.4;
+	--node-radius: 10px;
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-text-secondary);
+	--edge-width: 1.4;
+	--shape-filter: var(--rough);
+	--tick-fill: var(--fds-card-background-default);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+.diagram.sketch .line,
+.diagram.sketch .box {
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}

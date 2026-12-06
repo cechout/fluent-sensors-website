@@ -4,6 +4,8 @@
 // the layout is computed here and not measured in the browser, so a prerendered page carries the finished
 // drawing and shows it with no script at all
 
+import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
+
 export interface FlowLane {
 	id: string;
 	label: string;
@@ -57,17 +59,7 @@ const ArrowHalfWidth = 4;
 const EdgeLabelCharWidth = 5.6; // 11px
 const EdgeLabelHeight = 16;
 
-// how wide a character runs on average in segoe ui variable, measured against the two type sizes
-const LabelCharWidth = 7.1;
-const NoteCharWidth = 6.1;
-
 // === the laid out drawing ===
-
-export interface TextLine {
-	text: string;
-	x: number;
-	y: number; // the baseline
-}
 
 export interface PlacedNode extends FlowNode {
 	x: number;
@@ -241,21 +233,4 @@ function orthogonal(x1: number, y1: number, x2: number, y2: number, midX: number
 		`Q ${midX} ${y2} ${midX + radius} ${y2}`,
 		`H ${x2}`
 	].join(' ');
-}
-
-// greedy wrap at whole words; a word longer than the budget keeps its own line and is left to overflow
-function wrap(text: string, chars: number) {
-	const lines: string[] = [];
-	let line = '';
-	for (const word of text.split(' ')) {
-		const next = line ? `${line} ${word}` : word;
-		if (next.length <= chars || !line) {
-			line = next;
-		} else {
-			lines.push(line);
-			line = word;
-		}
-	}
-	if (line) lines.push(line);
-	return lines;
 }
