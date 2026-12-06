@@ -13,11 +13,33 @@ export interface TextLine {
 export const LabelCharWidth = 7.1; // 14px
 export const NoteCharWidth = 6.1; // 12px
 
-// greedy wrap at whole words; a word longer than the budget keeps its own line and is left to overflow
+// a word that does not fit is cut at its camel case humps, so a type name wraps inside its box instead
+// of running out of it; a word without humps is left whole and allowed to overflow
+function pieces(word: string, chars: number) {
+	if (word.length <= chars) return [word];
+
+	const humps = word.split(/(?=[A-Z])/).filter(Boolean);
+	if (humps.length < 2) return [word];
+
+	const parts: string[] = [];
+	let part = '';
+	for (const hump of humps) {
+		const next = part + hump;
+		if (next.length <= chars || !part) part = next;
+		else {
+			parts.push(part);
+			part = hump;
+		}
+	}
+	if (part) parts.push(part);
+	return parts;
+}
+
+// greedy wrap at whole words
 export function wrap(text: string, chars: number) {
 	const lines: string[] = [];
 	let line = '';
-	for (const word of text.split(' ')) {
+	for (const word of text.split(' ').flatMap((part) => pieces(part, chars))) {
 		const next = line ? `${line} ${word}` : word;
 		if (next.length <= chars || !line) {
 			line = next;

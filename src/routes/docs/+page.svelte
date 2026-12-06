@@ -3,13 +3,14 @@
 	// chapters are still being written, and the chapter list underneath
 	// the diagram style comes from the picker while it is being chosen, and a build renders the first one
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
-	import BracketDiagram from '#lib/diagrams/BracketDiagram.svelte';
-	import FlowDiagram from '#lib/diagrams/FlowDiagram.svelte';
+	import BoardDiagram from '#lib/diagrams/BoardDiagram.svelte';
+	import StackDiagram from '#lib/diagrams/StackDiagram.svelte';
 	import TimeDiagram from '#lib/diagrams/TimeDiagram.svelte';
-	import { Architecture } from '#lib/diagrams/data/architecture.ts';
-	import { PawnIoReach } from '#lib/diagrams/data/pawnio.ts';
+	import { SensorFanOut } from '#lib/diagrams/data/fanout.ts';
+	import { SensorSources } from '#lib/diagrams/data/sources.ts';
+	import { BoardReach } from '#lib/diagrams/data/board.ts';
 	import { PollingCadence, PollingTick } from '#lib/diagrams/data/polling.ts';
-	import type { DiagramStyle } from '#lib/diagrams/flow.ts';
+	import type { DiagramStyle } from '#lib/diagrams/style.ts';
 	import { variants } from '#lib/variants.svelte.ts';
 
 	let style = $derived(variants.docsDiagram as DiagramStyle);
@@ -41,10 +42,10 @@
 	</SectionHeader>
 
 	<div class="body">
-		<FlowDiagram
-			data={Architecture}
+		<StackDiagram
+			data={SensorSources}
 			{style}
-			caption="The path of a reading, left to right. Every box gets its own page as the documentation fills in."
+			caption="Read it downwards. The left column needs a driver you install; the right one does not, and both end in kernel mode."
 		/>
 
 		<p>
@@ -60,6 +61,12 @@
 			the tick itself.
 		</p>
 
+		<StackDiagram
+			data={SensorFanOut}
+			{style}
+			caption="One event per tick and five listeners. Only the first builds the tree the pages bind to."
+		/>
+
 		<h2>Why it asks for administrator rights</h2>
 		<p>
 			Only part of the hardware needs a driver. Windows has no API for CPU registers at all,
@@ -69,10 +76,10 @@
 			underneath it.
 		</p>
 
-		<BracketDiagram
-			data={PawnIoReach}
+		<BoardDiagram
+			data={BoardReach}
 			{style}
-			caption="Without PawnIO the second group still reads. The first one reports nothing at all."
+			caption="Three parts sit on the spine. Without PawnIO those three report nothing, and everything else keeps reading."
 		/>
 
 		<h2>Why the polling loop is hand written</h2>
@@ -85,21 +92,22 @@
 		<TimeDiagram
 			data={PollingCadence}
 			{style}
-			caption="The same four ticks under three rules. Only the last one keeps the spacing the graphs need."
+			caption="Three rules against the same clock. The first two intervals already say what each one does; past those it only carries on."
 		/>
 
 		<p>
 			What runs now counts the deadline from the previous broadcast, never from an absolute
 			grid, so an overrun shifts the phase instead of being paid back by a tick that comes too
-			early. The read is planned to end just before that deadline, measured against the
-			slowest of the recent reads plus a small margin, which keeps the values young when they
-			go out.
+			early. Inside one interval the order is always the same, wait, read, broadcast, so the
+			only thing the loop can move is how long it idles first. It idles for as long as it can:
+			the read is planned to end just before the deadline, against the slowest of the last
+			eight reads plus five milliseconds of margin.
 		</p>
 
 		<TimeDiagram
 			data={PollingTick}
 			{style}
-			caption="The loop waits first and reads last, so a value is at most one read old when it is broadcast."
+			caption="Both keep the interval. Reading last is what keeps the number on screen from being most of an interval behind."
 		/>
 
 		<h2>What this will hold</h2>

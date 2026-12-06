@@ -1,61 +1,108 @@
-// the cadence of the polling loop and the anatomy of one tick
-// every graph shifts exactly one point per broadcast, so the configured rate is the target and the floor
-// at once; the two waits that were tried first are kept in the picture, because the drift is the point
+// the two drawings about the polling loop: how three rules keep the cadence, and where the read sits
+// inside one interval
+//
+// the numbers are a worked example at the default rate, 250 ms, with a read that takes 70 ms and
+// sometimes only 40; the loop itself measures the real one
+
 import type { TimeData } from '#lib/diagrams/time.ts';
 
+// three rules against the same clock; the dashed lines are where a broadcast is meant to land
+// only the first two intervals are marked: past those, each rule only keeps doing what it already does
 export const PollingCadence: TimeData = {
-	title: 'Why the polling loop is hand written',
+	title: 'Three rules for the same interval',
 	description:
-		'Four rows of ticks on one time axis. The wanted cadence is even. Waiting a full interval after the read stretches every tick by the read time. Sizing the wait from the previous read makes the cadence drift below the configured rate. The loop in the app keeps the even spacing.',
-	scale: 0.62, // px per ms
+		'A time axis in steps of 250 ms with three rows above it. The first rule waits the full interval after reading, so each broadcast lands 70 ms later than the one before: 70 ms late, then 140 ms late. The second subtracts the previous read, so a faster read makes it fire 30 ms early and the gaps alternate between 220 and 280 ms. The third, the one the app uses, lands on every mark.',
+	scale: 0.6,
+	axis: { every: 250, count: 5, unit: 'ms' },
 	rows: [
 		{
-			label: 'Wanted',
-			segments: tick(250, 4),
-			note: 'even; one graph point each'
+			label: 'first try',
+			segments: [
+				{ length: 250, kind: 'wait' },
+				{ length: 70, kind: 'read' },
+				{ length: 250, kind: 'wait' },
+				{ length: 70, kind: 'read' },
+				{ length: 250, kind: 'wait' },
+				{ length: 70, kind: 'read' }
+			],
+			brackets: [
+				{ from: 250, to: 320, label: '70 ms late', error: true, line: 0 },
+				{ from: 500, to: 640, label: '140 ms late', error: true, line: 0 }
+			],
+			note: 'waits the whole interval after the read, so every tick carries the read time again and the drift only grows'
 		},
 		{
-			label: 'First try',
-			segments: tick(350, 3),
-			note: 'interval plus read time: 250 ms broadcast every 350 ms'
+			label: 'second try',
+			segments: [
+				{ length: 180, kind: 'wait' },
+				{ length: 40, kind: 'read' },
+				{ length: 210, kind: 'wait' },
+				{ length: 70, kind: 'read' },
+				{ length: 180, kind: 'wait' },
+				{ length: 40, kind: 'read' }
+			],
+			brackets: [
+				{ from: 0, to: 220, label: '220 ms', line: 0 },
+				{ from: 220, to: 500, label: '280 ms', line: 0 },
+				{ from: 220, to: 250, label: '30 ms early', error: true, line: 1 }
+			],
+			note: 'subtracts the last read, so a quicker one fires early; the gaps alternate and every graph shows it as a stutter'
 		},
 		{
-			label: 'Second try',
-			segments: [250, 200, 290, 210].map((length) => ({ length, kind: 'tick' as const })),
-			note: 'drifts below the rate when a read returns faster than the last'
-		},
-		{
-			label: 'In the app',
-			segments: tick(250, 4),
+			label: 'in the app',
 			accent: true,
-			note: 'deadline is the last broadcast plus one interval'
+			segments: [
+				{ length: 180, kind: 'wait' },
+				{ length: 70, kind: 'read' },
+				{ length: 180, kind: 'wait' },
+				{ length: 70, kind: 'read' },
+				{ length: 180, kind: 'wait' },
+				{ length: 70, kind: 'read' }
+			],
+			brackets: [
+				{ from: 0, to: 250, label: '250 ms', line: 0 },
+				{ from: 250, to: 500, label: '250 ms', line: 0 }
+			],
+			note: 'the deadline is the last broadcast plus the interval, and the wait can only overshoot it, never fall short'
 		}
 	]
 };
 
+// one interval, twice: the arrangement the loop uses and the one it does not
+// the read sits at the end in both drawings of the app, so the only thing the loop can move is how long
+// it idles first
 export const PollingTick: TimeData = {
-	title: 'One tick of the polling loop',
+	title: 'Where the read sits inside one interval',
 	description:
-		'A single interval from one broadcast to the next. The loop waits first and reads last, so the values are as fresh as possible when they go out; the read is planned to end just before the deadline, measured against the slowest of the recent reads.',
+		'The same 250 ms interval drawn twice, from one broadcast to the next. In the first, the loop idles for 180 ms and reads last, so the value is a few milliseconds old when it is broadcast. In the second, it reads first and idles afterwards: the cadence is the same, but the value waits 180 ms before it goes out.',
 	scale: 2.4,
 	rows: [
 		{
-			label: 'One tick',
+			label: 'what runs',
 			accent: true,
 			segments: [
-				{ length: 180, kind: 'wait', label: 'wait' },
+				{ length: 180, kind: 'wait', label: 'idle' },
 				{ length: 70, kind: 'read', label: 'read' }
 			],
 			marks: [
 				{ at: 0, label: 'broadcast' },
-				{ at: 250, label: 'deadline, next broadcast' }
+				{ at: 250, label: 'broadcast' }
 			],
-			span: { from: 0, to: 250, label: 'one interval' }
+			span: { from: 0, to: 250, label: 'the rate you set, 250 ms' },
+			note: 'the idle is planned so the read ends just before the deadline, five milliseconds of margin against the slowest of the last eight reads'
+		},
+		{
+			label: 'the other way',
+			segments: [
+				{ length: 70, kind: 'read', label: 'read' },
+				{ length: 180, kind: 'wait', label: 'idle' }
+			],
+			marks: [
+				{ at: 0, label: 'broadcast' },
+				{ at: 250, label: 'broadcast' }
+			],
+			brackets: [{ from: 70, to: 250, label: '180 ms old when it goes out', error: true }],
+			note: 'the same cadence, the same read, and a number on screen that is most of an interval behind the machine'
 		}
 	]
 };
-
-// a row of ticks of the same length
-function tick(length: number, count: number) {
-	return Array.from({ length: count }, () => ({ length, kind: 'tick' as const }));
-}

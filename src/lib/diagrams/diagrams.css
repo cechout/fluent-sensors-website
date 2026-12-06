@@ -38,9 +38,55 @@
 	filter: var(--shape-filter, none);
 }
 
+/* the territory picks the frame, not a colour, so the bands stay apart in both themes and the accent
+   is left free for the path of a reading
+   silicon is thin and empty, kernel is heavy, other peoples code is dashed, and only our own code is a
+   filled card */
+
+.diagram .node.silicon .box,
+.diagram .node.kernel .box,
+.diagram .node.foreign .box {
+	fill: none;
+	stroke: var(--fds-text-secondary);
+}
+
+.diagram .node.silicon .box {
+	stroke-width: 1;
+}
+
+.diagram .node.kernel .box {
+	stroke-width: 2.25;
+}
+
+.diagram .node.foreign .box {
+	stroke-width: 1;
+	stroke-dasharray: 5 4;
+}
+
 .diagram .node.accent .box {
 	stroke: var(--fds-accent-default);
+}
+
+/* only a filled box takes the accent fill; an empty frame keeps its page behind it */
+.diagram .node.accent:not(.silicon):not(.kernel):not(.foreign) .box {
 	fill: var(--node-fill-accent, var(--node-fill));
+}
+
+/* === membranes === */
+
+/* the line a drawing crosses into another territory, named above and below */
+.diagram .membrane .line {
+	stroke: var(--fds-control-strong-stroke-default);
+	stroke-width: 1;
+	stroke-dasharray: 3 4;
+	opacity: 0.55;
+}
+
+.diagram .membrane .side {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	letter-spacing: 0.02em;
 }
 
 .diagram .label {
@@ -56,24 +102,13 @@
 	font-size: 12px;
 }
 
-/* the head of a lane or of a bracket group */
+/* the name of a band in the ruler */
 .diagram .lane {
 	fill: var(--fds-text-tertiary);
 	font-family: var(--note-font);
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
-}
-
-.diagram .group {
-	fill: var(--fds-text-primary);
-	font-family: var(--label-font);
-	font-size: 13px;
-	font-weight: 600;
-}
-
-.diagram .accent .group {
-	fill: var(--fds-accent-text-primary);
 }
 
 /* === edges === */
@@ -111,31 +146,57 @@
 	fill: var(--fds-solid-background-base);
 }
 
-.diagram .grid-dot {
-	fill: var(--fds-divider-stroke-default);
-}
-
 .diagram a:focus-visible .box {
 	outline: 2px solid var(--fds-focus-stroke-outer);
 }
 
-/* === brackets === */
-
-/* the brace that holds a group of rows together */
-.diagram .brace {
-	fill: none;
-	stroke: var(--edge-color);
-	stroke-width: var(--edge-width);
-}
-
-.diagram .accent .brace {
-	stroke: var(--fds-accent-default);
-	stroke-width: 2;
-}
-
+/* the short rule under a band name in the ruler */
 .diagram .row-rule {
 	stroke: var(--fds-divider-stroke-default);
 	stroke-width: 1;
+}
+
+/* === boards === */
+
+/* the mainboard the parts sit on; it is a place, not a part, so it stays behind everything */
+.diagram .board {
+	fill: var(--fds-layer-background-default, var(--fds-card-background-secondary));
+	stroke: var(--fds-divider-stroke-default);
+	stroke-width: 1;
+	rx: 8px;
+}
+
+/* the line through everything only a kernel driver can reach */
+.diagram .spine {
+	fill: none;
+	stroke: var(--fds-accent-default);
+	stroke-width: 9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0.4;
+}
+
+/* the connector of a part that plugs into the board rather than being soldered on */
+.diagram .slot {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 4;
+	stroke-linecap: round;
+}
+
+.diagram .swatch {
+	rx: 2px;
+	fill: none;
+}
+
+.diagram .swatch.driver {
+	stroke: var(--fds-accent-default);
+	stroke-width: 2.25;
+}
+
+.diagram .swatch.api {
+	stroke: var(--fds-text-secondary);
+	stroke-width: 1;
+	stroke-dasharray: 5 4;
 }
 
 /* === time === */
@@ -176,6 +237,37 @@
 	font-family: var(--note-font);
 	font-size: 11px;
 	text-anchor: middle;
+}
+
+/* the moments every row is aimed at, rising through the whole drawing */
+.diagram .grid-line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	stroke-dasharray: 2 5;
+	opacity: 0.6;
+}
+
+.diagram .axis .line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	filter: none;
+}
+
+.diagram .axis-label {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* the bracket that says what a row is doing wrong takes the accent */
+.diagram .bracket.error .span {
+	stroke: var(--fds-accent-default);
+}
+
+.diagram .bracket.error .span-label {
+	fill: var(--fds-accent-text-primary);
+	font-weight: 600;
 }
 
 /* the measured span under a row */

@@ -2,7 +2,7 @@
 	// a time diagram: rows on one time axis, the width of a block is how long it took
 	// used for the cadence of the polling loop and for the anatomy of a single tick
 	import '#lib/diagrams/diagrams.css';
-	import type { DiagramStyle } from '#lib/diagrams/flow.ts';
+	import type { DiagramStyle } from '#lib/diagrams/style.ts';
 	import { type TimeData, layoutTime } from '#lib/diagrams/time.ts';
 
 	interface Props {
@@ -28,6 +28,13 @@
 		>
 			<title id="{id}-title">{data.title}</title>
 			<desc id="{id}-desc">{data.description}</desc>
+
+			<!--  the moments every row is measured against, drawn once behind all of them  -->
+			{#if layout.axis}
+				{#each layout.axis.grid as line (line.x)}
+					<line class="grid-line" x1={line.x} y1={line.y1} x2={line.x} y2={line.y2} />
+				{/each}
+			{/if}
 
 			{#each layout.rows as row (row.label.y)}
 				<g class="time-row" class:accent={row.accent}>
@@ -87,11 +94,34 @@
 						</text>
 					{/if}
 
+					<!--  a bracket measures the distance between two moments of this row  -->
+					{#each row.brackets as bracket (bracket.x1 + ":" + bracket.y)}
+						<g class="bracket" class:error={bracket.error}>
+							<line class="span" x1={bracket.x1} y1={bracket.y} x2={bracket.x2} y2={bracket.y} />
+							<line class="span" x1={bracket.x1} y1={bracket.y - 4} x2={bracket.x1} y2={bracket.y + 4} />
+							<line class="span" x1={bracket.x2} y1={bracket.y - 4} x2={bracket.x2} y2={bracket.y + 4} />
+							<text class="span-label" x={bracket.label.x} y={bracket.label.y}>
+								{bracket.label.text}
+							</text>
+						</g>
+					{/each}
+
 					{#each row.noteLines as line (line.y)}
 						<text class="note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 				</g>
 			{/each}
+
+			<!--  the time axis under the rows  -->
+			{#if layout.axis}
+				<g class="axis">
+					<line class="line" x1={layout.axis.x1} y1={layout.axis.y} x2={layout.axis.x2} y2={layout.axis.y} />
+					{#each layout.axis.ticks as tick (tick.x)}
+						<line class="line" x1={tick.x} y1={layout.axis.y} x2={tick.x} y2={layout.axis.y + 5} />
+						<text class="axis-label" x={tick.label.x} y={tick.label.y}>{tick.label.text}</text>
+					{/each}
+				</g>
+			{/if}
 		</svg>
 	</div>
 	{#if caption}
