@@ -18,6 +18,7 @@
 	const TextBleed = 0.18; // the em box of a text run is taller than its ink, so it is trimmed before comparing
 	const ArrowReach = 10; // an edge path stops short of its target by the length of the head, so it may end this far out
 	const SameBand = 0.5; // two boxes are neighbours when their vertical ranges overlap by this much
+	const Clear = 13; // how far a text has to stay from a box it has nothing to do with
 
 	// a rect a text is allowed to sit on: the plate that is drawn for it, a block of a time row, the
 	// board a part stands on, the swatch of a legend
@@ -32,6 +33,14 @@
 		} catch {
 			return null; // an element that is not rendered has no box
 		}
+	}
+
+	// how far apart two rects are; null when they touch or overlap, which is rule 3s business
+	function clearance(a, b) {
+		const x = Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width));
+		const y = Math.max(a.y - (b.y + b.height), b.y - (a.y + a.height));
+		if (x <= 0 && y <= 0) return null;
+		return Math.hypot(Math.max(x, 0), Math.max(y, 0));
 	}
 
 	function overlap(a, b, slack = 0) {
@@ -235,6 +244,25 @@
 						`an edge ${label} in open space`,
 						`at ${Math.round(point.x)},${Math.round(point.y)}`
 					);
+			}
+		}
+
+		// === 8. nothing crowds a box it has nothing to do with ===
+
+		// a text that stops four pixels short of a box it does not belong to reads as a mistake even
+		// though it never overlaps it; the ruler running up against the first column is what this caught
+		for (const text of texts) {
+			if (text.element.closest('.legend')) continue;
+			for (const rect of rects) {
+				if (text.element.parentElement === rect.element.parentElement) continue;
+				if (Backdrops.test(rect.element.getAttribute('class') ?? '')) continue;
+				if (rect.element.closest('.legend')) continue;
+				const gap = clearance(trim(text.box), rect.box);
+				if (gap === null || gap >= Clear) continue;
+				say(
+					'a text crowds a box it does not belong to',
+					`"${text.element.textContent.slice(0, 30)}" is ${Math.round(gap)} from rect.${rect.element.getAttribute('class')} at ${where(rect.box)}`
+				);
 			}
 		}
 	});

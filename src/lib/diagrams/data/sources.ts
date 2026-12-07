@@ -5,6 +5,9 @@
 // hardware, the drivers that are already on the machine cover the other six, and PawnIO is one box
 // because it is one driver with a half on each side of the ring boundary
 //
+// the frames carry what the ruler cannot: what runs inside our own process, and which of that is our own
+// code; where a box runs is the ruler, so the frames say nothing about it
+//
 // every api named here was read off the binaries: the pawnio module list and the nvapi, adl and ioctl
 // entry points in LibreHardwareMonitorLib, and the calls in WinSensorSource
 
@@ -17,24 +20,24 @@ export const SensorSources: StackData = {
 	columns: 9,
 	columnWidth: 98,
 	bands: [
-		{ id: 'hardware', region: 'SILICON', label: 'the hardware' },
-		{ id: 'drivers', region: 'RING 0 · KERNEL MODE', label: 'drivers' },
-		{ id: 'call', region: 'RING 3 · USER MODE', label: 'the call' },
+		{ id: 'hardware', region: ['SILICON'], label: 'the hardware' },
+		{ id: 'drivers', region: ['RING 0', 'KERNEL MODE'], label: 'drivers' },
+		{ id: 'call', region: ['RING 3', 'USER MODE'], label: 'the call' },
 		{ id: 'readers', label: 'in our process' },
 		{ id: 'loop', label: 'the loop' }
 	],
 	membranes: [{ after: 'hardware' }, { after: 'drivers' }],
 	boxes: [
 		// --- the hardware, in the order that keeps both driver spans in one piece ---
-		{ id: 'cpu', band: 'hardware', column: 0, label: 'CPU', territory: 'silicon' },
-		{ id: 'lpc', band: 'hardware', column: 1, label: 'Super IO, EC', territory: 'silicon' },
-		{ id: 'spd', band: 'hardware', column: 2, label: 'RAM SPD', territory: 'silicon' },
-		{ id: 'gpu', band: 'hardware', column: 3, label: 'GPU', territory: 'silicon' },
-		{ id: 'battery', band: 'hardware', column: 4, label: 'Battery', territory: 'silicon' },
-		{ id: 'psu', band: 'hardware', column: 5, label: 'Power supply', territory: 'silicon' },
-		{ id: 'drives', band: 'hardware', column: 6, label: 'Drives', territory: 'silicon' },
-		{ id: 'net', band: 'hardware', column: 7, label: 'Network', territory: 'silicon' },
-		{ id: 'display', band: 'hardware', column: 8, label: 'Display', territory: 'silicon' },
+		{ id: 'cpu', band: 'hardware', column: 0, label: 'CPU', territory: 'outside' },
+		{ id: 'lpc', band: 'hardware', column: 1, label: 'Super IO, EC', territory: 'outside' },
+		{ id: 'spd', band: 'hardware', column: 2, label: 'RAM SPD', territory: 'outside' },
+		{ id: 'gpu', band: 'hardware', column: 3, label: 'GPU', territory: 'outside' },
+		{ id: 'battery', band: 'hardware', column: 4, label: 'Battery', territory: 'outside' },
+		{ id: 'psu', band: 'hardware', column: 5, label: 'Power supply', territory: 'outside' },
+		{ id: 'drives', band: 'hardware', column: 6, label: 'Drives', territory: 'outside' },
+		{ id: 'net', band: 'hardware', column: 7, label: 'Network', territory: 'outside' },
+		{ id: 'display', band: 'hardware', column: 8, label: 'Display', territory: 'outside' },
 
 		// --- the drivers; PawnIO reaches down through the ring boundary into its own user mode half ---
 		{
@@ -43,7 +46,7 @@ export const SensorSources: StackData = {
 			column: 0,
 			span: 3,
 			bands: 2,
-			territory: 'kernel',
+			territory: 'outside',
 			label: 'PawnIO',
 			note: 'runs signed modules in ring 0 that execute rdmsr, port I/O and PCI config cycles, and return the raw register values',
 			noteBelow: 'PawnIOLib opens the device and sends it one ioctl'
@@ -53,7 +56,7 @@ export const SensorSources: StackData = {
 			band: 'drivers',
 			column: 3,
 			span: 6,
-			territory: 'kernel',
+			territory: 'outside',
 			label: 'Microsoft drivers + vendor drivers',
 			note: 'already on the machine, installed with Windows and with the graphics driver'
 		},
@@ -65,7 +68,7 @@ export const SensorSources: StackData = {
 			band: 'call',
 			column: 3,
 			span: 3,
-			territory: 'foreign',
+			territory: 'in-process',
 			label: 'vendor libraries, device ioctls',
 			note: 'NVAPI and AMD ADL for the GPU, SCSI and ATA pass through for the drives, the battery ioctls, USB HID for the power supply, NetworkInterface for the adapters'
 		},
@@ -74,7 +77,7 @@ export const SensorSources: StackData = {
 			band: 'call',
 			column: 6,
 			span: 3,
-			territory: 'foreign',
+			territory: 'in-process',
 			label: 'Windows APIs',
 			note: 'QueryDisplayConfig and DDC/CI for the displays, MSFT_PhysicalDisk over WMI for the drive temperature, DriveInfo for free space, wlanapi for the Wi-Fi link rate'
 		},
@@ -85,7 +88,7 @@ export const SensorSources: StackData = {
 			band: 'readers',
 			column: 0,
 			span: 6,
-			territory: 'foreign',
+			territory: 'in-process',
 			label: 'LibreHardwareMonitorLib',
 			note: 'one Update() per tick over every hardware the engine settings leave switched on'
 		},
@@ -124,9 +127,8 @@ export const SensorSources: StackData = {
 		{ from: 'winSource', to: 'service', accent: true }
 	],
 	legend: [
-		{ territory: 'silicon', label: 'the hardware itself' },
-		{ territory: 'kernel', label: 'runs in the kernel, unrestricted access to the machine' },
-		{ territory: 'foreign', label: 'runs in our process, code we did not write' },
-		{ territory: 'ours', label: 'runs in our process, our own code' }
+		{ territory: 'outside', label: 'outside our process' },
+		{ territory: 'in-process', label: 'in our process, code we did not write' },
+		{ territory: 'ours', label: 'in our process, our own code' }
 	]
 };

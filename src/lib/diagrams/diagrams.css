@@ -38,28 +38,18 @@
 	filter: var(--shape-filter, none);
 }
 
-/* the territory picks the frame, not a colour, so the bands stay apart in both themes and the accent
-   is left free for the path of a reading
-   silicon is thin and empty, kernel is heavy, other peoples code is dashed, and only our own code is a
-   filled card */
+/* a box takes its frame from one thing only: whether it is in our process, and whether the code in it is
+   ours; where it runs is already the ruler down the left, so the frame does not say that a second time
+   filled is the app itself, and a dashed edge on it means the code inside is not ours */
 
-.diagram .node.silicon .box,
-.diagram .node.kernel .box,
-.diagram .node.foreign .box {
+.diagram .node.outside .box {
 	fill: none;
 	stroke: var(--fds-text-secondary);
-}
-
-.diagram .node.silicon .box {
 	stroke-width: 1;
 }
 
-.diagram .node.kernel .box {
-	stroke-width: 2.25;
-}
-
-.diagram .node.foreign .box {
-	stroke-width: 1;
+.diagram .node.in-process .box {
+	stroke: var(--fds-text-secondary);
 	stroke-dasharray: 5 4;
 }
 
@@ -67,8 +57,8 @@
 	stroke: var(--fds-accent-default);
 }
 
-/* only a filled box takes the accent fill; an empty frame keeps its page behind it */
-.diagram .node.accent:not(.silicon):not(.kernel):not(.foreign) .box {
+/* an empty frame keeps the page behind it; only a filled box takes the accent fill */
+.diagram .node.accent:not(.outside) .box {
 	fill: var(--node-fill-accent, var(--node-fill));
 }
 
@@ -157,12 +147,6 @@
 
 .diagram a:focus-visible .box {
 	outline: 2px solid var(--fds-focus-stroke-outer);
-}
-
-/* the short rule under a band name in the ruler */
-.diagram .row-rule {
-	stroke: var(--fds-divider-stroke-default);
-	stroke-width: 1;
 }
 
 /* === the legend === */

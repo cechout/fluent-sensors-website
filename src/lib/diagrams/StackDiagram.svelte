@@ -64,17 +64,10 @@
 			<!--  the ruler: what every band is, and the legend of the drawing at the same time  -->
 			{#each layout.bands as band (band.id)}
 				<g class="band">
-					{#if band.region}
-						<text class="region" x={band.region.x} y={band.region.y}>{band.region.text}</text>
-					{/if}
+					{#each band.regionLines as line (line.y)}
+						<text class="region" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
 					<text class="lane" x={band.label.x} y={band.label.y}>{band.label.text}</text>
-					<line
-						class="row-rule"
-						x1={band.label.x}
-						y1={band.ruleY}
-						x2={band.label.x + 28}
-						y2={band.ruleY}
-					/>
 					{#each band.noteLines as line (line.y)}
 						<text class="note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}

@@ -10,14 +10,16 @@
 
 import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
 
-// where a box lives; it picks the frame the box is drawn with rather than a fill colour, so the
-// territories stay apart in both themes and the accent stays free for the path of a reading
-export type Territory = 'silicon' | 'kernel' | 'foreign' | 'ours';
+// what a box is to the app, which is the one thing the frame carries; where it runs is the ruler down the
+// left, so the frame does not say that a second time
+// filled means it is in our process, and a dashed edge on a filled box means the code in it is not ours
+export type Territory = 'outside' | 'in-process' | 'ours';
 
 export interface StackBand {
 	id: string;
 	label: string; // the name in the ruler
-	region?: string; // the territory heading above that name
+	region?: string[]; // the territory heading above that name, a line each; it is short enough that a
+	// greedy wrap breaks it in the wrong place, so the lines are given rather than computed
 	note?: string; // one short line under it
 }
 
@@ -82,6 +84,7 @@ export interface StackData {
 const FramePad = 8;
 const RulerWidth = 126;
 const RulerGap = 16;
+const RulerClear = 12; // the ruler keeps this much short of its own width, clear of the first column
 const DefaultColumnWidth = 158;
 const ColumnGap = 14;
 const BoxPadX = 12;
@@ -91,10 +94,9 @@ const NoteLine = 15; // 12px note
 const NoteGap = 3;
 const BandGap = 40;
 const MembraneGap = 62; // a band followed by a membrane needs room for the line and its two names
-const RegionLine = 16; // the territory heading above a band name
-const RegionBaseline = 12;
+const RegionLine = 15; // one line of the territory heading above a band name
+const RegionBaseline = 11;
 const RulerLabelBaseline = 14;
-const RulerRuleY = 20; // the short rule under a band name
 const RulerNoteGap = 6;
 const ArrowLength = 7;
 const ArrowHalfWidth = 4;
@@ -125,10 +127,9 @@ export interface PlacedBox extends StackBox {
 
 export interface PlacedBand {
 	id: string;
-	region: TextLine | null;
+	regionLines: TextLine[];
 	label: TextLine;
 	noteLines: TextLine[];
-	ruleY: number;
 }
 
 export interface PlacedMembrane {
@@ -182,7 +183,7 @@ export function layoutStack(data: StackData): StackLayout {
 	const width = TrackX + trackWidth + FramePad;
 	const membraneAfter = new Map((data.membranes ?? []).map((line) => [line.after, line]));
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
-	const rulerChars = Math.floor(RulerWidth / NoteCharWidth);
+	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
 
 	const sized = data.boxes.map((box) => {
 		const boxWidth = box.span && box.span > 1 ? columnsWidth(box.span, columnWidth) : columnWidth;
@@ -207,7 +208,7 @@ export function layoutStack(data: StackData): StackLayout {
 	const rulerHeights = data.bands.map((band) => {
 		const noteCount = band.note ? wrap(band.note, rulerChars).length : 0;
 		return (
-			(band.region ? RegionLine : 0) +
+			(band.region?.length ?? 0) * RegionLine +
 			LabelLine +
 			(noteCount ? RulerNoteGap + noteCount * NoteLine : 0) +
 			BoxPadY
@@ -247,16 +248,17 @@ export function layoutStack(data: StackData): StackLayout {
 	data.bands.forEach((band, index) => {
 		const top = tops[index];
 		let line = top;
-		const region = band.region
-			? { text: band.region, x: FramePad, y: line + RegionBaseline }
-			: null;
-		if (band.region) line += RegionLine;
+		const regionLines = (band.region ?? []).map((text, row) => ({
+			text,
+			x: FramePad,
+			y: line + row * RegionLine + RegionBaseline
+		}));
+		line += regionLines.length * RegionLine;
 		const label = { text: band.label, x: FramePad, y: line + RulerLabelBaseline };
-		const ruleY = line + RulerRuleY;
 		line += LabelLine + RulerNoteGap;
 		bands.push({
 			id: band.id,
-			region,
+			regionLines,
 			label,
 			noteLines: band.note
 				? wrap(band.note, rulerChars).map((text, row) => ({
@@ -264,8 +266,7 @@ export function layoutStack(data: StackData): StackLayout {
 						x: FramePad,
 						y: line + row * NoteLine + 11
 					}))
-				: [],
-			ruleY
+				: []
 		});
 
 		const membrane = membraneAfter.get(band.id);
@@ -358,20 +359,19 @@ export function layoutStack(data: StackData): StackLayout {
 
 		const foot = Math.max(...sources.map((box) => box.y + box.height));
 		const busY = (foot + to.y) / 2;
-		const xs = sources.map((box) => box.x + box.width / 2);
 		const target = to.x + to.width / 2;
-		const left = Math.min(...xs, target);
-		const right = Math.max(...xs, target);
+		const stop = to.y - ArrowLength;
 
-		const parts = [`M ${xs[0]} ${foot} V ${busY} H ${right}`];
-		if (left < xs[0]) parts.push(`M ${xs[0]} ${busY} H ${left}`);
-		for (const x of xs.slice(1)) parts.push(`M ${x} ${foot} V ${busY}`);
-		parts.push(`M ${target} ${busY} V ${to.y - ArrowLength}`);
+		// one routed line per box, all of them turning at the same height and dropping down the same
+		// line into the target; where they run together they draw over each other, which is the bus
+		const parts = sources.map((box) =>
+			orthogonal(box.x + box.width / 2, box.y + box.height, target, stop, busY)
+		);
 
 		bundles.push({
 			id: `${bundle.from[0]}-${bundle.to}`,
 			path: parts.join(' '),
-			arrow: `${target},${to.y} ${target - ArrowHalfWidth},${to.y - ArrowLength} ${target + ArrowHalfWidth},${to.y - ArrowLength}`,
+			arrow: `${target},${to.y} ${target - ArrowHalfWidth},${stop} ${target + ArrowHalfWidth},${stop}`,
 			accent: bundle.accent ?? false
 		});
 	}
