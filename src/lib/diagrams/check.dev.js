@@ -122,9 +122,15 @@
 
 		// === 4. boxes standing side by side are the same height ===
 
-		const boxes = rects.filter((entry) =>
-			/\bbox\b/.test(entry.element.getAttribute('class') ?? '')
+		// the legend is a key, not part of the drawing: its frames stand alone on purpose and are not
+		// measured against the boxes above them
+		const boxes = rects.filter(
+			(entry) =>
+				/\bbox\b/.test(entry.element.getAttribute('class') ?? '') &&
+				!entry.element.closest('.legend')
 		);
+
+		const spans = (entry) => entry.element.closest('.spanning') !== null;
 
 		for (let i = 0; i < boxes.length; i++) {
 			for (let k = i + 1; k < boxes.length; k++) {
@@ -138,6 +144,11 @@
 					say('two boxes overlap', `${where(a)} and ${where(b)}`);
 					continue;
 				}
+
+				// a box that covers several bands stands beside the boxes of every band it reaches, so neither
+				// its top nor its height can line up with all of them; its geometry follows from the bands it
+				// covers and is nothing a hand placed
+				if (spans(boxes[i]) || spans(boxes[k])) continue;
 
 				if (Math.abs(a.y - b.y) > 0.5 || Math.abs(a.height - b.height) > 0.5) {
 					say(
@@ -175,9 +186,15 @@
 
 		// a drawing where a box is connected to nothing is either missing an edge or saying that the part
 		// has nothing to do with the rest, and it never means the second one
+		// the whole run of every edge, not only its two ends: an edge that bundles several boxes into one
+		// target leaves each of them along the way
 		const edgeEnds = drawn('.edge path.line').flatMap((line) => {
 			const length = line.getTotalLength();
-			return length ? [line.getPointAtLength(0), line.getPointAtLength(length)] : [];
+			if (!length) return [];
+			const points = [];
+			for (let at = 0; at < length; at += ArrowReach) points.push(line.getPointAtLength(at));
+			points.push(line.getPointAtLength(length));
+			return points;
 		});
 
 		if (boxes.length > 1) {

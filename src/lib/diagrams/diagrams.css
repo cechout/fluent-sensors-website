@@ -102,6 +102,15 @@
 	font-size: 12px;
 }
 
+/* the territory a run of bands belongs to, above the first of their names */
+.diagram .region {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
 /* the name of a band in the ruler */
 .diagram .lane {
 	fill: var(--fds-text-tertiary);
@@ -154,6 +163,14 @@
 .diagram .row-rule {
 	stroke: var(--fds-divider-stroke-default);
 	stroke-width: 1;
+}
+
+/* === the legend === */
+
+/* the frames of the drawing at a size that only shows the frame, so it is read as a key and not as a box
+   that was left empty */
+.diagram .legend .box {
+	rx: 3px;
 }
 
 /* === boards === */

@@ -45,14 +45,17 @@
 		<StackDiagram
 			data={SensorSources}
 			{style}
-			caption="Read it downwards. The left column needs a driver you install; the right one does not, and both end in kernel mode."
+			caption="Read it downwards. Only the first three kinds of hardware need a driver you install; the other six are reached through drivers that are already on the machine."
 		/>
 
 		<p>
-			Two sources feed one loop. LibreHardwareMonitor reads the chips through the PawnIO
-			kernel driver, which is why the app asks for administrator rights; everything Windows
-			already knows about, from drive temperatures to the Wi-Fi link rate, is read beside it
-			on its own thread and merged into the tick, so a slow WMI call never holds a reading up.
+			Two sources feed one loop. LibreHardwareMonitorLib reaches the CPU, the Super IO chip
+			and the memory SPD through the PawnIO kernel driver, and everything else through the
+			vendor libraries and the device ioctls that Windows and the graphics driver already
+			ship. WinSensorSource reads what Windows already knows, on its own thread, so a slow
+			WMI call never holds a reading up. Drives and network are the two the sources overlap
+			on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free
+			space and the Wi-Fi link rate that it has no sensor for.
 		</p>
 		<p>
 			What leaves the loop is one list per tick. The hardware tree keeps it on the UI thread,

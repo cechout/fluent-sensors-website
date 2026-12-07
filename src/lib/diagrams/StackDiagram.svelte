@@ -48,18 +48,25 @@
 			{#each layout.membranes as membrane (membrane.y)}
 				<g class="membrane">
 					<line class="line" x1={membrane.x1} y1={membrane.y} x2={membrane.x2} y2={membrane.y} />
-					<text class="side" x={membrane.above.x} y={membrane.above.y} text-anchor="end">
-						{membrane.above.text}
-					</text>
-					<text class="side" x={membrane.below.x} y={membrane.below.y} text-anchor="end">
-						{membrane.below.text}
-					</text>
+					{#if membrane.above}
+						<text class="side" x={membrane.above.x} y={membrane.above.y} text-anchor="end">
+							{membrane.above.text}
+						</text>
+					{/if}
+					{#if membrane.below}
+						<text class="side" x={membrane.below.x} y={membrane.below.y} text-anchor="end">
+							{membrane.below.text}
+						</text>
+					{/if}
 				</g>
 			{/each}
 
 			<!--  the ruler: what every band is, and the legend of the drawing at the same time  -->
 			{#each layout.bands as band (band.id)}
 				<g class="band">
+					{#if band.region}
+						<text class="region" x={band.region.x} y={band.region.y}>{band.region.text}</text>
+					{/if}
 					<text class="lane" x={band.label.x} y={band.label.y}>{band.label.text}</text>
 					<line
 						class="row-rule"
@@ -74,6 +81,14 @@
 				</g>
 			{/each}
 
+			<!--  the combs that gather a row of boxes into one target, behind the single edges  -->
+			{#each layout.bundles as bundle (bundle.id)}
+				<g class="edge" class:accent={bundle.accent}>
+					<path class="line" d={bundle.path} />
+					<polygon class="head" points={bundle.arrow} />
+				</g>
+			{/each}
+
 			<!--  edges, each with its own head so the colour follows the line  -->
 			{#each layout.edges as edge (edge.from + edge.to)}
 				<g class="edge" class:accent={edge.accent}>
@@ -84,12 +99,19 @@
 
 			<!--  the boxes; the territory picks the frame, the accent picks the colour  -->
 			{#each layout.boxes as box (box.id)}
-				<g class="node {box.territory}" class:accent={box.accent}>
+				<g
+					class="node {box.territory}"
+					class:accent={box.accent}
+					class:spanning={(box.bands ?? 1) > 1}
+				>
 					<rect class="box" x={box.x} y={box.y} width={box.width} height={box.height} />
 					{#each box.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 					{#each box.noteLines as line (line.y)}
+						<text class="note" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
+					{#each box.belowLines as line (line.y)}
 						<text class="note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 				</g>
@@ -110,6 +132,18 @@
 					</text>
 				</g>
 			{/each}
+
+			<!--  what the four frames mean; it stands outside the bands, so no edge reaches it  -->
+			{#if layout.legend.length}
+				<g class="legend">
+					{#each layout.legend as item (item.label.text)}
+						<g class="node {item.territory}">
+							<rect class="box" x={item.x} y={item.y} width={item.width} height={item.height} />
+							<text class="note" x={item.label.x} y={item.label.y}>{item.label.text}</text>
+						</g>
+					{/each}
+				</g>
+			{/if}
 		</svg>
 	</div>
 	{#if caption}

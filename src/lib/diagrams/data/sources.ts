@@ -1,125 +1,132 @@
-// where a reading comes from: the hardware at the top, our two sources at the bottom, and every
-// territory it passes through in between
+// where a reading comes from: the hardware at the top, the loop at the bottom, and every territory it
+// passes through in between
 //
-// the split that runs down the middle is the whole point: only the left column needs a driver the user
-// installs, and it covers three kinds of hardware, not all of them
+// the spans in the driver band are the statement of the drawing: PawnIO covers exactly three kinds of
+// hardware, the drivers that are already on the machine cover the other six, and PawnIO is one box
+// because it is one driver with a half on each side of the ring boundary
+//
+// every api named here was read off the binaries: the pawnio module list and the nvapi, adl and ioctl
+// entry points in LibreHardwareMonitorLib, and the calls in WinSensorSource
 
 import type { StackData } from '#lib/diagrams/stack.ts';
 
 export const SensorSources: StackData = {
 	title: 'Where a reading comes from',
 	description:
-		'Five bands from the hardware down into the app. The left column, CPU, mainboard and memory SPD, is reached through the PawnIO kernel driver. The right column, graphics, drives, network, display, battery and power supply, is reached through APIs that Windows and the vendors already ship. Both columns end in kernel mode; only the left one needs a driver the user installs. LibreHardwareMonitorLib reads from both, WinSensorSource reads from the right one only, and the polling loop merges them into one list.',
-	columns: 4,
+		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib calls the vendor libraries and the device ioctls, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
+	columns: 9,
+	columnWidth: 98,
 	bands: [
-		{ id: 'hardware', label: 'the hardware', note: 'what actually measures' },
-		{ id: 'kernel', label: 'kernel mode', note: 'full access to the machine' },
-		{ id: 'apis', label: 'other peoples code', note: 'user mode, outside the app' },
-		{ id: 'sources', label: 'our two sources', note: 'both inside the app' },
-		{ id: 'loop', label: 'one loop' }
+		{ id: 'hardware', region: 'SILICON', label: 'the hardware' },
+		{ id: 'drivers', region: 'RING 0 · KERNEL MODE', label: 'drivers' },
+		{ id: 'call', region: 'RING 3 · USER MODE', label: 'the call' },
+		{ id: 'readers', label: 'in our process' },
+		{ id: 'loop', label: 'the loop' }
 	],
-	membranes: [
-		{ after: 'hardware', above: 'silicon', below: 'software' },
-		{ after: 'kernel', above: 'ring 0, kernel mode', below: 'ring 3, user mode' },
-		{ after: 'apis', above: 'outside our process', below: 'inside our process' }
-	],
+	membranes: [{ after: 'hardware' }, { after: 'drivers' }],
 	boxes: [
-		{
-			id: 'chips',
-			band: 'hardware',
-			column: 0,
-			span: 2,
-			territory: 'silicon',
-			accent: true,
-			label: 'CPU, mainboard, memory SPD',
-			note: 'registers, chip ports and the SMBus; no API exists for any of them'
-		},
-		{
-			id: 'devices',
-			band: 'hardware',
-			column: 2,
-			span: 2,
-			territory: 'silicon',
-			label: 'graphics, drives, network, display, battery, power supply',
-			note: 'every one of them sits on a bus that Windows enumerates'
-		},
+		// --- the hardware, in the order that keeps both driver spans in one piece ---
+		{ id: 'cpu', band: 'hardware', column: 0, label: 'CPU', territory: 'silicon' },
+		{ id: 'lpc', band: 'hardware', column: 1, label: 'Super IO, EC', territory: 'silicon' },
+		{ id: 'spd', band: 'hardware', column: 2, label: 'RAM SPD', territory: 'silicon' },
+		{ id: 'gpu', band: 'hardware', column: 3, label: 'GPU', territory: 'silicon' },
+		{ id: 'battery', band: 'hardware', column: 4, label: 'Battery', territory: 'silicon' },
+		{ id: 'psu', band: 'hardware', column: 5, label: 'Power supply', territory: 'silicon' },
+		{ id: 'drives', band: 'hardware', column: 6, label: 'Drives', territory: 'silicon' },
+		{ id: 'net', band: 'hardware', column: 7, label: 'Network', territory: 'silicon' },
+		{ id: 'display', band: 'hardware', column: 8, label: 'Display', territory: 'silicon' },
+
+		// --- the drivers; PawnIO reaches down through the ring boundary into its own user mode half ---
 		{
 			id: 'pawnio',
-			band: 'kernel',
+			band: 'drivers',
 			column: 0,
-			span: 2,
+			span: 3,
+			bands: 2,
 			territory: 'kernel',
-			accent: true,
 			label: 'PawnIO',
-			note: 'installed separately; this, and only this, is why the app asks for administrator rights'
+			note: 'runs signed modules in ring 0 that execute rdmsr, port I/O and PCI config cycles, and return the raw register values',
+			noteBelow: 'PawnIOLib opens the device and sends it one ioctl'
 		},
 		{
-			id: 'drivers',
-			band: 'kernel',
-			column: 2,
-			span: 2,
+			id: 'winDrivers',
+			band: 'drivers',
+			column: 3,
+			span: 6,
 			territory: 'kernel',
-			label: 'drivers from Microsoft and the vendors',
-			note: 'already there, installed with Windows and with the graphics driver'
+			label: 'Microsoft drivers + vendor drivers',
+			note: 'already on the machine, installed with Windows and with the graphics driver'
+		},
+
+		// --- what each reader calls; the hardware each api serves is named, and drives and network are
+		//     named twice because both readers go after them ---
+		{
+			id: 'lhmApi',
+			band: 'call',
+			column: 3,
+			span: 3,
+			territory: 'foreign',
+			label: 'vendor libraries, device ioctls',
+			note: 'NVAPI and AMD ADL for the GPU, SCSI and ATA pass through for the drives, the battery ioctls, USB HID for the power supply, NetworkInterface for the adapters'
 		},
 		{
-			id: 'device',
-			band: 'apis',
-			column: 0,
-			span: 2,
+			id: 'winApi',
+			band: 'call',
+			column: 6,
+			span: 3,
 			territory: 'foreign',
-			accent: true,
-			label: 'the PawnIO device',
-			note: 'opened by name; one small module per chip is loaded into the driver'
+			label: 'Windows APIs',
+			note: 'QueryDisplayConfig and DDC/CI for the displays, MSFT_PhysicalDisk over WMI for the drive temperature, DriveInfo for free space, wlanapi for the Wi-Fi link rate'
 		},
-		{
-			id: 'vendor',
-			band: 'apis',
-			column: 2,
-			span: 2,
-			territory: 'foreign',
-			label: 'NVAPI, AMD ADL, storage IOCTLs, WMI, wlanapi, DDC/CI',
-			note: 'one API per device family, each with a shape of its own'
-		},
+
+		// --- the two readers; one of them is ours ---
 		{
 			id: 'lhm',
-			band: 'sources',
+			band: 'readers',
 			column: 0,
-			span: 2,
-			territory: 'ours',
-			accent: true,
+			span: 6,
+			territory: 'foreign',
 			label: 'LibreHardwareMonitorLib',
-			note: 'reaches into both columns above, not only the left one'
+			note: 'one Update() per tick over every hardware the engine settings leave switched on'
 		},
 		{
-			id: 'win',
-			band: 'sources',
-			column: 2,
-			span: 2,
+			id: 'winSource',
+			band: 'readers',
+			column: 6,
+			span: 3,
 			territory: 'ours',
 			label: 'WinSensorSource',
-			note: 'our own code, on its own thread: drive temperatures and free space, the Wi-Fi link rate, the displays'
+			note: 'adds free space and the Wi-Fi link rate, replaces the drive temperatures LHM reports, and brings the displays, which LHM has no hardware for'
 		},
+
 		{
-			id: 'tick',
+			id: 'service',
 			band: 'loop',
 			column: 0,
-			span: 4,
+			span: 9,
 			territory: 'ours',
 			accent: true,
-			label: 'HardwareMonitorService, the polling loop',
-			note: 'reads LibreHardwareMonitor inside the tick, takes the last Windows values without waiting for them, and merges both into one list'
+			label: 'HardwareMonitorService',
+			note: 'reads LHM inside the tick, takes the last Windows values without waiting for them, and merges both into one list'
 		}
 	],
+	bundles: [
+		{ from: ['cpu', 'lpc', 'spd'], to: 'pawnio' },
+		{ from: ['gpu', 'battery', 'psu', 'drives', 'net', 'display'], to: 'winDrivers' }
+	],
 	edges: [
-		{ from: 'chips', to: 'pawnio', accent: true },
-		{ from: 'devices', to: 'drivers' },
-		{ from: 'pawnio', to: 'device', accent: true },
-		{ from: 'drivers', to: 'vendor' },
-		{ from: 'device', to: 'lhm', accent: true },
-		{ from: 'vendor', to: 'lhm' },
-		{ from: 'vendor', to: 'win' },
-		{ from: 'lhm', to: 'tick', accent: true },
-		{ from: 'win', to: 'tick', label: 'last values' }
+		{ from: 'winDrivers', to: 'lhmApi' },
+		{ from: 'winDrivers', to: 'winApi' },
+		{ from: 'pawnio', to: 'lhm' },
+		{ from: 'lhmApi', to: 'lhm' },
+		{ from: 'winApi', to: 'winSource' },
+		{ from: 'lhm', to: 'service', accent: true },
+		{ from: 'winSource', to: 'service', accent: true }
+	],
+	legend: [
+		{ territory: 'silicon', label: 'the hardware itself' },
+		{ territory: 'kernel', label: 'runs in the kernel, unrestricted access to the machine' },
+		{ territory: 'foreign', label: 'runs in our process, code we did not write' },
+		{ territory: 'ours', label: 'runs in our process, our own code' }
 	]
 };
