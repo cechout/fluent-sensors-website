@@ -74,6 +74,11 @@ export interface StackData {
 	description: string;
 	columns: number;
 	columnWidth?: number; // narrower than the default for a drawing with many columns
+	columnGap?: number; // tighter than the default where the columns have to be narrow
+	// build the drawing to exactly this width rather than letting its width fall out of its contents, so
+	// it fits a text column at the size its type was drawn for instead of being scaled down into one
+	fitWidth?: number;
+	ruler?: 'side' | 'top'; // where the band names go; beside the bands by default
 	bands: StackBand[];
 	boxes: StackBox[];
 	membranes?: StackMembrane[];
@@ -118,8 +123,10 @@ const LegendLine = 22;
 const RailGap = 20; // between the right edge of the track and the rail
 const RailLabelGap = 14; // between the rail and the label turned on its side beside it
 const RailWidth = RailGap + RailLabelGap + 12;
-
-const TrackX = FramePad + RulerWidth + RulerGap;
+const TopRulerHeight = 30; // the line a band name takes when it sits over its band instead of beside it
+const RegionCharWidth = 7.1; // 11px semibold with its letter spacing, which is all caps throughout
+const LaneCharWidth = 7; // 12px semibold with its letter spacing
+const RulerRunGap = 12; // between the runs of a band name that sits on one line
 
 // === the laid out drawing ===
 
@@ -198,17 +205,25 @@ export interface StackLayout {
 // stacks the bands top to bottom; a box is as wide as the columns it spans, and a band is as tall as the
 // taller of its own boxes and its block in the ruler, with the shorter boxes centred in it
 export function layoutStack(data: StackData): StackLayout {
-	const columnWidth = data.columnWidth ?? DefaultColumnWidth;
-	const trackWidth = data.columns * columnWidth + (data.columns - 1) * ColumnGap;
-	const trackRight = TrackX + trackWidth;
-	const width = trackRight + (data.rail ? RailWidth : 0) + FramePad;
+	const columnGap = data.columnGap ?? ColumnGap;
+	const onTop = data.ruler === 'top';
+	// a fitted drawing is built to the width it is given and keeps nothing of it for a side frame, so its
+	// track is the whole of it and the page lines the boxes up with its text without scaling anything
+	const sidePad = data.fitWidth ? 0 : FramePad;
+	const trackX = sidePad + (onTop ? 0 : RulerWidth + RulerGap);
+	const columnWidth = data.fitWidth
+		? (data.fitWidth - trackX - sidePad - (data.columns - 1) * columnGap) / data.columns
+		: (data.columnWidth ?? DefaultColumnWidth);
+	const trackWidth = data.columns * columnWidth + (data.columns - 1) * columnGap;
+	const trackRight = trackX + trackWidth;
+	const width = data.fitWidth ?? trackRight + (data.rail ? RailWidth : 0) + sidePad;
 	const membraneAfter = new Map((data.membranes ?? []).map((line) => [line.after, line]));
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
 	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
 
 	const sized = data.boxes.map((box) => {
 		const boxWidth =
-			box.span && box.span > 1 ? columnsWidth(box.span, columnWidth) : columnWidth;
+			box.span && box.span > 1 ? columnsWidth(box.span, columnWidth, columnGap) : columnWidth;
 		const labelChars = Math.floor((boxWidth - 2 * BoxPadX) / LabelCharWidth);
 		const noteChars = Math.floor((boxWidth - 2 * BoxPadX) / NoteCharWidth);
 		const labelLines = wrap(box.label, labelChars);
@@ -224,6 +239,7 @@ export function layoutStack(data: StackData): StackLayout {
 	// the ruler block of a band is as tall as the lines it carries, so a band with a territory heading
 	// does not have its name run into the band above
 	const rulerHeights = data.bands.map((band) => {
+		if (onTop) return 0; // a name over its band takes a line of its own and none of the bands height
 		const noteCount = band.note ? wrap(band.note, rulerChars).length : 0;
 		return (
 			(band.region?.length ?? 0) * RegionLine +
@@ -239,11 +255,12 @@ export function layoutStack(data: StackData): StackLayout {
 	});
 
 	const gaps = data.bands.map((band) => (membraneAfter.has(band.id) ? MembraneGap : BandGap));
+	const headroom = onTop ? TopRulerHeight : 0;
 	const tops: number[] = [];
-	let cursor = FramePad;
+	let cursor = FramePad + headroom;
 	for (let index = 0; index < heights.length; index++) {
 		tops[index] = cursor;
-		cursor += heights[index] + gaps[index];
+		cursor += heights[index] + gaps[index] + headroom;
 	}
 	const bottom = tops[tops.length - 1] + heights[heights.length - 1];
 
@@ -253,34 +270,14 @@ export function layoutStack(data: StackData): StackLayout {
 
 	data.bands.forEach((band, index) => {
 		const top = tops[index];
-		let line = top;
-		const regionLines = (band.region ?? []).map((text, row) => ({
-			text,
-			x: FramePad,
-			y: line + row * RegionLine + RegionBaseline
-		}));
-		line += regionLines.length * RegionLine;
-		const label = { text: band.label, x: FramePad, y: line + RulerLabelBaseline };
-		line += LabelLine + RulerNoteGap;
-		bands.push({
-			id: band.id,
-			regionLines,
-			label,
-			noteLines: band.note
-				? wrap(band.note, rulerChars).map((text, row) => ({
-						text,
-						x: FramePad,
-						y: line + row * NoteLine + 11
-					}))
-				: []
-		});
+		bands.push(onTop ? laidOverBand(band, trackX, top) : laidBesideBand(band, top, rulerChars));
 
 		const membrane = membraneAfter.get(band.id);
 		if (membrane) {
 			const lineY = top + heights[index] + MembraneGap / 2;
 			membranes.push({
 				y: lineY,
-				x1: FramePad,
+				x1: sidePad,
 				x2: trackRight,
 				above: membrane.above
 					? { text: membrane.above, x: trackRight, y: lineY - MembraneNameGap }
@@ -295,7 +292,7 @@ export function layoutStack(data: StackData): StackLayout {
 	for (const entry of sized) {
 		const index = order.get(entry.box.band);
 		if (index === undefined) continue;
-		const x = TrackX + entry.box.column * (columnWidth + ColumnGap);
+		const x = trackX + entry.box.column * (columnWidth + columnGap);
 		const y = tops[index];
 		const height = heights[index];
 
@@ -376,13 +373,13 @@ export function layoutStack(data: StackData): StackLayout {
 	// the legend flows along the foot and wraps onto a second line rather than running off the drawing; it
 	// starts at the track and not at the frame, so it lines up with the boxes and with the caption below
 	const legend: PlacedLegendItem[] = [];
-	let legendX = TrackX;
+	let legendX = trackX;
 	let legendY = bottom + LegendHead;
 	for (const item of data.legend ?? []) {
 		const itemWidth =
 			LegendSwatchWidth + LegendTextGap + item.label.length * NoteCharWidth + LegendItemGap;
-		if (legendX > TrackX && legendX + itemWidth > trackRight) {
-			legendX = FramePad;
+		if (legendX > trackX && legendX + itemWidth > trackRight) {
+			legendX = trackX;
 			legendY += LegendLine;
 		}
 		legend.push({
@@ -421,7 +418,7 @@ export function layoutStack(data: StackData): StackLayout {
 	return {
 		width,
 		height: base + FramePad,
-		trackX: TrackX,
+		trackX,
 		trackWidth,
 		bands,
 		boxes,
@@ -435,8 +432,51 @@ export function layoutStack(data: StackData): StackLayout {
 
 // === helpers ===
 
-function columnsWidth(span: number, columnWidth: number) {
-	return span * columnWidth + (span - 1) * ColumnGap;
+function columnsWidth(span: number, columnWidth: number, columnGap: number) {
+	return span * columnWidth + (span - 1) * columnGap;
+}
+
+// the band name beside its band, a block of its own in the ruler down the left
+function laidBesideBand(band: StackBand, top: number, rulerChars: number): PlacedBand {
+	let line = top;
+	const regionLines = (band.region ?? []).map((text, row) => ({
+		text,
+		x: FramePad,
+		y: line + row * RegionLine + RegionBaseline
+	}));
+	line += regionLines.length * RegionLine;
+	const label = { text: band.label, x: FramePad, y: line + RulerLabelBaseline };
+	line += LabelLine + RulerNoteGap;
+	return {
+		id: band.id,
+		regionLines,
+		label,
+		noteLines: band.note
+			? wrap(band.note, rulerChars).map((text, row) => ({
+					text,
+					x: FramePad,
+					y: line + row * NoteLine + 11
+				}))
+			: []
+	};
+}
+
+// the band name over its band, the territory heading, the name and the note on one line; that line is
+// empty to the right whatever it says, so none of it costs the drawing any width
+function laidOverBand(band: StackBand, trackX: number, top: number): PlacedBand {
+	const y = top - TopRulerHeight + 12;
+	const region = (band.region ?? []).join(' ');
+	let at = trackX;
+	const regionLines = region ? [{ text: region, x: at, y }] : [];
+	if (region) at += region.length * RegionCharWidth + RulerRunGap;
+	const label = { text: band.label, x: at, y };
+	at += band.label.length * LaneCharWidth + RulerRunGap;
+	return {
+		id: band.id,
+		regionLines,
+		label,
+		noteLines: band.note ? [{ text: band.note, x: at, y }] : []
+	};
 }
 
 // the label of an edge and the plate under it, so the text stays readable over a line it crosses

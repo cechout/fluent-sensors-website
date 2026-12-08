@@ -10,7 +10,10 @@ export interface TextLine {
 }
 
 // in px, measured against segoe ui variable at the two sizes the diagrams use
-export const LabelCharWidth = 7.1; // 14px
+// an all caps label is far wider per character than a mixed case one, so the budget is set for the wider
+// case; a single word without camel humps is left whole either way, only a label of several words wraps
+// a line earlier for it
+export const LabelCharWidth = 7.8; // 14px
 export const NoteCharWidth = 6.1; // 12px
 
 // a word that does not fit is cut at its camel case humps, so a type name wraps inside its box instead

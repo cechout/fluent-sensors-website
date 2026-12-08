@@ -231,7 +231,8 @@
 					)
 			);
 			for (const { box, element } of loose) {
-				const label = element.parentElement?.querySelector('text')?.textContent ?? where(box);
+				const label =
+					element.parentElement?.querySelector('text')?.textContent ?? where(box);
 				say('nothing connects this box to the rest', label.slice(0, 40));
 			}
 		}
