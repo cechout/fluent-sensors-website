@@ -1,24 +1,37 @@
 <script lang="ts">
-	// the side navigation of a page that sits in a set, as the navigation view of winui handles a narrow
-	// window: the pane is never dropped, only folded to a menu button that opens it over the text
+	// the side navigation of a page that sits in a set, the way a navigation view of winui lists the
+	// pages next door: beside the text while there is room beside it, and once the text takes the whole
+	// row either over the text, opened from the bar of the page, or away where that bar leads everywhere
+	// the list leads anyway
 	//
-	// the thresholds are the ones winui ships, 1008 for the expanded pane and 641 for a compact one; a
-	// pane of words cannot shrink to a strip of icons, so the compact step falls together with the
-	// minimal one and there are two states rather than three
+	// the threshold is the one winui ships for an expanded pane, 1008; a pane of words cannot shrink to
+	// a strip of icons, so nothing stands between the two states
 	import IconDismiss from '~icons/fluent/dismiss-20-regular';
-	import IconMenu from '~icons/fluent/navigation-20-regular';
-	import type { Snippet } from 'svelte';
+
+	interface Item {
+		href: string;
+		label: string;
+		sub?: string; // a second column, the month of a release
+		current?: boolean; // the page the reader is on
+	}
 
 	interface Props {
 		label: string; // names the landmark, read in place of the pane
-		title: string; // the heading over the list, and the label of the menu button
-		offset?: string; // sticky chrome standing between the navbar and the pane
-		children: Snippet;
+		title: string; // the heading over the list
+		items: Item[];
+		offset?: string; // the sticky chrome standing between the navbar and the pane
+		fold?: 'over' | 'away'; // where the pane goes once the text takes the whole row
+		open?: boolean; // over the text: the bar of the page opens it, the pane itself closes it
 	}
 
-	let { label, title, offset = '0px', children }: Props = $props();
-
-	let open = $state(false);
+	let {
+		label,
+		title,
+		items,
+		offset = '0px',
+		fold = 'over',
+		open = $bindable(false)
+	}: Props = $props();
 
 	// a window that grows past the threshold shows the pane in place, so the overlay state has to go
 	// with it; otherwise the page would stay locked behind a pane nobody can see
@@ -31,11 +44,6 @@
 		sync();
 		return () => expanded.removeEventListener('change', sync);
 	});
-
-	// following a link is what the pane is for, and it has done its job once one is followed
-	function closeOnLink(event: MouseEvent) {
-		if ((event.target as Element | null)?.closest('a')) open = false;
-	}
 </script>
 
 <svelte:window
@@ -44,36 +52,60 @@
 	}}
 />
 
-<nav class="pane" class:open aria-label={label} style="--offset: {offset}">
-	<button class="toggle" type="button" aria-expanded={open} onclick={() => (open = true)}>
-		<IconMenu aria-hidden="true" />
-		<span>{title}</span>
-	</button>
+<nav
+	class="pane"
+	class:open
+	class:away={fold === 'away'}
+	aria-label={label}
+	style="--offset: {offset}"
+>
+	{#if fold === 'over'}
+		<!--
+			light dismiss: the pane is closed by the page behind it, by escape and by the button in its
+			head, so a pointer, a key and a reader each have a way out
+		-->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="scrim" onclick={() => (open = false)}></div>
+	{/if}
 
-	<!--
-		light dismiss: the pane is closed by the page behind it, by escape and by the button in its head,
-		so a pointer, a key and a reader each have a way out
-	-->
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="scrim" onclick={() => (open = false)}></div>
-
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="list" onclick={closeOnLink}>
+	<div class="list">
 		<div class="head">
 			<span class="head-title">{title}</span>
-			<button class="close" type="button" onclick={() => (open = false)}>
-				<IconDismiss aria-hidden="true" />
-				<span class="sr">Close</span>
-			</button>
+			{#if fold === 'over'}
+				<button
+					class="close"
+					type="button"
+					aria-label="Close"
+					onclick={() => (open = false)}
+				>
+					<IconDismiss aria-hidden="true" />
+				</button>
+			{/if}
 		</div>
-		{@render children()}
+
+		<ol>
+			{#each items as item (item.href)}
+				<li>
+					<!--  following a link is what the pane is for, and it has done its job once one is  -->
+					<a
+						href={item.href}
+						aria-current={item.current ? 'page' : undefined}
+						onclick={() => (open = false)}
+					>
+						<span class="lead">{item.label}</span>
+						{#if item.sub}
+							<span class="sub">{item.sub}</span>
+						{/if}
+					</a>
+				</li>
+			{/each}
+		</ol>
 	</div>
 </nav>
 
 <style>
-	/* === expanded: the pane stands beside the text === */
+	/* === beside the text === */
 
 	/* stays in view while the text scrolls, and scrolls itself once the list outgrows the window */
 	.pane {
@@ -84,34 +116,86 @@
 		overflow-y: auto;
 	}
 
-	.toggle,
 	.scrim,
 	.close {
 		display: none;
 	}
 
+	/* no margin above it: the pane begins on the line the text beside it begins on */
 	.head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin: 6px 0 8px 12px;
+		margin: 0 0 8px 12px;
 	}
 
 	.head-title {
 		color: var(--fds-text-secondary);
+		font-size: 14px;
 		font-weight: 600;
+		line-height: 20px;
 	}
 
-	.sr {
+	/* === the list === */
+
+	ol {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* an item of the navigation view in its compact height: quiet until the pointer comes, the open page
+	   on a fill of its own with a short pill of the accent at its left edge */
+	a {
+		display: flex;
+		position: relative;
+		align-items: center;
+		gap: 8px;
+		/*  the compact item height of a navigation view, 32, and more only once a label wraps  */
+		padding: 6px 12px;
+		border-radius: var(--fds-control-corner-radius);
+		color: var(--fds-text-primary);
+		font-size: 14px;
+		/*  the body ramp of winui, 14 over 20, the way its navigation sets it  */
+		line-height: 20px;
+		text-decoration: none;
+	}
+
+	a:hover,
+	a[aria-current='page'] {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	a:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
+	a[aria-current='page']::before {
 		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+		top: 50%;
+		left: 0;
+		width: 3px;
+		height: 16px;
+		margin-top: -8px;
+		border-radius: 2px;
+		background: var(--fds-accent-default);
+		content: '';
 	}
 
-	/* === folded: the pane lies over the text, opened from the menu button === */
+	/*  the label keeps a column of its own, so the months beside the versions line up  */
+	.lead {
+		min-width: 44px;
+	}
+
+	.sub {
+		color: var(--fds-text-tertiary);
+	}
+
+	/* === folded === */
 
 	@media (max-width: 1007px) {
 		.pane {
@@ -120,30 +204,9 @@
 			overflow: visible;
 		}
 
-		/* the hamburger of a minimal navigation view, in the compact control height */
-		.toggle {
-			display: inline-flex;
-			align-items: center;
-			gap: 8px;
-			height: 32px;
-			padding: 0 12px 0 8px;
-			border: 1px solid var(--fds-control-stroke-default);
-			border-radius: var(--fds-control-corner-radius);
-			background: var(--fds-control-fill-default);
-			color: var(--fds-text-primary);
-			font-family: inherit;
-			font-size: 14px;
-			font-weight: 600;
-			cursor: pointer;
-		}
-
-		.toggle:hover {
-			background: var(--fds-control-fill-secondary);
-		}
-
-		.toggle:active {
-			background: var(--fds-control-fill-tertiary);
-			color: var(--fds-text-secondary);
+		/*  away: the bar of the page leads everywhere this list leads, so the list leaves with the row  */
+		.pane.away {
+			display: none;
 		}
 
 		/*  the pane and the dim under it start where the sticky bars end: the navigation of the site

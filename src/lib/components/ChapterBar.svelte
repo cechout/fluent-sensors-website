@@ -1,10 +1,11 @@
 <script lang="ts">
-	// the chapters of the documentation, in a bar that stays under the main navigation while the page
+	// the chapters of the documentation, in the bar that stays under the main navigation while the page
 	// scrolls; the open chapter carries the accent under it, the way a pivot marks its tab
 	//
 	// below the width that leaves room for a pane beside the text the bar runs out of room for seven
 	// names and scrolls sideways, with the open one brought into view; it never scrolls away upward,
 	// so a chapter is always one click off, however narrow the window is
+	import PageBar from '#lib/components/PageBar.svelte';
 	import { Chapters } from '#lib/docs.ts';
 
 	interface Props {
@@ -22,7 +23,7 @@
 	});
 </script>
 
-<div class="bar">
+<PageBar>
 	<nav aria-label="Documentation chapters">
 		<ol bind:this={track}>
 			{#each Chapters as chapter (chapter.slug)}
@@ -42,30 +43,22 @@
 			{/each}
 		</ol>
 	</nav>
-</div>
+</PageBar>
 
 <style>
-	/* the same acrylic as the navbar, one step down the page and one step lower in the stack */
-	.bar {
-		position: sticky;
-		top: var(--navbar-height);
-		z-index: 90;
-		background: color-mix(in srgb, var(--fds-solid-background-base) 72%, transparent);
-		box-shadow: 0 1px 0 var(--fds-divider-stroke-default);
-		backdrop-filter: blur(30px) saturate(1.25);
+	nav {
+		display: flex;
+		flex: 1;
+		min-width: 0;
 	}
 
 	ol {
 		display: flex;
-		box-sizing: border-box;
 		align-items: stretch;
 		gap: 2px;
-		/*  the width of the page grid itself, 168 + 56 + 760 plus its padding, so the first chapter
-		    starts exactly where the pane below it starts  */
-		max-width: 1032px;
-		height: var(--docs-bar-height);
-		margin: 0 auto;
-		padding: 0 24px;
+		height: var(--page-bar-height);
+		margin: 0;
+		padding: 0;
 		overflow-x: auto;
 		list-style: none;
 		scrollbar-width: none;

@@ -20,6 +20,12 @@
 
 	//  which chapter this page is; the bar and the pane both read from it
 	const Slug = 'how-a-reading-is-made';
+
+	//  the sections of this chapter as the pane lists them, each one jumping to its heading
+	const Sections = ReadingSections.map((section) => ({
+		href: '#' + section.id,
+		label: section.label
+	}));
 </script>
 
 <svelte:head>
@@ -33,23 +39,26 @@
 <ChapterBar current={Slug} />
 
 <div class="page">
-	<!--  the sections of this chapter, beside the text while there is room and folded away below that  -->
-	<NavPane label="In this chapter" title="In this chapter" offset="var(--docs-bar-height)">
-		<ol class="rail">
-			{#each ReadingSections as section (section.id)}
-				<li>
-					<a href="#{section.id}">{section.label}</a>
-				</li>
-			{/each}
-		</ol>
-	</NavPane>
+	<!--  the head of the documentation, over the whole grid: the pane as well as the text  -->
+	<SectionHeader tag="Documentation" title="Under the surface." id="docs-title" heading="h1">
+		How the app reads your hardware, what sits between the chip and the number on screen, and
+		where to change it.
+	</SectionHeader>
+
+	<!--
+		the sections of this chapter, beside the text while there is room for them; below that they go
+		away rather than behind a button, since the bar above leads to every chapter and the headings
+		of the open one are passed while reading it
+	-->
+	<NavPane
+		label="In this chapter"
+		title="In this chapter"
+		items={Sections}
+		offset="var(--page-bar-height)"
+		fold="away"
+	/>
 
 	<main class="docs">
-		<SectionHeader tag="Documentation" title="Under the surface." id="docs-title" heading="h1">
-			How the app reads your hardware, what sits between the chip and the number on screen,
-			and where to change it.
-		</SectionHeader>
-
 		<div class="body">
 			<h2 id="two-sources">The two sources</h2>
 			<StackDiagram
@@ -163,10 +172,17 @@
 		display: grid;
 		grid-template-columns: 168px minmax(0, 760px);
 		justify-content: center;
-		gap: 56px;
+		/*  no gap between the rows: the head carries its own space to the content under it  */
+		gap: 0 56px;
 		max-width: 1120px;
 		margin: 0 auto;
 		padding: 48px 24px 72px;
+	}
+
+	/*  the head belongs to the documentation, not to the text column, so it is centered over both and
+	    the pane starts where the chapter itself starts  */
+	.page > :global(header) {
+		grid-column: 1 / -1;
 	}
 
 	.docs {
@@ -176,7 +192,7 @@
 	/*  an anchor has to clear both sticky bars, not only the navbar; the site sets this on :root, which
 	    outranks a plain html selector, so this one matches :root as well  */
 	:global(:root) {
-		scroll-padding-top: calc(var(--navbar-height) + var(--docs-bar-height) + 12px);
+		scroll-padding-top: calc(var(--navbar-height) + var(--page-bar-height) + 12px);
 	}
 
 	.body {
@@ -187,37 +203,6 @@
 	/*  every drawing is built to this column; one that is still wider is fitted into it  */
 	.body > :global(figure.diagram) {
 		max-width: 760px;
-	}
-
-	/*  === the sections of this chapter === */
-
-	/*  the look of the list; where it stands and when it folds is the panes business  */
-	.rail {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.rail a {
-		display: block;
-		padding: 7px 12px;
-		border-radius: var(--fds-control-corner-radius);
-		color: var(--fds-text-secondary);
-		font-size: 14px;
-		line-height: var(--text-card-line);
-		text-decoration: none;
-	}
-
-	.rail a:hover {
-		background: var(--fds-subtle-fill-secondary);
-		color: var(--fds-text-primary);
-	}
-
-	.rail a:active {
-		background: var(--fds-subtle-fill-tertiary);
 	}
 
 	p {
@@ -239,6 +224,11 @@
 		font-size: var(--title-read);
 		font-weight: 600;
 		line-height: var(--title-read-line);
+	}
+
+	/*  the first heading opens the row, level with the head of the pane beside it  */
+	.body > h2:first-child {
+		margin-top: 0;
 	}
 
 	.chapters {
@@ -271,12 +261,17 @@
 		text-decoration: underline;
 	}
 
+	.chapters span {
+		color: var(--fds-text-secondary);
+		font-size: 14px;
+		line-height: var(--text-card-line);
+	}
+
 	/*  under the width that leaves room for a pane beside the text, the text takes the whole width  */
 	@media (max-width: 1007px) {
 		.page {
 			/*  the text keeps its reading width; only the pane leaves the row  */
 			grid-template-columns: minmax(0, 760px);
-			gap: 24px;
 		}
 	}
 
@@ -284,11 +279,5 @@
 		.page {
 			padding: 32px 16px 64px;
 		}
-	}
-
-	.chapters span {
-		color: var(--fds-text-secondary);
-		font-size: 14px;
-		line-height: var(--text-card-line);
 	}
 </style>
