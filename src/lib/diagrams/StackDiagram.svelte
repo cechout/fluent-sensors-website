@@ -18,8 +18,14 @@
 	let layout = $derived(layoutStack(data));
 </script>
 
-<figure class="diagram {style}" style="--rough: url(#{id}-rough)">
-	<!--  scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing  -->
+<!--
+	the three numbers are what the page needs to line the boxes up with its text column: how far the track
+	starts into the drawing, how wide it runs, and how wide the whole drawing is
+-->
+<figure
+	class="diagram aligned {style}"
+	style="--rough: url(#{id}-rough); --lead: {layout.trackX}; --track: {layout.trackWidth}; --total: {layout.width}"
+>
 	<div class="frame">
 		<svg
 			viewBox="0 0 {layout.width} {layout.height}"

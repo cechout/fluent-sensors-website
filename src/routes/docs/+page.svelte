@@ -162,6 +162,12 @@
 		margin-inline: auto;
 	}
 
+	/*  an aligned drawing shares the text column; only its boxes do, the ruler hangs out to the left  */
+	.body > :global(figure.diagram.aligned) {
+		max-width: 760px;
+		margin-inline: auto;
+	}
+
 	p {
 		margin: 0 0 20px;
 	}

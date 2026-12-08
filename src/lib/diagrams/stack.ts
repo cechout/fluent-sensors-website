@@ -164,6 +164,10 @@ export interface PlacedLegendItem {
 export interface StackLayout {
 	width: number;
 	height: number;
+	// where the boxes start and how wide they run; the page lines that up with its text column and lets
+	// the ruler hang out to the left of it
+	trackX: number;
+	trackWidth: number;
 	bands: PlacedBand[];
 	boxes: PlacedBox[];
 	membranes: PlacedMembrane[];
@@ -183,7 +187,8 @@ export function layoutStack(data: StackData): StackLayout {
 	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
 
 	const sized = data.boxes.map((box) => {
-		const boxWidth = box.span && box.span > 1 ? columnsWidth(box.span, columnWidth) : columnWidth;
+		const boxWidth =
+			box.span && box.span > 1 ? columnsWidth(box.span, columnWidth) : columnWidth;
 		const labelChars = Math.floor((boxWidth - 2 * BoxPadX) / LabelCharWidth);
 		const noteChars = Math.floor((boxWidth - 2 * BoxPadX) / NoteCharWidth);
 		const labelLines = wrap(box.label, labelChars);
@@ -348,9 +353,10 @@ export function layoutStack(data: StackData): StackLayout {
 		});
 	}
 
-	// the legend flows along the foot and wraps onto a second line rather than running off the drawing
+	// the legend flows along the foot and wraps onto a second line rather than running off the drawing; it
+	// starts at the track and not at the frame, so it lines up with the boxes and with the caption below
 	const legend: PlacedLegendItem[] = [];
-	let legendX = FramePad;
+	let legendX = TrackX;
 	let legendY = bottom + LegendHead;
 	for (const item of data.legend ?? []) {
 		const itemWidth =
@@ -375,7 +381,18 @@ export function layoutStack(data: StackData): StackLayout {
 	}
 
 	const base = legend.length ? legendY + LegendSwatchHeight : bottom;
-	return { width, height: base + FramePad, bands, boxes, membranes, edges, bundles, legend };
+	return {
+		width,
+		height: base + FramePad,
+		trackX: TrackX,
+		trackWidth,
+		bands,
+		boxes,
+		membranes,
+		edges,
+		bundles,
+		legend
+	};
 }
 
 // === helpers ===

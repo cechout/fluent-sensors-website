@@ -15,6 +15,26 @@
 	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
 }
 
+/* an aligned drawing puts its track, the boxes themselves, on exactly the width of the text column, and
+   lets the ruler and the frame padding hang out to the left of it; the drawing carries the three numbers
+   this needs as custom properties, in its own user units
+
+   so the drawing is scaled by track / text column rather than by its whole width, and then pulled back
+   left by what the ruler takes; under the breakpoint there is no room to hang out and the whole drawing
+   is simply fitted into the column instead */
+@media (min-width: 1040px) {
+	.diagram.aligned .frame {
+		width: 100%;
+		margin-left: calc(-1 * 100% * var(--lead) / var(--track));
+		overflow: visible;
+	}
+
+	.diagram.aligned .frame > svg {
+		width: calc(100% * var(--total) / var(--track));
+		max-width: none;
+	}
+}
+
 .diagram svg {
 	display: block;
 	max-width: 100%;
@@ -30,11 +50,13 @@
 	line-height: 18px;
 }
 
+/* the markers hang out to the left like the ruler does, so the point itself starts exactly where the
+   paragraph under it starts */
 .diagram figcaption ul {
 	display: grid;
 	gap: 2px;
 	margin: 0;
-	padding-left: 16px;
+	padding-left: 0;
 }
 
 /* === the pieces === */
