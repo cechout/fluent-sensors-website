@@ -38,6 +38,7 @@
 
 :root {
 	--navbar-height: 56px;
+	--docs-bar-height: 44px; /* the chapter bar, sticky under the navbar on the documentation */
 	color-scheme: light dark; /* scrollbars and native inputs follow the theme */
 	/* an anchor lands exactly at the lower edge of the sticky bar, so the strip it opens meets it
 	   flush and the divider above it disappears behind the bar */

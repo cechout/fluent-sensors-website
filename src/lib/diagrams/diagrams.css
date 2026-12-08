@@ -15,25 +15,13 @@
 	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
 }
 
-/* an aligned drawing puts its track, the boxes themselves, on exactly the width of the text column, and
-   lets the ruler and the frame padding hang out to the left of it; the drawing carries the three numbers
-   this needs as custom properties, in its own user units
+/* an aligned drawing lines its boxes up with the text column and nothing of it hangs out to either side:
+   the documentation has a navigation pane where a ruler used to be able to hang, so a drawing that is
+   wider than the column is fitted into it rather than pulled sideways out of it
 
-   so the drawing is scaled by track / text column rather than by its whole width, and then pulled back
-   left by what the ruler takes; under the breakpoint there is no room to hang out and the whole drawing
-   is simply fitted into the column instead */
-@media (min-width: 1040px) {
-	.diagram.aligned .frame {
-		width: 100%;
-		margin-left: calc(-1 * 100% * var(--lead) / var(--track));
-		overflow: visible;
-	}
-
-	.diagram.aligned .frame > svg {
-		width: calc(100% * var(--total) / var(--track));
-		max-width: none;
-	}
-}
+   the drawing still reports where its boxes start and how wide they run, as `--lead` and `--track`
+   against `--total`; a drawing built to the column answers 0 and the whole width, which is the proof
+   that it needs no pulling */
 
 .diagram svg {
 	display: block;
