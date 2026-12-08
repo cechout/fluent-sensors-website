@@ -186,8 +186,8 @@
 
 		// === 6. every box hangs on something ===
 
-		// a drawing where a box is connected to nothing is either missing an edge or saying that the part
-		// has nothing to do with the rest, and it never means the second one
+		// in a drawing made of edges, a box connected to nothing is either missing an edge or saying that
+		// the part has nothing to do with the rest, and it never means the second one
 		// the whole run of every edge, not only its two ends: an edge that bundles several boxes into one
 		// target leaves each of them along the way
 		const edgeEnds = drawn('.edge path.line').flatMap((line) => {
@@ -199,7 +199,9 @@
 			return points;
 		});
 
-		if (boxes.length > 1) {
+		// a drawing that draws no edge at all is not a graph; a floor plan puts its parts in places and
+		// lets the outline and the spine say what belongs together, so this rule has nothing to measure
+		if (boxes.length > 1 && edgeEnds.length) {
 			const loose = boxes.filter(
 				({ box }) =>
 					!edgeEnds.some(
