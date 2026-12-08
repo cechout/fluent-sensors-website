@@ -63,6 +63,12 @@ export interface StackLegendItem {
 	label: string;
 }
 
+// the one thing that is true of every arrow, written down the right edge; it stands outside the track,
+// in the margin the page lets the drawing hang into, so it costs the drawing no width
+export interface StackRail {
+	label: string;
+}
+
 export interface StackData {
 	title: string; // read out in place of the drawing
 	description: string;
@@ -74,6 +80,7 @@ export interface StackData {
 	edges?: StackEdge[];
 	bundles?: StackBundle[];
 	legend?: StackLegendItem[];
+	rail?: StackRail;
 }
 
 // === metrics ===
@@ -108,6 +115,9 @@ const LegendSwatchHeight = 15;
 const LegendTextGap = 9;
 const LegendItemGap = 26;
 const LegendLine = 22;
+const RailGap = 20; // between the right edge of the track and the rail
+const RailLabelGap = 14; // between the rail and the label turned on its side beside it
+const RailWidth = RailGap + RailLabelGap + 12;
 
 const TrackX = FramePad + RulerWidth + RulerGap;
 
@@ -161,6 +171,14 @@ export interface PlacedLegendItem {
 	label: TextLine;
 }
 
+export interface PlacedRail {
+	x: number;
+	y1: number;
+	y2: number;
+	arrow: string;
+	label: TextLine;
+}
+
 export interface StackLayout {
 	width: number;
 	height: number;
@@ -174,6 +192,7 @@ export interface StackLayout {
 	edges: PlacedStackEdge[];
 	bundles: PlacedBundle[];
 	legend: PlacedLegendItem[];
+	rail: PlacedRail | null;
 }
 
 // stacks the bands top to bottom; a box is as wide as the columns it spans, and a band is as tall as the
@@ -181,7 +200,8 @@ export interface StackLayout {
 export function layoutStack(data: StackData): StackLayout {
 	const columnWidth = data.columnWidth ?? DefaultColumnWidth;
 	const trackWidth = data.columns * columnWidth + (data.columns - 1) * ColumnGap;
-	const width = TrackX + trackWidth + FramePad;
+	const trackRight = TrackX + trackWidth;
+	const width = trackRight + (data.rail ? RailWidth : 0) + FramePad;
 	const membraneAfter = new Map((data.membranes ?? []).map((line) => [line.after, line]));
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
 	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
@@ -261,12 +281,12 @@ export function layoutStack(data: StackData): StackLayout {
 			membranes.push({
 				y: lineY,
 				x1: FramePad,
-				x2: width - FramePad,
+				x2: trackRight,
 				above: membrane.above
-					? { text: membrane.above, x: width - FramePad, y: lineY - MembraneNameGap }
+					? { text: membrane.above, x: trackRight, y: lineY - MembraneNameGap }
 					: null,
 				below: membrane.below
-					? { text: membrane.below, x: width - FramePad, y: lineY + MembraneNameGap + 10 }
+					? { text: membrane.below, x: trackRight, y: lineY + MembraneNameGap + 10 }
 					: null
 			});
 		}
@@ -361,7 +381,7 @@ export function layoutStack(data: StackData): StackLayout {
 	for (const item of data.legend ?? []) {
 		const itemWidth =
 			LegendSwatchWidth + LegendTextGap + item.label.length * NoteCharWidth + LegendItemGap;
-		if (legendX > FramePad && legendX + itemWidth > width - FramePad) {
+		if (legendX > TrackX && legendX + itemWidth > trackRight) {
 			legendX = FramePad;
 			legendY += LegendLine;
 		}
@@ -380,6 +400,23 @@ export function layoutStack(data: StackData): StackLayout {
 		legendX += itemWidth;
 	}
 
+	// the rail runs the whole height of the bands and ends in a head, so the direction is read off the
+	// drawing and not out of a sentence under it
+	const railX = trackRight + RailGap;
+	const rail = data.rail
+		? {
+				x: railX,
+				y1: FramePad,
+				y2: bottom - ArrowLength,
+				arrow: `${railX},${bottom} ${railX - ArrowHalfWidth},${bottom - ArrowLength} ${railX + ArrowHalfWidth},${bottom - ArrowLength}`,
+				label: {
+					text: data.rail.label,
+					x: railX + RailLabelGap,
+					y: (FramePad + bottom) / 2
+				}
+			}
+		: null;
+
 	const base = legend.length ? legendY + LegendSwatchHeight : bottom;
 	return {
 		width,
@@ -391,7 +428,8 @@ export function layoutStack(data: StackData): StackLayout {
 		membranes,
 		edges,
 		bundles,
-		legend
+		legend,
+		rail
 	};
 }
 

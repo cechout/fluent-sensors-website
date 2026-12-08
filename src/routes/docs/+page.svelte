@@ -46,8 +46,8 @@
 			data={SensorSources}
 			{style}
 			caption={[
-				'Every arrow is a value, the calls run the other way',
-				'Only the first three kinds of hardware need a driver you install'
+				'The calls run the other way, up from the loop.',
+				'Only the first three kinds of hardware need a driver you install.'
 			]}
 		/>
 
@@ -71,8 +71,8 @@
 			data={SensorFanOut}
 			{style}
 			caption={[
-				'One event per tick, five listeners',
-				'Only the first builds the tree the pages bind to'
+				'One event per tick, five listeners.',
+				'Only the first builds the tree the pages bind to.'
 			]}
 		/>
 
@@ -89,8 +89,8 @@
 			data={BoardReach}
 			{style}
 			caption={[
-				'Three parts sit on the spine',
-				'Without PawnIO those three report nothing, the rest keeps reading'
+				'Three parts sit on the spine.',
+				'Without PawnIO those three report nothing, the rest keeps reading.'
 			]}
 		/>
 
@@ -105,8 +105,8 @@
 			data={PollingCadence}
 			{style}
 			caption={[
-				'Three rules against the same clock',
-				'The first two intervals already say what each one does'
+				'Three rules against the same clock.',
+				'The first two intervals already say what each one does.'
 			]}
 		/>
 
@@ -123,8 +123,8 @@
 			data={PollingTick}
 			{style}
 			caption={[
-				'Both keep the interval',
-				'Reading last keeps the number from being an interval behind'
+				'Both keep the interval.',
+				'Reading last keeps the number from being an interval behind.'
 			]}
 		/>
 

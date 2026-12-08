@@ -29,7 +29,25 @@
 	function boxOf(element) {
 		try {
 			const b = element.getBBox();
-			return b.width || b.height ? b : null;
+			if (!b.width && !b.height) return null;
+			// getBBox answers in the elements own space, before its transform; the rail label is turned on
+			// its side, so its four corners are carried over by hand rather than read as a wide flat box
+			const m = element.transform?.baseVal?.consolidate()?.matrix;
+			if (!m) return b;
+			const xs = [];
+			const ys = [];
+			for (const [x, y] of [
+				[b.x, b.y],
+				[b.x + b.width, b.y],
+				[b.x, b.y + b.height],
+				[b.x + b.width, b.y + b.height]
+			]) {
+				xs.push(m.a * x + m.c * y + m.e);
+				ys.push(m.b * x + m.d * y + m.f);
+			}
+			const x = Math.min(...xs);
+			const y = Math.min(...ys);
+			return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 		} catch {
 			return null; // an element that is not rendered has no box
 		}
@@ -163,7 +181,7 @@
 
 		// === 5. every arrow head lands on a box ===
 
-		for (const head of drawn('polygon.head')) {
+		for (const head of drawn('.edge polygon.head')) {
 			const box = boxOf(head);
 			if (!box) continue;
 			const tipX = box.x + box.width / 2;

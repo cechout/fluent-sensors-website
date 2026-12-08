@@ -50,13 +50,14 @@
 	line-height: 18px;
 }
 
-/* the markers hang out to the left like the ruler does, so the point itself starts exactly where the
-   paragraph under it starts */
+/* no markers: a marker is part of the point, so hanging it out of the column would put half the point
+   outside the layout, and keeping it in would push the text off the edge the paragraph starts on */
 .diagram figcaption ul {
 	display: grid;
 	gap: 2px;
 	margin: 0;
 	padding-left: 0;
+	list-style: none;
 }
 
 /* === the pieces === */
@@ -108,6 +109,26 @@
 	font-family: var(--note-font);
 	font-size: 11px;
 	letter-spacing: 0.02em;
+}
+
+/* the rail down the right edge: one line, one head and a label turned on its side, in the same quiet
+   grey as a membrane name, because it says something about the drawing rather than inside it */
+.diagram .rail .line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	opacity: 0.7;
+}
+
+.diagram .rail .head {
+	fill: var(--fds-text-tertiary);
+	opacity: 0.7;
+}
+
+.diagram .rail .side {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	letter-spacing: 0.04em;
 }
 
 .diagram .label {

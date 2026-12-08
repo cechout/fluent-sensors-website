@@ -134,6 +134,32 @@
 				</g>
 			{/each}
 
+			<!--
+				what every arrow in the drawing means, down the right edge; it stands outside the track, so it
+				hangs into the margin and takes no width from the boxes
+			-->
+			{#if layout.rail}
+				<g class="rail">
+					<line
+						class="line"
+						x1={layout.rail.x}
+						y1={layout.rail.y1}
+						x2={layout.rail.x}
+						y2={layout.rail.y2}
+					/>
+					<polygon class="head" points={layout.rail.arrow} />
+					<text
+						class="side"
+						x={layout.rail.label.x}
+						y={layout.rail.label.y}
+						text-anchor="middle"
+						transform="rotate(90 {layout.rail.label.x} {layout.rail.label.y})"
+					>
+						{layout.rail.label.text}
+					</text>
+				</g>
+			{/if}
+
 			<!--  the edge labels sit above everything; a band gap is shorter than most of them  -->
 			{#each layout.edges.filter((edge) => edge.label) as edge (edge.from + edge.to)}
 				<g class="edge-note">

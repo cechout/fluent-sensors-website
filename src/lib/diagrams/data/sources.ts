@@ -139,5 +139,6 @@ export const SensorSources: StackData = {
 	],
 	// the two solid frames say what they are once the filled ones are read as the app; only the dashed one
 	// needs telling, and a dash pattern is quicker shown than described
-	legend: [{ territory: 'in-process', label: 'runs inside our app, but we did not write it' }]
+	legend: [{ territory: 'in-process', label: 'runs inside our app, but we did not write it' }],
+	rail: { label: 'a reading moves this way' }
 };
