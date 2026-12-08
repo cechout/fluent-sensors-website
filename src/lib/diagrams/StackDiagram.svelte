@@ -9,7 +9,7 @@
 	interface Props {
 		data: StackData;
 		style?: DiagramStyle;
-		caption?: string;
+		caption?: string[]; // short points under the drawing, never prose
 	}
 
 	let { data, style = 'fluent', caption }: Props = $props();
@@ -26,15 +26,24 @@
 			width={layout.width}
 			height={layout.height}
 			role="img"
-			aria-labelledby="{id}-title {id}-desc"
+			aria-label={data.title}
+			aria-describedby="{id}-desc"
 		>
-			<title id="{id}-title">{data.title}</title>
+			<!--
+				the name is an attribute and not a title element; a title renders as a tooltip over the whole
+				drawing, and a hover box is not what a drawing on a page is for
+			-->
 			<desc id="{id}-desc">{data.description}</desc>
 
 			<defs>
 				<!--  the wobble of the sketch style; it runs on the shapes only, text stays readable  -->
 				<filter id="{id}-rough" x="-4%" y="-4%" width="108%" height="108%">
-					<feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="7" />
+					<feTurbulence
+						type="fractalNoise"
+						baseFrequency="0.018"
+						numOctaves="3"
+						seed="7"
+					/>
 					<feDisplacementMap
 						in="SourceGraphic"
 						scale="4.5"
@@ -47,14 +56,30 @@
 			<!--  the membranes sit behind everything; they are the lines the boxes stand on  -->
 			{#each layout.membranes as membrane (membrane.y)}
 				<g class="membrane">
-					<line class="line" x1={membrane.x1} y1={membrane.y} x2={membrane.x2} y2={membrane.y} />
+					<line
+						class="line"
+						x1={membrane.x1}
+						y1={membrane.y}
+						x2={membrane.x2}
+						y2={membrane.y}
+					/>
 					{#if membrane.above}
-						<text class="side" x={membrane.above.x} y={membrane.above.y} text-anchor="end">
+						<text
+							class="side"
+							x={membrane.above.x}
+							y={membrane.above.y}
+							text-anchor="end"
+						>
 							{membrane.above.text}
 						</text>
 					{/if}
 					{#if membrane.below}
-						<text class="side" x={membrane.below.x} y={membrane.below.y} text-anchor="end">
+						<text
+							class="side"
+							x={membrane.below.x}
+							y={membrane.below.y}
+							text-anchor="end"
+						>
 							{membrane.below.text}
 						</text>
 					{/if}
@@ -126,15 +151,29 @@
 				<g class="legend">
 					{#each layout.legend as item (item.label.text)}
 						<g class="node {item.territory}">
-							<rect class="box" x={item.x} y={item.y} width={item.width} height={item.height} />
-							<text class="note" x={item.label.x} y={item.label.y}>{item.label.text}</text>
+							<rect
+								class="box"
+								x={item.x}
+								y={item.y}
+								width={item.width}
+								height={item.height}
+							/>
+							<text class="note" x={item.label.x} y={item.label.y}>
+								{item.label.text}
+							</text>
 						</g>
 					{/each}
 				</g>
 			{/if}
 		</svg>
 	</div>
-	{#if caption}
-		<figcaption>{caption}</figcaption>
+	{#if caption?.length}
+		<figcaption>
+			<ul>
+				{#each caption as point (point)}
+					<li>{point}</li>
+				{/each}
+			</ul>
+		</figcaption>
 	{/if}
 </figure>

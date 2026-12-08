@@ -21,11 +21,20 @@
 	height: auto;
 }
 
+/* the caption is points and not prose; the drawing does the explaining, the caption only says what to
+   look at first */
 .diagram figcaption {
 	margin-top: 10px;
 	color: var(--fds-text-secondary);
 	font-size: 13px;
 	line-height: 18px;
+}
+
+.diagram figcaption ul {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding-left: 16px;
 }
 
 /* === the pieces === */

@@ -9,7 +9,7 @@
 	interface Props {
 		data: BoardData;
 		style?: DiagramStyle;
-		caption?: string;
+		caption?: string[]; // short points under the drawing, never prose
 	}
 
 	let { data, style = 'fluent', caption }: Props = $props();
@@ -26,9 +26,13 @@
 			width={layout.width}
 			height={layout.height}
 			role="img"
-			aria-labelledby="{id}-title {id}-desc"
+			aria-label={data.title}
+			aria-describedby="{id}-desc"
 		>
-			<title id="{id}-title">{data.title}</title>
+			<!--
+				the name is an attribute and not a title element; a title renders as a tooltip over the whole
+				drawing, and a hover box is not what a drawing on a page is for
+			-->
 			<desc id="{id}-desc">{data.description}</desc>
 
 			<defs>
@@ -124,7 +128,13 @@
 			</g>
 		</svg>
 	</div>
-	{#if caption}
-		<figcaption>{caption}</figcaption>
+	{#if caption?.length}
+		<figcaption>
+			<ul>
+				{#each caption as point (point)}
+					<li>{point}</li>
+				{/each}
+			</ul>
+		</figcaption>
 	{/if}
 </figure>

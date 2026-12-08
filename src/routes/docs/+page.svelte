@@ -45,17 +45,20 @@
 		<StackDiagram
 			data={SensorSources}
 			{style}
-			caption="Every arrow follows a value, not a call: the calls run the other way, from the loop up to the hardware. Only the first three kinds of hardware need a driver you install; the other six are reached through drivers that are already on the machine."
+			caption={[
+				'Every arrow is a value, the calls run the other way',
+				'Only the first three kinds of hardware need a driver you install'
+			]}
 		/>
 
 		<p>
 			Two sources feed one loop. LibreHardwareMonitorLib reaches the CPU, the Super IO chip
 			and the memory SPD through the PawnIO kernel driver, and everything else through the
 			vendor libraries and the device ioctls that Windows and the graphics driver already
-			ship. WinSensorSource reads what Windows already knows, on its own thread, so a slow
-			WMI call never holds a reading up. Drives and network are the two the sources overlap
-			on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free
-			space and the Wi-Fi link rate that it has no sensor for.
+			ship. WinSensorSource reads what Windows already knows, on its own thread, so a slow WMI
+			call never holds a reading up. Drives and network are the two the sources overlap on:
+			Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space
+			and the Wi-Fi link rate that it has no sensor for.
 		</p>
 		<p>
 			What leaves the loop is one list per tick. The hardware tree keeps it on the UI thread,
@@ -67,7 +70,10 @@
 		<StackDiagram
 			data={SensorFanOut}
 			{style}
-			caption="One event per tick and five listeners. Only the first builds the tree the pages bind to."
+			caption={[
+				'One event per tick, five listeners',
+				'Only the first builds the tree the pages bind to'
+			]}
 		/>
 
 		<h2>Why it asks for administrator rights</h2>
@@ -82,7 +88,10 @@
 		<BoardDiagram
 			data={BoardReach}
 			{style}
-			caption="Three parts sit on the spine. Without PawnIO those three report nothing, and everything else keeps reading."
+			caption={[
+				'Three parts sit on the spine',
+				'Without PawnIO those three report nothing, the rest keeps reading'
+			]}
 		/>
 
 		<h2>Why the polling loop is hand written</h2>
@@ -95,7 +104,10 @@
 		<TimeDiagram
 			data={PollingCadence}
 			{style}
-			caption="Three rules against the same clock. The first two intervals already say what each one does; past those it only carries on."
+			caption={[
+				'Three rules against the same clock',
+				'The first two intervals already say what each one does'
+			]}
 		/>
 
 		<p>
@@ -110,7 +122,10 @@
 		<TimeDiagram
 			data={PollingTick}
 			{style}
-			caption="Both keep the interval. Reading last is what keeps the number on screen from being most of an interval behind."
+			caption={[
+				'Both keep the interval',
+				'Reading last keeps the number from being an interval behind'
+			]}
 		/>
 
 		<h2>What this will hold</h2>
@@ -138,10 +153,13 @@
 		line-height: var(--text-read-line);
 	}
 
+	/*  the text column is narrower than the drawings but shares their centre line, so a wide window
+	    does not pull the two apart  */
 	.body > p,
 	.body > h2,
 	.body > ul {
 		max-width: 760px;
+		margin-inline: auto;
 	}
 
 	p {

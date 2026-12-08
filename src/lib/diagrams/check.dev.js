@@ -64,7 +64,7 @@
 		const svg = figure.querySelector('svg');
 		if (!svg) return;
 
-		const name = svg.querySelector('title')?.textContent ?? `drawing ${index + 1}`;
+		const name = svg.getAttribute('aria-label') ?? `drawing ${index + 1}`;
 		const view = svg.viewBox.baseVal;
 		const say = (rule, detail) => problems.push({ drawing: index, name, rule, detail });
 
@@ -266,7 +266,7 @@
 		const mine = problems.filter((problem) => problem.drawing === index);
 		return {
 			drawing: index,
-			name: svg?.querySelector('title')?.textContent ?? `drawing ${index + 1}`,
+			name: svg?.getAttribute('aria-label') ?? `drawing ${index + 1}`,
 			problems: mine.length
 		};
 	});

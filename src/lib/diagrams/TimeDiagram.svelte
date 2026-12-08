@@ -8,7 +8,7 @@
 	interface Props {
 		data: TimeData;
 		style?: DiagramStyle;
-		caption?: string;
+		caption?: string[]; // short points under the drawing, never prose
 	}
 
 	let { data, style = 'fluent', caption }: Props = $props();
@@ -24,9 +24,13 @@
 			width={layout.width}
 			height={layout.height}
 			role="img"
-			aria-labelledby="{id}-title {id}-desc"
+			aria-label={data.title}
+			aria-describedby="{id}-desc"
 		>
-			<title id="{id}-title">{data.title}</title>
+			<!--
+				the name is an attribute and not a title element; a title renders as a tooltip over the whole
+				drawing, and a hover box is not what a drawing on a page is for
+			-->
 			<desc id="{id}-desc">{data.description}</desc>
 
 			<!--  the moments every row is measured against, drawn once behind all of them  -->
@@ -95,11 +99,29 @@
 					{/if}
 
 					<!--  a bracket measures the distance between two moments of this row  -->
-					{#each row.brackets as bracket (bracket.x1 + ":" + bracket.y)}
+					{#each row.brackets as bracket (bracket.x1 + ':' + bracket.y)}
 						<g class="bracket" class:error={bracket.error}>
-							<line class="span" x1={bracket.x1} y1={bracket.y} x2={bracket.x2} y2={bracket.y} />
-							<line class="span" x1={bracket.x1} y1={bracket.y - 4} x2={bracket.x1} y2={bracket.y + 4} />
-							<line class="span" x1={bracket.x2} y1={bracket.y - 4} x2={bracket.x2} y2={bracket.y + 4} />
+							<line
+								class="span"
+								x1={bracket.x1}
+								y1={bracket.y}
+								x2={bracket.x2}
+								y2={bracket.y}
+							/>
+							<line
+								class="span"
+								x1={bracket.x1}
+								y1={bracket.y - 4}
+								x2={bracket.x1}
+								y2={bracket.y + 4}
+							/>
+							<line
+								class="span"
+								x1={bracket.x2}
+								y1={bracket.y - 4}
+								x2={bracket.x2}
+								y2={bracket.y + 4}
+							/>
 							<text class="span-label" x={bracket.label.x} y={bracket.label.y}>
 								{bracket.label.text}
 							</text>
@@ -115,16 +137,36 @@
 			<!--  the time axis under the rows  -->
 			{#if layout.axis}
 				<g class="axis">
-					<line class="line" x1={layout.axis.x1} y1={layout.axis.y} x2={layout.axis.x2} y2={layout.axis.y} />
+					<line
+						class="line"
+						x1={layout.axis.x1}
+						y1={layout.axis.y}
+						x2={layout.axis.x2}
+						y2={layout.axis.y}
+					/>
 					{#each layout.axis.ticks as tick (tick.x)}
-						<line class="line" x1={tick.x} y1={layout.axis.y} x2={tick.x} y2={layout.axis.y + 5} />
-						<text class="axis-label" x={tick.label.x} y={tick.label.y}>{tick.label.text}</text>
+						<line
+							class="line"
+							x1={tick.x}
+							y1={layout.axis.y}
+							x2={tick.x}
+							y2={layout.axis.y + 5}
+						/>
+						<text class="axis-label" x={tick.label.x} y={tick.label.y}>
+							{tick.label.text}
+						</text>
 					{/each}
 				</g>
 			{/if}
 		</svg>
 	</div>
-	{#if caption}
-		<figcaption>{caption}</figcaption>
+	{#if caption?.length}
+		<figcaption>
+			<ul>
+				{#each caption as point (point)}
+					<li>{point}</li>
+				{/each}
+			</ul>
+		</figcaption>
 	{/if}
 </figure>
