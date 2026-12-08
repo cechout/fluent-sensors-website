@@ -21,11 +21,44 @@
 	//  which chapter this page is; the bar and the pane both read from it
 	const Slug = 'how-a-reading-is-made';
 
+	//  which section the reader is in: the last heading that has passed the line an anchor lands on, so a
+	//  click in the pane marks exactly the section it jumps to
+	let reading = $state(ReadingSections[0].id);
+
+	$effect(() => {
+		const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+		let frame = 0;
+		const read = () => {
+			frame = 0;
+			let passed = ReadingSections[0].id;
+			for (const section of ReadingSections) {
+				const heading = document.getElementById(section.id);
+				if (heading && heading.getBoundingClientRect().top <= line + 1) passed = section.id;
+			}
+			reading = passed;
+		};
+		//  a scroll fires far more often than a frame is drawn, so the reading is taken once per frame
+		const queue = () => {
+			if (!frame) frame = requestAnimationFrame(read);
+		};
+		read();
+		window.addEventListener('scroll', queue, { passive: true });
+		window.addEventListener('resize', queue);
+		return () => {
+			if (frame) cancelAnimationFrame(frame);
+			window.removeEventListener('scroll', queue);
+			window.removeEventListener('resize', queue);
+		};
+	});
+
 	//  the sections of this chapter as the pane lists them, each one jumping to its heading
-	const Sections = ReadingSections.map((section) => ({
-		href: '#' + section.id,
-		label: section.label
-	}));
+	let sections = $derived(
+		ReadingSections.map((section) => ({
+			href: '#' + section.id,
+			label: section.label,
+			current: section.id === reading
+		}))
+	);
 </script>
 
 <svelte:head>
@@ -53,7 +86,7 @@
 	<NavPane
 		label="In this chapter"
 		title="In this chapter"
-		items={Sections}
+		items={sections}
 		offset="var(--page-bar-height)"
 		fold="away"
 	/>
@@ -81,10 +114,14 @@
 				free space and the Wi-Fi link rate that it has no sensor for.
 			</p>
 			<p>
-				What leaves the loop is one list per tick. The hardware tree keeps it on the UI
-				thread, and the window views take what they need from there: a row on the sensors
-				page, a point on a graph. The widgets and the CSV logger never see the tree; they
-				read the payload of the tick itself.
+				What leaves the loop is one list per tick, and five services take it straight off
+				the event: <code>LhmHardwareTreeService</code>, <code>TaskbarWidgetViewModel</code>,
+				<code>WidgetViewModel</code>, <code>WidgetBoardService</code> and
+				<code>CsvLoggingService</code>. Only the first marshals the list to the UI thread
+				and keeps a live object per sensor, and the pages of the main window bind to those,
+				which is why a row on the sensors page or a point on a graph updates without anyone
+				telling it to. The other four keep nothing but the sensors they show, so the widgets
+				and the CSV log never touch the tree at all.
 			</p>
 
 			<StackDiagram
@@ -92,7 +129,7 @@
 				{style}
 				caption={[
 					'One event per tick, five listeners.',
-					'Only the first builds the tree the pages bind to.'
+					'Each of them ends at a surface, only one through the tree.'
 				]}
 			/>
 
