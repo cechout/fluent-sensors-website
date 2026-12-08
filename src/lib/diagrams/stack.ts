@@ -189,10 +189,9 @@ export interface PlacedRail {
 export interface StackLayout {
 	width: number;
 	height: number;
-	// where the boxes start and how wide they run; the page lines that up with its text column and lets
-	// the ruler hang out to the left of it
-	trackX: number;
-	trackWidth: number;
+	// the run of the drawing the page lines its text column up with: the columns of a drawing that lets
+	// its ruler hang out to the left, the whole of a fitted one, which has nothing hanging out
+	align: { lead: number; run: number };
 	bands: PlacedBand[];
 	boxes: PlacedBox[];
 	membranes: PlacedMembrane[];
@@ -210,13 +209,15 @@ export function layoutStack(data: StackData): StackLayout {
 	// a fitted drawing is built to the width it is given and keeps nothing of it for a side frame, so its
 	// track is the whole of it and the page lines the boxes up with its text without scaling anything
 	const sidePad = data.fitWidth ? 0 : FramePad;
+	const railWidth = data.rail ? RailWidth : 0;
 	const trackX = sidePad + (onTop ? 0 : RulerWidth + RulerGap);
 	const columnWidth = data.fitWidth
-		? (data.fitWidth - trackX - sidePad - (data.columns - 1) * columnGap) / data.columns
+		? (data.fitWidth - trackX - railWidth - sidePad - (data.columns - 1) * columnGap) /
+			data.columns
 		: (data.columnWidth ?? DefaultColumnWidth);
 	const trackWidth = data.columns * columnWidth + (data.columns - 1) * columnGap;
 	const trackRight = trackX + trackWidth;
-	const width = data.fitWidth ?? trackRight + (data.rail ? RailWidth : 0) + sidePad;
+	const width = data.fitWidth ?? trackRight + railWidth + sidePad;
 	const membraneAfter = new Map((data.membranes ?? []).map((line) => [line.after, line]));
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
 	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
@@ -418,8 +419,7 @@ export function layoutStack(data: StackData): StackLayout {
 	return {
 		width,
 		height: base + FramePad,
-		trackX,
-		trackWidth,
+		align: data.fitWidth ? { lead: 0, run: width } : { lead: trackX, run: trackWidth },
 		bands,
 		boxes,
 		membranes,

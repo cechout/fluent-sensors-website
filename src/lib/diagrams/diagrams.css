@@ -340,7 +340,13 @@
 
 .diagram.fluent {
 	--node-fill: var(--fds-card-background-default);
-	--node-fill-accent: var(--fds-card-background-secondary);
+	/* a tint of the accent, not the secondary card token: that one recedes, so it sits above the page in
+	   dark theme but level with it in light, where the fill of the accent box disappeared */
+	--node-fill-accent: color-mix(
+		in srgb,
+		var(--fds-accent-default) 14%,
+		var(--fds-card-background-default)
+	);
 	--node-stroke: var(--fds-card-stroke-default);
 	--node-stroke-width: 1;
 	--node-radius: 7px; /* the card radius of winui */

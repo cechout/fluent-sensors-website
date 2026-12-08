@@ -8,7 +8,6 @@
 	import TimeDiagram from '#lib/diagrams/TimeDiagram.svelte';
 	import { SensorFanOut } from '#lib/diagrams/data/fanout.ts';
 	import { SensorSources } from '#lib/diagrams/data/sources.ts';
-	import { SensorSourcesFitted } from '#lib/diagrams/data/sources-fitted.ts';
 	import { BoardReach } from '#lib/diagrams/data/board.ts';
 	import { PollingCadence, PollingTick } from '#lib/diagrams/data/polling.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
@@ -48,32 +47,19 @@
 			{style}
 			caption={[
 				'The calls run the other way, up from the loop.',
-				'Only the first three kinds of hardware need a driver you install.'
-			]}
-		/>
-
-		<!--
-			workaround: pick one of the two source drawings
-			the same drawing built to the text column rather than scaled into one; it stands here only
-			while the two are compared, and goes with the loser
-		-->
-		<StackDiagram
-			data={SensorSourcesFitted}
-			{style}
-			caption={[
-				'The same drawing, built to the column instead of scaled into it.',
-				'Band names sit over their bands, so nothing hangs out to the side.'
+				'Drives and network are read twice, once by each reader.'
 			]}
 		/>
 
 		<p>
 			Two sources feed one loop. LibreHardwareMonitorLib reaches the CPU, the Super IO chip
-			and the memory SPD through the PawnIO kernel driver, and everything else through the
-			vendor libraries and the device ioctls that Windows and the graphics driver already
-			ship. WinSensorSource reads what Windows already knows, on its own thread, so a slow WMI
-			call never holds a reading up. Drives and network are the two the sources overlap on:
-			Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space
-			and the Wi-Fi link rate that it has no sensor for.
+			and the memory SPD through the PawnIO kernel driver, which it opens by name as
+			<code>\\?\GLOBALROOT\Device\PawnIO</code>, and everything else through the vendor
+			libraries and the device ioctls that Windows and the graphics driver already ship.
+			WinSensorSource reads what Windows already knows, on its own thread, so a slow WMI call
+			never holds a reading up. Drives and network are the two the sources overlap on: Windows
+			replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the
+			Wi-Fi link rate that it has no sensor for.
 		</p>
 		<p>
 			What leaves the loop is one list per tick. The hardware tree keeps it on the UI thread,
@@ -185,6 +171,15 @@
 
 	p {
 		margin: 0 0 20px;
+	}
+
+	/*  a path or an api name set the way the changelog sets one, so it reads as a single token  */
+	code {
+		padding: 1px 5px;
+		border-radius: var(--fds-control-corner-radius);
+		background: var(--fds-subtle-fill-secondary);
+		font-family: 'Cascadia Mono', Consolas, monospace;
+		font-size: 0.9em;
 	}
 
 	h2 {

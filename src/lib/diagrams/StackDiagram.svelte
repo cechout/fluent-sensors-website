@@ -24,7 +24,8 @@
 -->
 <figure
 	class="diagram aligned {style}"
-	style="--rough: url(#{id}-rough); --lead: {layout.trackX}; --track: {layout.trackWidth}; --total: {layout.width}"
+	style="--rough: url(#{id}-rough); --lead: {layout.align.lead}; --track: {layout.align
+		.run}; --total: {layout.width}"
 >
 	<div class="frame">
 		<svg

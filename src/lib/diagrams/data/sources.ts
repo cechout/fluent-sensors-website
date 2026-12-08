@@ -16,12 +16,20 @@
 
 import type { StackData } from '#lib/diagrams/stack.ts';
 
+// what the running text of the documentation page measures; the drawing is built to it rather than
+// scaled into it, so the labels keep the size they were drawn for
+const TextColumn = 760;
+
 export const SensorSources: StackData = {
 	title: 'Where a reading comes from',
 	description:
 		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib reads the PawnIO device with one ioctl per value and calls the vendor libraries and the device ioctls for the rest, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
 	columns: 9,
-	columnWidth: 98,
+	// nine columns share the text column: 77 each, which leaves 53 inside a tile and still fits the
+	// longest hardware name, Network, on one line at the full label size
+	fitWidth: TextColumn,
+	columnGap: 8,
+	ruler: 'top', // beside the bands the ruler would cost a sixth of the column
 	bands: [
 		{ id: 'hardware', region: ['SILICON'], label: 'the hardware' },
 		{ id: 'drivers', region: ['RING 0', 'KERNEL MODE'], label: 'drivers' },
@@ -71,7 +79,9 @@ export const SensorSources: StackData = {
 			span: 3,
 			territory: 'in-process',
 			label: 'the PawnIO ioctl',
-			note: 'opens \\\\?\\GLOBALROOT\\Device\\PawnIO with CreateFile and sends it one DeviceIoControl per value'
+			// the device path is one unbreakable word that no longer fits three narrow columns, so the text
+			// under the drawing names it instead
+			note: 'opens the PawnIO device with CreateFile and sends it one DeviceIoControl per value'
 		},
 		{
 			id: 'lhmApi',
@@ -139,6 +149,7 @@ export const SensorSources: StackData = {
 	],
 	// the two solid frames say what they are once the filled ones are read as the app; only the dashed one
 	// needs telling, and a dash pattern is quicker shown than described
-	legend: [{ territory: 'in-process', label: 'runs inside our app, but we did not write it' }],
-	rail: { label: 'a reading moves this way' }
+	legend: [{ territory: 'in-process', label: 'runs inside our app, but we did not write it' }]
+	// no side rail: it would take its margin out of the text column and leave the last tile short of the
+	// edge the text ends at, so the reading direction is said in the caption instead
 };
