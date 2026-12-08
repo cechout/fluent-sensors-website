@@ -45,7 +45,7 @@
 		<StackDiagram
 			data={SensorSources}
 			{style}
-			caption="Read it downwards. Only the first three kinds of hardware need a driver you install; the other six are reached through drivers that are already on the machine."
+			caption="Every arrow follows a value, not a call: the calls run the other way, from the loop up to the hardware. Only the first three kinds of hardware need a driver you install; the other six are reached through drivers that are already on the machine."
 		/>
 
 		<p>

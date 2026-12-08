@@ -139,8 +139,6 @@
 				!entry.element.closest('.legend')
 		);
 
-		const spans = (entry) => entry.element.closest('.spanning') !== null;
-
 		for (let i = 0; i < boxes.length; i++) {
 			for (let k = i + 1; k < boxes.length; k++) {
 				const a = boxes[i].box;
@@ -153,11 +151,6 @@
 					say('two boxes overlap', `${where(a)} and ${where(b)}`);
 					continue;
 				}
-
-				// a box that covers several bands stands beside the boxes of every band it reaches, so neither
-				// its top nor its height can line up with all of them; its geometry follows from the bands it
-				// covers and is nothing a hand placed
-				if (spans(boxes[i]) || spans(boxes[k])) continue;
 
 				if (Math.abs(a.y - b.y) > 0.5 || Math.abs(a.height - b.height) > 0.5) {
 					say(

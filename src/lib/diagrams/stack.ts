@@ -2,8 +2,8 @@
 // boxes of a band side by side in columns, and a membrane wherever the drawing crosses from one territory
 // into the next
 //
-// a box can cover more than one band, which is how a thing that lives on both sides of a membrane is drawn
-// as the one thing it is; it then carries a second note that starts under the crossing
+// one box is one thing at the level the drawing works at, and it stands in one band; a thing with a half
+// on each side of a membrane belongs in a drawing one level further down, not in two boxes here
 //
 // the layout is computed here and not measured in the browser, so a prerendered page carries the finished
 // drawing and shows it with no script at all
@@ -28,10 +28,8 @@ export interface StackBox {
 	band: string;
 	column: number;
 	span?: number; // columns covered, one by default
-	bands?: number; // bands covered downward, one by default
 	label: string;
 	note?: string;
-	noteBelow?: string; // the note of the last band covered, for a box that crosses a membrane
 	territory: Territory;
 	accent?: boolean; // on the path the text beside the drawing is explaining
 }
@@ -122,7 +120,6 @@ export interface PlacedBox extends StackBox {
 	height: number;
 	labelLines: TextLine[];
 	noteLines: TextLine[];
-	belowLines: TextLine[];
 }
 
 export interface PlacedBand {
@@ -191,16 +188,12 @@ export function layoutStack(data: StackData): StackLayout {
 		const noteChars = Math.floor((boxWidth - 2 * BoxPadX) / NoteCharWidth);
 		const labelLines = wrap(box.label, labelChars);
 		const noteLines = box.note ? wrap(box.note, noteChars) : [];
-		const belowLines = box.noteBelow ? wrap(box.noteBelow, noteChars) : [];
-		// what the box needs above the crossing, and what it needs below it; a box in one band only needs
-		// the sum of the two
-		const aboveHeight =
+		const textHeight =
 			BoxPadY +
 			labelLines.length * LabelLine +
 			(noteLines.length ? NoteGap + noteLines.length * NoteLine : 0) +
 			BoxPadY;
-		const belowHeight = belowLines.length * NoteLine + 2 * BoxPadY;
-		return { box, boxWidth, labelLines, noteLines, belowLines, aboveHeight, belowHeight };
+		return { box, boxWidth, labelLines, noteLines, textHeight };
 	});
 
 	// the ruler block of a band is as tall as the lines it carries, so a band with a territory heading
@@ -216,21 +209,9 @@ export function layoutStack(data: StackData): StackLayout {
 	});
 
 	const heights = data.bands.map((band, index) => {
-		const own = sized.filter((entry) => entry.box.band === band.id && (entry.box.bands ?? 1) === 1);
-		return Math.max(rulerHeights[index], ...own.map((entry) => entry.aboveHeight), 0);
+		const own = sized.filter((entry) => entry.box.band === band.id);
+		return Math.max(rulerHeights[index], ...own.map((entry) => entry.textHeight), 0);
 	});
-
-	// a box that covers several bands grows the first and the last of them if they are too short for the
-	// halves of its text; growing never shrinks anything, so one pass settles it
-	for (const entry of sized) {
-		const count = entry.box.bands ?? 1;
-		if (count < 2) continue;
-		const first = order.get(entry.box.band);
-		if (first === undefined) continue;
-		const last = Math.min(first + count - 1, heights.length - 1);
-		heights[first] = Math.max(heights[first], entry.aboveHeight);
-		heights[last] = Math.max(heights[last], entry.belowHeight);
-	}
 
 	const gaps = data.bands.map((band) => (membraneAfter.has(band.id) ? MembraneGap : BandGap));
 	const tops: number[] = [];
@@ -287,19 +268,15 @@ export function layoutStack(data: StackData): StackLayout {
 	});
 
 	for (const entry of sized) {
-		const first = order.get(entry.box.band);
-		if (first === undefined) continue;
-		const count = entry.box.bands ?? 1;
-		const last = Math.min(first + count - 1, heights.length - 1);
+		const index = order.get(entry.box.band);
+		if (index === undefined) continue;
 		const x = TrackX + entry.box.column * (columnWidth + ColumnGap);
-		const y = tops[first];
-		const height = tops[last] + heights[last] - y;
+		const y = tops[index];
+		const height = heights[index];
 
-		// a box in one band has its text centred, so neighbours line up on both edges however much each of
-		// them has to say; a box that crosses a membrane is pinned to the top instead, because the halves of
-		// its text have to stay on their own side of the line
-		const inset = count > 1 ? 0 : (heights[first] - entry.aboveHeight) / 2;
-		const textTop = y + inset;
+		// every box fills its band and has its text centred in it, so neighbours line up on both edges
+		// however much each of them has to say
+		const textTop = y + (height - entry.textHeight) / 2;
 		const noteTop = textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
 
 		boxes.push({
@@ -317,11 +294,6 @@ export function layoutStack(data: StackData): StackLayout {
 				text,
 				x: x + BoxPadX,
 				y: noteTop + row * NoteLine + 11
-			})),
-			belowLines: entry.belowLines.map((text, row) => ({
-				text,
-				x: x + BoxPadX,
-				y: tops[last] + BoxPadY + row * NoteLine + 11
 			}))
 		});
 	}

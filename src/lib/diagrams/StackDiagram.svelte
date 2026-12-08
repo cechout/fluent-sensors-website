@@ -92,19 +92,12 @@
 
 			<!--  the boxes; the territory picks the frame, the accent picks the colour  -->
 			{#each layout.boxes as box (box.id)}
-				<g
-					class="node {box.territory}"
-					class:accent={box.accent}
-					class:spanning={(box.bands ?? 1) > 1}
-				>
+				<g class="node {box.territory}" class:accent={box.accent}>
 					<rect class="box" x={box.x} y={box.y} width={box.width} height={box.height} />
 					{#each box.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 					{#each box.noteLines as line (line.y)}
-						<text class="note" x={line.x} y={line.y}>{line.text}</text>
-					{/each}
-					{#each box.belowLines as line (line.y)}
 						<text class="note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 				</g>
@@ -126,7 +119,9 @@
 				</g>
 			{/each}
 
-			<!--  what the four frames mean; it stands outside the bands, so no edge reaches it  -->
+			<!--
+				only the frame that is not self explanatory; it stands outside the bands, so no edge reaches it
+			-->
 			{#if layout.legend.length}
 				<g class="legend">
 					{#each layout.legend as item (item.label.text)}

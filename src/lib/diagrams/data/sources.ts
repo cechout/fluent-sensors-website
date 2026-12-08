@@ -1,29 +1,32 @@
 // where a reading comes from: the hardware at the top, the loop at the bottom, and every territory it
-// passes through in between
+// passes through in between; every arrow carries a value and so runs with the reading direction, while
+// the calls that fetch it run the other way
 //
 // the spans in the driver band are the statement of the drawing: PawnIO covers exactly three kinds of
-// hardware, the drivers that are already on the machine cover the other six, and PawnIO is one box
-// because it is one driver with a half on each side of the ring boundary
+// hardware, and the drivers that are already on the machine cover the other six
 //
 // the frames carry what the ruler cannot: what runs inside our own process, and which of that is our own
 // code; where a box runs is the ruler, so the frames say nothing about it
 //
 // every api named here was read off the binaries: the pawnio module list and the nvapi, adl and ioctl
 // entry points in LibreHardwareMonitorLib, and the calls in WinSensorSource
+//
+// LibreHardwareMonitorLib opens \\?\GLOBALROOT\Device\PawnIO itself with CreateFileW and talks to it
+// with DeviceIoControl, so PawnIOLib, the user mode half the PawnIO installer ships, is not in this path
 
 import type { StackData } from '#lib/diagrams/stack.ts';
 
 export const SensorSources: StackData = {
 	title: 'Where a reading comes from',
 	description:
-		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib calls the vendor libraries and the device ioctls, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
+		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib reads the PawnIO device with one ioctl per value and calls the vendor libraries and the device ioctls for the rest, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
 	columns: 9,
 	columnWidth: 98,
 	bands: [
 		{ id: 'hardware', region: ['SILICON'], label: 'the hardware' },
 		{ id: 'drivers', region: ['RING 0', 'KERNEL MODE'], label: 'drivers' },
 		{ id: 'call', region: ['RING 3', 'USER MODE'], label: 'the call' },
-		{ id: 'readers', label: 'in our process' },
+		{ id: 'readers', label: 'the readers' },
 		{ id: 'loop', label: 'the loop' }
 	],
 	membranes: [{ after: 'hardware' }, { after: 'drivers' }],
@@ -39,17 +42,15 @@ export const SensorSources: StackData = {
 		{ id: 'net', band: 'hardware', column: 7, label: 'Network', territory: 'outside' },
 		{ id: 'display', band: 'hardware', column: 8, label: 'Display', territory: 'outside' },
 
-		// --- the drivers; PawnIO reaches down through the ring boundary into its own user mode half ---
+		// --- the drivers; one you install covers three kinds of hardware, the ones already there cover six ---
 		{
 			id: 'pawnio',
 			band: 'drivers',
 			column: 0,
 			span: 3,
-			bands: 2,
 			territory: 'outside',
 			label: 'PawnIO',
-			note: 'runs signed modules in ring 0 that execute rdmsr, port I/O and PCI config cycles, and return the raw register values',
-			noteBelow: 'PawnIOLib opens the device and sends it one ioctl'
+			note: 'runs LibreHardwareMonitors own signed modules in ring 0; they execute rdmsr, port I/O and PCI config cycles and return the raw register values'
 		},
 		{
 			id: 'winDrivers',
@@ -63,6 +64,15 @@ export const SensorSources: StackData = {
 
 		// --- what each reader calls; the hardware each api serves is named, and drives and network are
 		//     named twice because both readers go after them ---
+		{
+			id: 'pawnDevice',
+			band: 'call',
+			column: 0,
+			span: 3,
+			territory: 'in-process',
+			label: 'the PawnIO ioctl',
+			note: 'opens \\\\?\\GLOBALROOT\\Device\\PawnIO with CreateFile and sends it one DeviceIoControl per value'
+		},
 		{
 			id: 'lhmApi',
 			band: 'call',
@@ -120,15 +130,14 @@ export const SensorSources: StackData = {
 	edges: [
 		{ from: 'winDrivers', to: 'lhmApi' },
 		{ from: 'winDrivers', to: 'winApi' },
-		{ from: 'pawnio', to: 'lhm' },
+		{ from: 'pawnio', to: 'pawnDevice' },
+		{ from: 'pawnDevice', to: 'lhm' },
 		{ from: 'lhmApi', to: 'lhm' },
 		{ from: 'winApi', to: 'winSource' },
 		{ from: 'lhm', to: 'service', accent: true },
 		{ from: 'winSource', to: 'service', accent: true }
 	],
-	legend: [
-		{ territory: 'outside', label: 'outside our process' },
-		{ territory: 'in-process', label: 'in our process, code we did not write' },
-		{ territory: 'ours', label: 'in our process, our own code' }
-	]
+	// the two solid frames say what they are once the filled ones are read as the app; only the dashed one
+	// needs telling, and a dash pattern is quicker shown than described
+	legend: [{ territory: 'in-process', label: 'runs inside our app, but we did not write it' }]
 };
