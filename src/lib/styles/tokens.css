@@ -1,0 +1,33 @@
+/* site-wide tokens on top of fluent-svelte/theme.css, which already switches light and dark through
+   prefers-color-scheme and carries the windows default accent (#0078d4, the app follows the system accent) */
+
+/* === fonts === */
+
+/* --- workaround: misspelled static font names --- */
+/* problem: theme.css of fluent-svelte 1.6 lists "Seoge UI Variable Static ..." in its font stacks, so the
+   static cuts never match; https://github.com/tropicaaal/fluent-svelte/blob/main/src/lib/theme.css#L15-L19 */
+/* fix: the three stacks are redefined here with the correct names */
+:root {
+	--fds-font-family-text:
+		'Segoe UI Variable Text', 'Segoe UI Variable Static Text', var(--fds-font-family-fallback);
+	--fds-font-family-small:
+		'Segoe UI Variable Small', 'Segoe UI Variable Static Small', var(--fds-font-family-fallback);
+	--fds-font-family-display:
+		'Segoe UI Variable Display', 'Segoe UI Variable Static Display',
+		var(--fds-font-family-fallback);
+}
+
+/* === page === */
+
+:root {
+	color-scheme: light dark; /* scrollbars and native inputs follow the theme */
+}
+
+body {
+	margin: 0;
+	background-color: var(--fds-solid-background-base);
+	color: var(--fds-text-primary);
+	font-family: var(--fds-font-family-text);
+	font-size: var(--fds-body-font-size);
+	line-height: 20px; /* body text ramp of winui, 14 over 20 */
+}

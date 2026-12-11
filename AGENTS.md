@@ -57,7 +57,7 @@ written plainly there: `<!--  workaround: short name  -->`.
 ```text
 FluentSensors-Website/
 ├── src/
-│   ├── lib/          components, the release loader and shared styles
+│   ├── lib/          components, fluent-svelte patches, the release loader and shared styles
 │   └── routes/       one folder per page: the start page, blog, privacy
 ├── static/           images, icons, CNAME
 └── .github/          the deploy workflow
@@ -67,7 +67,9 @@ The tree fills in as the site is built; keep this section in step with the real 
 
 ## Build
 
-The site needs Node.js (current LTS) and npm.
+The site needs Node.js (current LTS) and npm. Keep `#` and `&` out of the checkout path: Vite cannot
+serve a project from a path with `#`, and on Windows npm runs scripts through cmd.exe, which splits the
+command at `&`.
 
 ```powershell
 npm install
