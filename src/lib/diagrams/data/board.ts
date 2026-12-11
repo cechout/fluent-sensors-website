@@ -6,12 +6,17 @@
 
 import type { BoardData } from '#lib/diagrams/board.ts';
 
+// what the running text of the documentation measures; a drawing is built to it rather than scaled into
+// it, so the labels keep the size they were drawn for
+const TextColumn = 760;
+
 export const BoardReach: BoardData = {
 	title: 'What PawnIO actually reaches',
 	description:
 		'A floor plan of a PC. On the mainboard: the processor, the memory slots and the super IO chip, all three reached only through the PawnIO kernel driver, drawn joined by a spine. Also on the board, plugged into it or hanging off it: the graphics card, the drives, the network adapter, the display, the battery and the power supply, each of which already has an API in user mode. Without PawnIO the first three report nothing and the rest keep reading.',
 	columns: 6,
 	rows: 5,
+	fitWidth: TextColumn,
 	outline: { label: 'mainboard', fromRow: 2, toRow: 3 },
 	spine: { through: ['cpu', 'ram', 'superio'] },
 	legend: {
