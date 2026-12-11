@@ -2,7 +2,7 @@
 
 This repository is the website of Fluent Sensors, a WinUI 3 desktop app that reads hardware sensors and
 shows them in a native Windows 11 interface. The app itself lives in its own repository,
-[cechout/FluentSensors](https://github.com/cechout/FluentSensors). The site is a static SvelteKit build
+[cechout/fluent-sensors](https://github.com/cechout/fluent-sensors). The site is a static SvelteKit build
 with fluent-svelte for the Windows 11 look, deployed to GitHub Pages and served on its own domain.
 
 - Keep the work scoped to what was asked. Avoid opportunistic refactors, formatting churn, dependency
@@ -57,7 +57,7 @@ written plainly there: `<!--  workaround: short name  -->`.
 ```text
 FluentSensors-Website/
 ├── src/
-│   ├── lib/          components, fluent-svelte patches, the release loader and shared styles
+│   ├── lib/          page sections, the app preview, fluent-svelte patches, the release loader, styles
 │   └── routes/       one folder per page: the start page, blog, privacy
 ├── static/           images, icons, CNAME
 └── .github/          the deploy workflow

@@ -1,3 +1,5 @@
+/// <reference types="unplugin-icons/types/svelte5" />
+
 // app-wide types of sveltekit, empty until a page needs one
 // https://svelte.dev/docs/kit/types#app.d.ts
 declare global {
