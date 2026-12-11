@@ -93,19 +93,6 @@
 				</g>
 			{/each}
 
-			<!--  the ruler: what every band is, and the legend of the drawing at the same time  -->
-			{#each layout.bands as band (band.id)}
-				<g class="band">
-					{#each band.regionLines as line (line.y)}
-						<text class="region" x={line.x} y={line.y}>{line.text}</text>
-					{/each}
-					<text class="lane" x={band.label.x} y={band.label.y}>{band.label.text}</text>
-					{#each band.noteLines as line (line.y)}
-						<text class="note" x={line.x} y={line.y}>{line.text}</text>
-					{/each}
-				</g>
-			{/each}
-
 			<!--  the combs that gather a row of boxes into one target, behind the single edges  -->
 			{#each layout.bundles as bundle (bundle.id)}
 				<g class="edge" class:accent={bundle.accent}>
@@ -155,7 +142,12 @@
 							width={tag.width}
 							height={tag.height}
 						/>
-						<text class="chip-label" x={tag.label.x} y={tag.label.y}>
+						<text
+							class="chip-label"
+							x={tag.label.x}
+							y={tag.label.y}
+							text-anchor="middle"
+						>
 							{tag.label.text}
 						</text>
 					{/each}
@@ -205,6 +197,32 @@
 					<text class="edge-label" x={edge.labelX} y={edge.labelY} text-anchor="middle">
 						{edge.label}
 					</text>
+				</g>
+			{/each}
+
+			<!--
+				the ruler: what every band is, and the legend of the drawing at the same time; it is drawn
+				after the edges, since a name that stands over its band gets crossed by them and the page it
+				stands on is what parts them
+			-->
+			{#each layout.bands as band (band.id)}
+				<g class="band">
+					{#if band.plate}
+						<rect
+							class="band-plate"
+							x={band.plate.x}
+							y={band.plate.y}
+							width={band.plate.width}
+							height={band.plate.height}
+						/>
+					{/if}
+					{#each band.regionLines as line (line.y)}
+						<text class="region" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
+					<text class="lane" x={band.label.x} y={band.label.y}>{band.label.text}</text>
+					{#each band.noteLines as line (line.y)}
+						<text class="note" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
 				</g>
 			{/each}
 

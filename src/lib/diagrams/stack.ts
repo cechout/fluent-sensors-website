@@ -139,6 +139,8 @@ const TopRulerHeight = 30; // the line a band name takes when it sits over its b
 const RegionCharWidth = 7.1; // 11px semibold with its letter spacing, which is all caps throughout
 const LaneCharWidth = 7; // 12px semibold with its letter spacing
 const RulerRunGap = 12; // between the runs of a band name that sits on one line
+const PlatePad = 6; // around a name that stands over its band, where the page shows through
+const PlateHeight = 16;
 
 // === the laid out drawing ===
 
@@ -166,6 +168,9 @@ export interface PlacedBand {
 	regionLines: TextLine[];
 	label: TextLine;
 	noteLines: TextLine[];
+	// the page behind a name that stands over its band, where arrows cross it; a name beside its band
+	// stands in the margin and needs none
+	plate: { x: number; y: number; width: number; height: number } | null;
 }
 
 export interface PlacedMembrane {
@@ -366,7 +371,9 @@ export function layoutStack(data: StackData): StackLayout {
 					y: chipY,
 					width: chip.width,
 					height: ChipHeight,
-					label: { text: chip.text, x: chipX + ChipPadX, y: chipY + 13 }
+					// centred, so the width the layout guesses for the text is off by the same amount on
+					// both sides rather than all of it on the right
+					label: { text: chip.text, x: chipX + chip.width / 2, y: chipY + 13 }
 				});
 				chipX += chip.width + ChipGap;
 			}
@@ -548,6 +555,7 @@ function laidBesideBand(band: StackBand, top: number, rulerChars: number): Place
 	line += LabelLine + RulerNoteGap;
 	return {
 		id: band.id,
+		plate: null,
 		regionLines,
 		label,
 		noteLines: band.note
@@ -569,12 +577,25 @@ function laidOverBand(band: StackBand, trackX: number, top: number): PlacedBand 
 	const regionLines = region ? [{ text: region, x: at, y }] : [];
 	if (region) at += region.length * RegionCharWidth + RulerRunGap;
 	const label = { text: band.label, x: at, y };
-	at += band.label.length * LaneCharWidth + RulerRunGap;
+	at += band.label.length * LaneCharWidth;
+	const noteLines = band.note ? [{ text: band.note, x: at + RulerRunGap, y }] : [];
+	if (band.note) at += RulerRunGap + band.note.length * NoteCharWidth;
+
 	return {
 		id: band.id,
 		regionLines,
 		label,
-		noteLines: band.note ? [{ text: band.note, x: at, y }] : []
+		noteLines,
+		// where an arrow crosses the name of a band, the arrow is the one that gives way: it runs behind
+		// the page the name stands on, the way an edge label parts its own line
+		// a drawing built to the column starts its track at the frame, so the page it stands on starts
+		// there too rather than hanging out to the left
+		plate: {
+			x: Math.max(0, trackX - PlatePad),
+			y: y - PlateHeight + 4,
+			width: at + PlatePad - Math.max(0, trackX - PlatePad),
+			height: PlateHeight
+		}
 	};
 }
 

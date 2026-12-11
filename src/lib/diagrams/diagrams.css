@@ -86,10 +86,11 @@
 
 /* a box that holds things: its name stands in a bar of its own and the line closes it, so the name reads
    as the gate it is and not as the owner of everything under it */
+/* a drawing is often scaled down to the column it sits in, so the rule is set a step above a css
+   hairline; it reads like the divider under the navigation, not like a scratch */
 .diagram .title-rule {
-	stroke: var(--node-stroke);
-	stroke-width: var(--node-stroke-width);
-	opacity: 0.7;
+	stroke: var(--rule-color);
+	stroke-width: 1.5;
 	filter: var(--shape-filter, none);
 }
 
@@ -107,6 +108,11 @@
 	fill: var(--fds-text-secondary);
 	font-family: var(--note-font);
 	font-size: 10px;
+}
+
+/* the page a band name stands on where arrows cross it; same job as the plate under an edge label */
+.diagram .band-plate {
+	fill: var(--fds-solid-background-base);
 }
 
 /* === membranes === */
@@ -370,6 +376,7 @@
 	--note-font: var(--fds-font-family-small);
 	--edge-color: var(--fds-control-strong-stroke-default);
 	--edge-width: 1.25;
+	--rule-color: var(--fds-divider-stroke-default);
 	--chip-fill: var(--fds-subtle-fill-secondary);
 	--chip-stroke: var(--fds-control-stroke-default);
 	--tick-fill: var(--fds-card-background-secondary);
@@ -388,6 +395,7 @@
 	--note-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 	--edge-color: var(--fds-text-secondary);
 	--edge-width: 1;
+	--rule-color: var(--fds-text-secondary);
 	--chip-fill: transparent;
 	--chip-stroke: var(--fds-text-tertiary);
 	--tick-fill: transparent;
@@ -418,6 +426,7 @@
 	--note-font: var(--fds-font-family-small);
 	--edge-color: var(--fds-control-strong-stroke-default);
 	--edge-width: 2;
+	--rule-color: var(--fds-divider-stroke-default);
 	--chip-fill: color-mix(in srgb, var(--fds-text-primary) 8%, transparent);
 	--chip-stroke: transparent;
 	--tick-fill: var(--fds-card-background-secondary);
@@ -445,6 +454,7 @@
 	--edge-color: var(--fds-text-secondary);
 	--edge-width: 1.4;
 	--shape-filter: var(--rough);
+	--rule-color: var(--fds-text-secondary);
 	--chip-fill: var(--fds-card-background-default);
 	--chip-stroke: var(--fds-text-secondary);
 	--tick-fill: var(--fds-card-background-default);
