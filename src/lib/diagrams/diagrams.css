@@ -1,0 +1,480 @@
+/* the look of every diagram of the documentation, shared by the drawing components
+   every rule hangs off .diagram, so the generic piece names cannot reach anything else on the page
+   the four visual languages set the custom properties at the foot; Fluent surfaces is the one picked
+   (2026-12-06), the other three are kept while the documentation chapter is built */
+
+/* === the frame === */
+
+.diagram {
+	margin: 32px 0;
+}
+
+/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing */
+.diagram .frame {
+	overflow-x: auto;
+	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
+}
+
+/* an aligned drawing lines its boxes up with the text column and nothing of it hangs out to either side:
+   the documentation has a navigation pane where a ruler used to be able to hang, so a drawing that is
+   wider than the column is fitted into it rather than pulled sideways out of it
+
+   the drawing still reports where its boxes start and how wide they run, as `--lead` and `--track`
+   against `--total`; a drawing built to the column answers 0 and the whole width, which is the proof
+   that it needs no pulling */
+
+.diagram svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+/* the caption is points and not prose; the drawing does the explaining, the caption only says what to
+   look at first */
+.diagram figcaption {
+	margin-top: 10px;
+	color: var(--fds-text-secondary);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/* no markers: a marker is part of the point, so hanging it out of the column would put half the point
+   outside the layout, and keeping it in would push the text off the edge the paragraph starts on */
+.diagram figcaption ul {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding-left: 0;
+	list-style: none;
+}
+
+/* === the pieces === */
+
+.diagram .box {
+	fill: var(--node-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+	rx: var(--node-radius);
+	filter: var(--shape-filter, none);
+}
+
+/* a box takes its frame from one thing only: whether it is in our process, and whether the code in it is
+   ours; where it runs is already the ruler down the left, so the frame does not say that a second time
+   filled is the app itself, and a dashed edge on it means the code inside is not ours */
+
+.diagram .node.outside .box {
+	fill: none;
+	stroke: var(--fds-text-secondary);
+	stroke-width: 1;
+}
+
+.diagram .node.in-process .box {
+	stroke: var(--fds-text-secondary);
+	stroke-dasharray: 5 4;
+}
+
+.diagram .node.accent .box {
+	stroke: var(--fds-accent-default);
+}
+
+/* an empty frame keeps the page behind it; only a filled box takes the accent fill */
+.diagram .node.accent:not(.outside) .box {
+	fill: var(--node-fill-accent, var(--node-fill));
+}
+
+/* === containers === */
+
+/* a box that holds things: its name stands in a bar of its own and the line closes it, so the name reads
+   as the gate it is and not as the owner of everything under it */
+/* a drawing is often scaled down to the column it sits in, so the rule is set a step above a css
+   hairline; it reads like the divider under the navigation, not like a scratch */
+.diagram .title-rule {
+	stroke: var(--rule-color);
+	stroke-width: 1.5;
+	filter: var(--shape-filter, none);
+}
+
+/* one thing a container keeps, in the shape it has in the list it came from, so a few of them inside a
+   listener read as a part of the many above it */
+.diagram .chip {
+	fill: var(--chip-fill);
+	stroke: var(--chip-stroke);
+	stroke-width: 1;
+	rx: 4px;
+	filter: var(--shape-filter, none);
+}
+
+.diagram .chip-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 10px;
+}
+
+/* an arrow that crosses the name of a band runs behind it: the text is stroked in the colour of the page
+   before it is filled, so the break hugs the letters instead of a guessed rectangle */
+.diagram .band text {
+	paint-order: stroke fill;
+	stroke: var(--fds-solid-background-base);
+	stroke-width: 8;
+	stroke-linejoin: round;
+}
+
+/* the mark that opens the name of a band: it says the row is the heading of what is under it, which is
+   the one thing a label hanging off an arrow never has */
+.diagram .band-mark {
+	fill: var(--fds-text-tertiary);
+	rx: 1.5px;
+}
+
+/* === membranes === */
+
+/* the line a drawing crosses into another territory, named above and below */
+.diagram .membrane .line {
+	stroke: var(--fds-control-strong-stroke-default);
+	stroke-width: 1;
+	stroke-dasharray: 3 4;
+	opacity: 0.55;
+}
+
+.diagram .membrane .side {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	letter-spacing: 0.02em;
+}
+
+/* the rail down the right edge: one line, one head and a label turned on its side, in the same quiet
+   grey as a membrane name, because it says something about the drawing rather than inside it */
+.diagram .rail .line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	opacity: 0.7;
+}
+
+.diagram .rail .head {
+	fill: var(--fds-text-tertiary);
+	opacity: 0.7;
+}
+
+.diagram .rail .side {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	letter-spacing: 0.04em;
+}
+
+.diagram .label {
+	fill: var(--fds-text-primary);
+	font-family: var(--label-font);
+	font-size: 14px;
+	font-weight: var(--label-weight);
+}
+
+.diagram .note {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 12px;
+}
+
+/* the territory a run of bands belongs to, above the first of their names */
+.diagram .region {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
+/* the name of a band in the ruler; it and its note are a step brighter than an edge label, so the
+   heading of a row and the label of an arrow are never read for each other */
+.diagram .lane {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+/* === edges === */
+
+.diagram .line {
+	fill: none;
+	stroke: var(--edge-color);
+	stroke-width: var(--edge-width);
+	filter: var(--shape-filter, none);
+}
+
+.diagram .head {
+	fill: var(--edge-color);
+	filter: var(--shape-filter, none);
+}
+
+.diagram .edge.accent .line,
+.diagram .edge.accent .head {
+	stroke: var(--fds-accent-default);
+	fill: var(--fds-accent-default);
+}
+
+.diagram .edge.accent .line {
+	fill: none;
+}
+
+.diagram .edge-label {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+}
+
+/* the page behind the label, so it is not read through a line or a box edge */
+.diagram .edge-plate {
+	fill: var(--fds-solid-background-base);
+}
+
+.diagram a:focus-visible .box {
+	outline: 2px solid var(--fds-focus-stroke-outer);
+}
+
+/* === the legend === */
+
+/* the frames of the drawing at a size that only shows the frame, so it is read as a key and not as a box
+   that was left empty */
+.diagram .legend .box {
+	rx: 3px;
+}
+
+/* === boards === */
+
+/* the mainboard the parts sit on; it is a place, not a part, so it stays behind everything */
+.diagram .board {
+	fill: var(--fds-layer-background-default, var(--fds-card-background-secondary));
+	stroke: var(--fds-divider-stroke-default);
+	stroke-width: 1;
+	rx: 8px;
+}
+
+/* the line through everything only a kernel driver can reach */
+.diagram .spine {
+	fill: none;
+	stroke: var(--fds-accent-default);
+	stroke-width: 9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0.4;
+}
+
+/* the connector of a part that plugs into the board rather than being soldered on */
+.diagram .slot {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 4;
+	stroke-linecap: round;
+}
+
+.diagram .swatch {
+	rx: 2px;
+	fill: none;
+}
+
+.diagram .swatch.driver {
+	stroke: var(--fds-accent-default);
+	stroke-width: 2.25;
+}
+
+.diagram .swatch.api {
+	stroke: var(--fds-text-secondary);
+	stroke-width: 1;
+	stroke-dasharray: 5 4;
+}
+
+/* === time === */
+
+/* one tick of a cadence row; the width is the time it took */
+.diagram .tick {
+	fill: var(--tick-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+}
+
+.diagram .accent .tick {
+	fill: var(--node-fill-accent, var(--tick-fill));
+	stroke: var(--fds-accent-default);
+}
+
+.diagram .seg-wait {
+	fill: var(--tick-fill);
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+}
+
+.diagram .seg-read {
+	fill: var(--read-fill);
+	stroke: var(--fds-accent-default);
+	stroke-width: 1;
+}
+
+/* a moment worth naming, drawn through the row */
+.diagram .mark {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	stroke-dasharray: 3 3;
+}
+
+.diagram .mark-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* the moments every row is aimed at, rising through the whole drawing */
+.diagram .grid-line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	stroke-dasharray: 2 5;
+	opacity: 0.6;
+}
+
+.diagram .axis .line {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+	filter: none;
+}
+
+.diagram .axis-label {
+	fill: var(--fds-text-tertiary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* the bracket that says what a row is doing wrong takes the accent */
+.diagram .bracket.error .span {
+	stroke: var(--fds-accent-default);
+}
+
+.diagram .bracket.error .span-label {
+	fill: var(--fds-accent-text-primary);
+	font-weight: 600;
+}
+
+/* the measured span under a row */
+.diagram .span {
+	stroke: var(--fds-text-tertiary);
+	stroke-width: 1;
+}
+
+.diagram .span-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* === fluent: the boxes are the cards of the app === */
+
+.diagram.fluent {
+	--node-fill: var(--fds-card-background-default);
+	/* a tint of the accent, not the secondary card token: that one recedes, so it sits above the page in
+	   dark theme but level with it in light, where the fill of the accent box disappeared */
+	--node-fill-accent: color-mix(
+		in srgb,
+		var(--fds-accent-default) 14%,
+		var(--fds-card-background-default)
+	);
+	--node-stroke: var(--fds-card-stroke-default);
+	--node-stroke-width: 1;
+	--node-radius: 7px; /* the card radius of winui */
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-control-strong-stroke-default);
+	--edge-width: 1.25;
+	--rule-color: var(--fds-divider-stroke-default);
+	--chip-fill: var(--fds-subtle-fill-secondary);
+	--chip-stroke: var(--fds-control-stroke-default);
+	--tick-fill: var(--fds-card-background-secondary);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+/* === schematic: a technical drawing on a dotted grid === */
+
+.diagram.schematic {
+	--node-fill: transparent;
+	--node-stroke: var(--fds-text-secondary);
+	--node-stroke-width: 1;
+	--node-radius: 2px;
+	--label-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+	--label-weight: 500;
+	--note-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+	--edge-color: var(--fds-text-secondary);
+	--edge-width: 1;
+	--rule-color: var(--fds-text-secondary);
+	--chip-fill: transparent;
+	--chip-stroke: var(--fds-text-tertiary);
+	--tick-fill: transparent;
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+/* monospace runs wider than the text face the layout is measured against, so the label gives a step */
+.diagram.schematic .label {
+	font-size: 13px;
+}
+
+.diagram.schematic .note,
+.diagram.schematic .lane,
+.diagram.schematic .edge-label {
+	font-size: 11px;
+}
+
+/* === illustrated: soft tiles like the feature grid of the start page === */
+
+.diagram.illustrated {
+	--node-fill: var(--fds-card-background-secondary);
+	--node-fill-accent: color-mix(in srgb, var(--fds-accent-default) 18%, transparent);
+	--node-stroke: transparent;
+	--node-stroke-width: 0;
+	--node-radius: 12px;
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-control-strong-stroke-default);
+	--edge-width: 2;
+	--rule-color: var(--fds-divider-stroke-default);
+	--chip-fill: color-mix(in srgb, var(--fds-text-primary) 8%, transparent);
+	--chip-stroke: transparent;
+	--tick-fill: var(--fds-card-background-secondary);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 24%, transparent);
+}
+
+.diagram.illustrated .box {
+	filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.18));
+}
+
+.diagram.illustrated .label {
+	font-size: 15px;
+}
+
+/* === sketch: drawn by hand, the other pole of the four === */
+
+.diagram.sketch {
+	--node-fill: var(--fds-card-background-default);
+	--node-stroke: var(--fds-text-secondary);
+	--node-stroke-width: 1.4;
+	--node-radius: 10px;
+	--label-font: var(--fds-font-family-text);
+	--label-weight: 600;
+	--note-font: var(--fds-font-family-small);
+	--edge-color: var(--fds-text-secondary);
+	--edge-width: 1.4;
+	--shape-filter: var(--rough);
+	--rule-color: var(--fds-text-secondary);
+	--chip-fill: var(--fds-card-background-default);
+	--chip-stroke: var(--fds-text-secondary);
+	--tick-fill: var(--fds-card-background-default);
+	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
+}
+
+.diagram.sketch .line,
+.diagram.sketch .box {
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
