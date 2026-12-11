@@ -1,0 +1,37 @@
+#  every pull request and every state of main is put through the three commands the project runs
+#  locally: formatting, types, then the real production build
+#  publishing the site is not part of this; that waits for its own workflow
+
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+#  a second push to the same branch takes over from the run that is still going for it
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      #  the project follows the current node lts, so the check follows it too rather than pinning a
+      #  version that quietly falls behind the one the site is built with
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run build
