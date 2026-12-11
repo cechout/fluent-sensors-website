@@ -30,11 +30,8 @@ export const SensorFanOut: StackData = {
 	ruler: 'top', // beside the bands the ruler would cost a sixth of the column
 	bands: [
 		{ id: 'tick', label: 'one tick', note: 'on the polling thread' },
-		{
-			id: 'listeners',
-			label: 'what listens',
-			note: 'the bar is the listener, what is under it is what stays'
-		},
+		// what the bar of a container is stands in the caption; a band name does not say it again
+		{ id: 'listeners', label: 'what listens' },
 		{ id: 'surfaces', label: 'what it draws with it', note: 'they bind, they do not poll' }
 	],
 	boxes: [
