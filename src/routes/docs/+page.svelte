@@ -117,19 +117,22 @@
 				What leaves the loop is one list per tick, and five services take it straight off
 				the event: <code>LhmHardwareTreeService</code>, <code>TaskbarWidgetViewModel</code>,
 				<code>WidgetViewModel</code>, <code>WidgetBoardService</code> and
-				<code>CsvLoggingService</code>. Only the first marshals the list to the UI thread
-				and keeps a live object per sensor, and the pages of the main window bind to those,
-				which is why a row on the sensors page or a point on a graph updates without anyone
-				telling it to. The other four keep nothing but the sensors they show, so the widgets
-				and the CSV log never touch the tree at all.
+				<code>CsvLoggingService</code>. The first keeps a live object for every sensor,
+				grouped by device, and the pages of the main window bind to those, which is why a
+				row on the sensors page or a point on a graph updates without anyone telling it to.
+				The three widget services keep less and more at once: a graph for each of the few
+				sensors they show, one point per tick for the span the graph covers, and the taskbar
+				holds two of them per sensor, one for the button and one for the flyout. Four of the
+				five hand the list to the UI thread before they touch anything; only the CSV log
+				stays on the polling thread, since a row is file I/O and touches nothing bindable.
 			</p>
 
 			<StackDiagram
 				data={SensorFanOut}
 				{style}
 				caption={[
-					'One event per tick, five listeners.',
-					'Each of them ends at a surface, only one through the tree.'
+					'The bar of a box is the listener, what is under it is what stays.',
+					'The sensors in them are an example; you pick them in the app.'
 				]}
 			/>
 

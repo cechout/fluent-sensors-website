@@ -32,6 +32,10 @@ export interface StackBox {
 	note?: string;
 	territory: Territory;
 	accent?: boolean; // on the path the text beside the drawing is explaining
+	// what the box keeps, one tag each; a box with chips is a container: its label stands in a bar of its
+	// own over them, so the frame says what the thing is and the inside says what stays in it, and the
+	// arrow into it lands on the bar rather than on what it holds
+	chips?: string[];
 }
 
 // the line under a band; the names on either side are optional, since a membrane between two bands the
@@ -102,6 +106,14 @@ const BoxPadY = 11;
 const LabelLine = 18; // 14px label
 const NoteLine = 15; // 12px note
 const NoteGap = 3;
+// one thing a container keeps; a tag rather than a box, so a row of them reads as contents and not as
+// five more boxes
+const ChipCharWidth = 5.3; // 10px
+const ChipPadX = 6;
+const ChipHeight = 18;
+const ChipGap = 4; // between two chips, and between two rows of them
+const ChipTop = 10; // between the bar of a container and the first row of what it keeps
+const ChipNoteGap = 12; // between the chips and the line that says what one of them is
 const BandGap = 40;
 const MembraneGap = 62; // a band followed by a membrane needs room for the line and its two names
 const RegionLine = 15; // one line of the territory heading above a band name
@@ -130,6 +142,14 @@ const RulerRunGap = 12; // between the runs of a band name that sits on one line
 
 // === the laid out drawing ===
 
+export interface PlacedChip {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	label: TextLine;
+}
+
 export interface PlacedBox extends StackBox {
 	x: number;
 	y: number;
@@ -137,6 +157,8 @@ export interface PlacedBox extends StackBox {
 	height: number;
 	labelLines: TextLine[];
 	noteLines: TextLine[];
+	titleRule: number | null; // a container: the y of the line that closes the bar its label stands in
+	tags: PlacedChip[];
 }
 
 export interface PlacedBand {
@@ -222,19 +244,46 @@ export function layoutStack(data: StackData): StackLayout {
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
 	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
 
-	const sized = data.boxes.map((box) => {
+	const measured = data.boxes.map((box) => {
 		const boxWidth =
 			box.span && box.span > 1 ? columnsWidth(box.span, columnWidth, columnGap) : columnWidth;
 		const labelChars = Math.floor((boxWidth - 2 * BoxPadX) / LabelCharWidth);
 		const noteChars = Math.floor((boxWidth - 2 * BoxPadX) / NoteCharWidth);
 		const labelLines = wrap(box.label, labelChars);
 		const noteLines = box.note ? wrap(box.note, noteChars) : [];
-		const textHeight =
-			BoxPadY +
-			labelLines.length * LabelLine +
-			(noteLines.length ? NoteGap + noteLines.length * NoteLine : 0) +
-			BoxPadY;
-		return { box, boxWidth, labelLines, noteLines, textHeight };
+		// a chip list that is there but empty still makes a container, and an empty body is the statement:
+		// this one keeps nothing
+		const holds = box.chips !== undefined;
+		const chipRows = box.chips ? packedChips(box.chips, boxWidth - 2 * BoxPadX) : [];
+		const chipsHeight = chipRows.length
+			? ChipTop + chipRows.length * (ChipHeight + ChipGap) - ChipGap
+			: 0;
+		return { box, boxWidth, labelLines, noteLines, holds, chipRows, chipsHeight };
+	});
+
+	// the bar of a container is as tall as the longest name in its band, so the bars of neighbours close
+	// on one line and what they hold starts at the same height
+	const titleHeights = new Map<string, number>();
+	for (const entry of measured) {
+		if (!entry.holds) continue;
+		const own = BoxPadY + entry.labelLines.length * LabelLine + BoxPadY;
+		titleHeights.set(entry.box.band, Math.max(titleHeights.get(entry.box.band) ?? 0, own));
+	}
+
+	const sized = measured.map((entry) => {
+		// a container is measured as a bar with its name and a body with what it keeps, one under the
+		// other; every other box is one block of text centred in its band
+		const titleHeight = entry.holds ? (titleHeights.get(entry.box.band) ?? 0) : 0;
+		const textHeight = entry.holds
+			? titleHeight +
+				entry.chipsHeight +
+				(entry.noteLines.length ? ChipNoteGap + entry.noteLines.length * NoteLine : 0) +
+				BoxPadY
+			: BoxPadY +
+				entry.labelLines.length * LabelLine +
+				(entry.noteLines.length ? NoteGap + entry.noteLines.length * NoteLine : 0) +
+				BoxPadY;
+		return { ...entry, titleHeight, textHeight };
 	});
 
 	// the ruler block of a band is as tall as the lines it carries, so a band with a territory heading
@@ -299,8 +348,30 @@ export function layoutStack(data: StackData): StackLayout {
 
 		// every box fills its band and has its text centred in it, so neighbours line up on both edges
 		// however much each of them has to say
-		const textTop = y + (height - entry.textHeight) / 2;
-		const noteTop = textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+		const holds = entry.holds;
+		const textTop = holds ? y : y + (height - entry.textHeight) / 2;
+		// a containers bar sits at the top and the line that says what one chip is at the foot, so the
+		// five of them can be read against each other on one line
+		const noteTop = holds
+			? y + height - BoxPadY - entry.noteLines.length * NoteLine
+			: textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+
+		const tags: PlacedChip[] = [];
+		let chipY = y + entry.titleHeight + ChipTop;
+		for (const row of entry.chipRows) {
+			let chipX = x + BoxPadX;
+			for (const chip of row) {
+				tags.push({
+					x: chipX,
+					y: chipY,
+					width: chip.width,
+					height: ChipHeight,
+					label: { text: chip.text, x: chipX + ChipPadX, y: chipY + 13 }
+				});
+				chipX += chip.width + ChipGap;
+			}
+			chipY += ChipHeight + ChipGap;
+		}
 
 		boxes.push({
 			...entry.box,
@@ -317,7 +388,9 @@ export function layoutStack(data: StackData): StackLayout {
 				text,
 				x: x + BoxPadX,
 				y: noteTop + row * NoteLine + 11
-			}))
+			})),
+			titleRule: holds ? y + entry.titleHeight : null,
+			tags
 		});
 	}
 
@@ -332,13 +405,17 @@ export function layoutStack(data: StackData): StackLayout {
 		const x2 = to.x + to.width / 2;
 		const y1 = from.y + from.height;
 		const y2 = to.y - ArrowLength;
-		const midY = (y1 + to.y) / 2;
+		// the elbow turns in the gap above the target, and a band name that stands over its band takes
+		// the lower part of that gap, so the free run ends where the name begins
+		const midY = (y1 + Math.max(y1, to.y - headroom)) / 2;
 
 		edges.push({
 			...edge,
 			path: orthogonal(x1, y1, x2, y2, midY),
 			arrow: `${x2},${to.y} ${x2 - ArrowHalfWidth},${y2} ${x2 + ArrowHalfWidth},${y2}`,
-			...labelAt(edge.label, (x1 + x2) / 2, midY - 4)
+			// a label on a straight edge sits in the middle of the gap, which is where it has the most
+			// room on both sides; on an elbow it belongs on the horizontal run, which is the turn
+			...labelAt(edge.label, (x1 + x2) / 2, (x1 === x2 ? (y1 + to.y) / 2 : midY) - 4)
 		});
 	}
 
@@ -434,6 +511,28 @@ export function layoutStack(data: StackData): StackLayout {
 
 function columnsWidth(span: number, columnWidth: number, columnGap: number) {
 	return span * columnWidth + (span - 1) * columnGap;
+}
+
+// the chips of a container, packed into rows the box can hold; one that is wider than the box on its own
+// gets a row to itself and runs over it, which the checker reports
+function packedChips(chips: string[], width: number) {
+	const rows: { text: string; width: number }[][] = [];
+	let row: { text: string; width: number }[] = [];
+	let used = 0;
+
+	for (const text of chips) {
+		const chipWidth = Math.round(text.length * ChipCharWidth + 2 * ChipPadX);
+		if (row.length && used + ChipGap + chipWidth > width) {
+			rows.push(row);
+			row = [];
+			used = 0;
+		}
+		row.push({ text, width: chipWidth });
+		used = used ? used + ChipGap + chipWidth : chipWidth;
+	}
+	if (row.length) rows.push(row);
+
+	return rows;
 }
 
 // the band name beside its band, a block of its own in the ruler down the left

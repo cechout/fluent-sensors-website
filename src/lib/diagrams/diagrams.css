@@ -82,6 +82,33 @@
 	fill: var(--node-fill-accent, var(--node-fill));
 }
 
+/* === containers === */
+
+/* a box that holds things: its name stands in a bar of its own and the line closes it, so the name reads
+   as the gate it is and not as the owner of everything under it */
+.diagram .title-rule {
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+	opacity: 0.7;
+	filter: var(--shape-filter, none);
+}
+
+/* one thing a container keeps, in the shape it has in the list it came from, so a few of them inside a
+   listener read as a part of the many above it */
+.diagram .chip {
+	fill: var(--chip-fill);
+	stroke: var(--chip-stroke);
+	stroke-width: 1;
+	rx: 4px;
+	filter: var(--shape-filter, none);
+}
+
+.diagram .chip-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 10px;
+}
+
 /* === membranes === */
 
 /* the line a drawing crosses into another territory, named above and below */
@@ -343,6 +370,8 @@
 	--note-font: var(--fds-font-family-small);
 	--edge-color: var(--fds-control-strong-stroke-default);
 	--edge-width: 1.25;
+	--chip-fill: var(--fds-subtle-fill-secondary);
+	--chip-stroke: var(--fds-control-stroke-default);
 	--tick-fill: var(--fds-card-background-secondary);
 	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
 }
@@ -359,6 +388,8 @@
 	--note-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 	--edge-color: var(--fds-text-secondary);
 	--edge-width: 1;
+	--chip-fill: transparent;
+	--chip-stroke: var(--fds-text-tertiary);
 	--tick-fill: transparent;
 	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
 }
@@ -387,6 +418,8 @@
 	--note-font: var(--fds-font-family-small);
 	--edge-color: var(--fds-control-strong-stroke-default);
 	--edge-width: 2;
+	--chip-fill: color-mix(in srgb, var(--fds-text-primary) 8%, transparent);
+	--chip-stroke: transparent;
 	--tick-fill: var(--fds-card-background-secondary);
 	--read-fill: color-mix(in srgb, var(--fds-accent-default) 24%, transparent);
 }
@@ -412,6 +445,8 @@
 	--edge-color: var(--fds-text-secondary);
 	--edge-width: 1.4;
 	--shape-filter: var(--rough);
+	--chip-fill: var(--fds-card-background-default);
+	--chip-stroke: var(--fds-text-secondary);
 	--tick-fill: var(--fds-card-background-default);
 	--read-fill: color-mix(in srgb, var(--fds-accent-default) 22%, transparent);
 }

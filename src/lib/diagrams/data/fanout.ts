@@ -1,9 +1,12 @@
-// where a reading goes: one event per tick, five listeners, and only one of them builds the tree the
-// pages bind to
+// where a reading goes: one event per tick, five listeners, and what stays in each of them
 //
 // the correction worth drawing is that the tree is not the single path to a surface; the widgets and the
 // csv log read the payload of the tick itself and never touch it, and every one of the five ends at a
 // surface of its own
+//
+// a listener is drawn as a container rather than a box: the name is the gate, and what is inside it is
+// what it keeps, which is the one thing a box with a name cannot say; the sensors in the containers are
+// an example, since the app lets you pick them, and the caption says so
 //
 // the type names are not in the boxes: LhmHardwareTreeService alone is 22 characters, which no fifth of
 // the text column holds at the label size, so a box says what the thing is and the text beside the
@@ -18,18 +21,21 @@ const TextColumn = 760;
 export const SensorFanOut: StackData = {
 	title: 'Where a reading goes',
 	description:
-		'The polling loop raises one event per tick with the full list of readings. Five services listen straight on the event: the hardware tree, the taskbar widget, the desktop widgets, the widgets board and the CSV log. Only the hardware tree marshals the list to the UI thread and keeps a live object per sensor, which the pages of the main window bind to. The other four keep nothing but the sensors they show, and each of the five ends at a surface of its own: the main window, the taskbar button, a widget on the desktop, the Widgets board of Windows and a csv file on disk.',
+		'The polling loop raises one event per tick with the full list of readings. Five services listen straight on the event: the hardware tree, the taskbar widget, the desktop widgets, the widgets board and the CSV log. The hardware tree keeps a live object for every sensor, holding its latest value, and the pages of the main window bind to those. The three widget services keep a graph for each of the few sensors they show, with a point per tick, and the taskbar keeps two of them per sensor, one for the button and one for the flyout. The CSV log keeps nothing at all: it writes its row on the polling thread and forgets it. Each of the five ends at a surface of its own: the main window, the taskbar button, a widget on the desktop, the Widgets board of Windows and a csv file on disk.',
 	columns: 5,
-	// five columns share the text column: 145 each, which leaves 121 inside a box, enough for a label of
-	// two or three short words on a line
+	// five columns share the text column: 145 each, which leaves 121 inside a container, room for two
+	// chips side by side
 	fitWidth: TextColumn,
 	columnGap: 8,
 	ruler: 'top', // beside the bands the ruler would cost a sixth of the column
 	bands: [
 		{ id: 'tick', label: 'one tick', note: 'on the polling thread' },
-		{ id: 'listeners', label: 'what listens', note: 'five, straight on the event' },
-		{ id: 'keeps', label: 'what each keeps', note: 'only the tree keeps a live object' },
-		{ id: 'surfaces', label: 'the surfaces', note: 'they bind, they do not poll' }
+		{
+			id: 'listeners',
+			label: 'what listens',
+			note: 'the bar is the listener, what is under it is what stays'
+		},
+		{ id: 'surfaces', label: 'what it draws with it', note: 'they bind, they do not poll' }
 	],
 	boxes: [
 		{
@@ -40,80 +46,70 @@ export const SensorFanOut: StackData = {
 			territory: 'ours',
 			accent: true,
 			label: 'HardwareDataUpdated',
-			note: 'one list of every reading, raised once per tick on the polling thread'
+			chips: [
+				'CPU temp',
+				'CPU load',
+				'CPU power',
+				'CPU clock',
+				'GPU temp',
+				'GPU load',
+				'RAM used',
+				'Drive C',
+				'Fan 1',
+				'Wi-Fi',
+				'+ the rest'
+			],
+			note: 'one list, every sensor the machine reports, once per tick'
 		},
 
-		// what listens
+		// what listens, and what stays in it
 		{
 			id: 'treeservice',
 			band: 'listeners',
 			column: 0,
 			territory: 'ours',
-			label: 'the hardware tree'
+			label: 'the hardware tree',
+			chips: ['CPU temp', 'CPU load', 'GPU temp', 'RAM used', '+ the rest'],
+			note: 'a live object each, its latest value, updated in place'
 		},
 		{
 			id: 'taskbar',
 			band: 'listeners',
 			column: 1,
 			territory: 'ours',
-			label: 'the taskbar widget'
+			label: 'the taskbar widget',
+			chips: ['CPU temp', 'GPU temp'],
+			note: 'a graph each, twice: the button and the flyout keep their own'
 		},
 		{
 			id: 'widget',
 			band: 'listeners',
 			column: 2,
 			territory: 'ours',
-			label: 'the desktop widgets'
+			label: 'a desktop widget',
+			chips: ['CPU load', 'RAM used'],
+			note: 'a graph each, a point per tick for the span it shows'
 		},
 		{
 			id: 'board',
 			band: 'listeners',
 			column: 3,
 			territory: 'ours',
-			label: 'the widgets board'
-		},
-		{ id: 'csv', band: 'listeners', column: 4, territory: 'ours', label: 'the CSV log' },
-
-		// what each keeps
-		{
-			id: 'treedata',
-			band: 'keeps',
-			column: 0,
-			territory: 'ours',
-			label: 'one object per sensor',
-			note: 'updated in place'
+			label: 'the widgets board',
+			chips: ['CPU temp', 'GPU load'],
+			note: 'a graph each, plus the card it renders from them'
 		},
 		{
-			id: 'taskbarkeeps',
-			band: 'keeps',
-			column: 1,
-			territory: 'ours',
-			label: 'the sensors on the taskbar'
-		},
-		{
-			id: 'widgetkeeps',
-			band: 'keeps',
-			column: 2,
-			territory: 'ours',
-			label: 'the sensors of its own window'
-		},
-		{
-			id: 'boardkeeps',
-			band: 'keeps',
-			column: 3,
-			territory: 'ours',
-			label: 'the sensors of the board'
-		},
-		{
-			id: 'csvkeeps',
-			band: 'keeps',
+			id: 'csv',
+			band: 'listeners',
 			column: 4,
 			territory: 'ours',
-			label: 'nothing',
-			note: 'it writes the row and forgets it'
+			label: 'the CSV log',
+			chips: [],
+			note: 'nothing: the row is written on the polling thread and forgotten'
 		},
 
-		// the surfaces
+		// what it draws with it
 		{
 			id: 'pages',
 			band: 'surfaces',
@@ -136,7 +132,7 @@ export const SensorFanOut: StackData = {
 			column: 2,
 			territory: 'ours',
 			label: 'a widget on the desktop',
-			note: 'one window each'
+			note: 'one window per profile'
 		},
 		{
 			id: 'boardui',
@@ -162,17 +158,11 @@ export const SensorFanOut: StackData = {
 		{ from: 'event', to: 'board' },
 		{ from: 'event', to: 'csv' },
 
-		{ from: 'treeservice', to: 'treedata', label: 'dispatched' },
-		{ from: 'taskbar', to: 'taskbarkeeps' },
-		{ from: 'widget', to: 'widgetkeeps' },
-		{ from: 'board', to: 'boardkeeps' },
-		{ from: 'csv', to: 'csvkeeps' },
-
-		{ from: 'treedata', to: 'pages' },
-		{ from: 'taskbarkeeps', to: 'taskbarui' },
-		{ from: 'widgetkeeps', to: 'widgetui' },
-		{ from: 'boardkeeps', to: 'boardui', label: 'over a pipe' },
-		{ from: 'csvkeeps', to: 'csvfile' }
+		{ from: 'treeservice', to: 'pages' },
+		{ from: 'taskbar', to: 'taskbarui' },
+		{ from: 'widget', to: 'widgetui' },
+		{ from: 'board', to: 'boardui', label: 'over a pipe' },
+		{ from: 'csv', to: 'csvfile' }
 	],
 	legend: [{ territory: 'outside', label: 'Windows draws this one, the app only feeds it' }]
 };

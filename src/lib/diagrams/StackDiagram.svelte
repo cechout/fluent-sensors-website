@@ -124,11 +124,42 @@
 
 			<!--  the boxes; the territory picks the frame, the accent picks the colour  -->
 			{#each layout.boxes as box (box.id)}
-				<g class="node {box.territory}" class:accent={box.accent}>
+				<g
+					class="node {box.territory}"
+					class:accent={box.accent}
+					class:holds={box.tags.length}
+				>
 					<rect class="box" x={box.x} y={box.y} width={box.width} height={box.height} />
+
+					<!--  a container: the line that closes the bar its name stands in, over what it keeps  -->
+					{#if box.titleRule !== null}
+						<line
+							class="title-rule"
+							x1={box.x}
+							y1={box.titleRule}
+							x2={box.x + box.width}
+							y2={box.titleRule}
+						/>
+					{/if}
+
 					{#each box.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
+
+					<!--  one thing the box keeps; the same tag here as in the list it was taken from  -->
+					{#each box.tags as tag (tag.label.text)}
+						<rect
+							class="chip"
+							x={tag.x}
+							y={tag.y}
+							width={tag.width}
+							height={tag.height}
+						/>
+						<text class="chip-label" x={tag.label.x} y={tag.label.y}>
+							{tag.label.text}
+						</text>
+					{/each}
+
 					{#each box.noteLines as line (line.y)}
 						<text class="note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
