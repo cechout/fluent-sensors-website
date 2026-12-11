@@ -110,9 +110,20 @@
 	font-size: 10px;
 }
 
-/* the page a band name stands on where arrows cross it; same job as the plate under an edge label */
-.diagram .band-plate {
-	fill: var(--fds-solid-background-base);
+/* an arrow that crosses the name of a band runs behind it: the text is stroked in the colour of the page
+   before it is filled, so the break hugs the letters instead of a guessed rectangle */
+.diagram .band text {
+	paint-order: stroke fill;
+	stroke: var(--fds-solid-background-base);
+	stroke-width: 8;
+	stroke-linejoin: round;
+}
+
+/* the mark that opens the name of a band: it says the row is the heading of what is under it, which is
+   the one thing a label hanging off an arrow never has */
+.diagram .band-mark {
+	fill: var(--fds-text-tertiary);
+	rx: 1.5px;
 }
 
 /* === membranes === */
@@ -174,9 +185,10 @@
 	letter-spacing: 0.08em;
 }
 
-/* the name of a band in the ruler */
+/* the name of a band in the ruler; it and its note are a step brighter than an edge label, so the
+   heading of a row and the label of an arrow are never read for each other */
 .diagram .lane {
-	fill: var(--fds-text-tertiary);
+	fill: var(--fds-text-secondary);
 	font-family: var(--note-font);
 	font-size: 12px;
 	font-weight: 600;

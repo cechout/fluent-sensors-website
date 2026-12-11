@@ -136,11 +136,12 @@ const RailGap = 20; // between the right edge of the track and the rail
 const RailLabelGap = 14; // between the rail and the label turned on its side beside it
 const RailWidth = RailGap + RailLabelGap + 12;
 const TopRulerHeight = 30; // the line a band name takes when it sits over its band instead of beside it
-const RegionCharWidth = 7.1; // 11px semibold with its letter spacing, which is all caps throughout
-const LaneCharWidth = 7; // 12px semibold with its letter spacing
 const RulerRunGap = 12; // between the runs of a band name that sits on one line
-const PlatePad = 6; // around a name that stands over its band, where the page shows through
-const PlateHeight = 16;
+// the mark that opens the name of a band, so the row is read as the heading of what is under it and not
+// as a label hanging off an arrow it crosses
+const MarkWidth = 3;
+const MarkHeight = 12;
+const MarkGap = 8;
 
 // === the laid out drawing ===
 
@@ -168,9 +169,9 @@ export interface PlacedBand {
 	regionLines: TextLine[];
 	label: TextLine;
 	noteLines: TextLine[];
-	// the page behind a name that stands over its band, where arrows cross it; a name beside its band
-	// stands in the margin and needs none
-	plate: { x: number; y: number; width: number; height: number } | null;
+	// the mark that opens a name standing over its band; a name beside its band stands in the margin,
+	// where nothing crosses it, and has none
+	mark: { x: number; y: number; width: number; height: number } | null;
 }
 
 export interface PlacedMembrane {
@@ -555,7 +556,7 @@ function laidBesideBand(band: StackBand, top: number, rulerChars: number): Place
 	line += LabelLine + RulerNoteGap;
 	return {
 		id: band.id,
-		plate: null,
+		mark: null,
 		regionLines,
 		label,
 		noteLines: band.note
@@ -572,30 +573,19 @@ function laidBesideBand(band: StackBand, top: number, rulerChars: number): Place
 // empty to the right whatever it says, so none of it costs the drawing any width
 function laidOverBand(band: StackBand, trackX: number, top: number): PlacedBand {
 	const y = top - TopRulerHeight + 12;
-	const region = (band.region ?? []).join(' ');
-	let at = trackX;
-	const regionLines = region ? [{ text: region, x: at, y }] : [];
-	if (region) at += region.length * RegionCharWidth + RulerRunGap;
-	const label = { text: band.label, x: at, y };
-	at += band.label.length * LaneCharWidth;
-	const noteLines = band.note ? [{ text: band.note, x: at + RulerRunGap, y }] : [];
-	if (band.note) at += RulerRunGap + band.note.length * NoteCharWidth;
+	// the territory, the name and the note are one run joined by middots, never three texts with gaps
+	// between them: apart, the tail of the row reads as the label of whatever arrow it sits over, and
+	// the gaps would have to be guessed from the letter count, which is never right twice
+	const run = [(band.region ?? []).join(' '), band.label, band.note ?? '']
+		.filter(Boolean)
+		.join(' \u00b7 ');
 
 	return {
 		id: band.id,
-		regionLines,
-		label,
-		noteLines,
-		// where an arrow crosses the name of a band, the arrow is the one that gives way: it runs behind
-		// the page the name stands on, the way an edge label parts its own line
-		// a drawing built to the column starts its track at the frame, so the page it stands on starts
-		// there too rather than hanging out to the left
-		plate: {
-			x: Math.max(0, trackX - PlatePad),
-			y: y - PlateHeight + 4,
-			width: at + PlatePad - Math.max(0, trackX - PlatePad),
-			height: PlateHeight
-		}
+		regionLines: [],
+		label: { text: run, x: trackX + MarkWidth + MarkGap, y },
+		noteLines: [],
+		mark: { x: trackX, y: y - 10, width: MarkWidth, height: MarkHeight }
 	};
 }
 

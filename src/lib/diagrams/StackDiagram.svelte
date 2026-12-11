@@ -207,13 +207,14 @@
 			-->
 			{#each layout.bands as band (band.id)}
 				<g class="band">
-					{#if band.plate}
+					<!--  the mark that opens the row: a heading of the drawing, not a label of an arrow  -->
+					{#if band.mark}
 						<rect
-							class="band-plate"
-							x={band.plate.x}
-							y={band.plate.y}
-							width={band.plate.width}
-							height={band.plate.height}
+							class="band-mark"
+							x={band.mark.x}
+							y={band.mark.y}
+							width={band.mark.width}
+							height={band.mark.height}
 						/>
 					{/if}
 					{#each band.regionLines as line (line.y)}

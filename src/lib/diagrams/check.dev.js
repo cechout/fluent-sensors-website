@@ -22,7 +22,7 @@
 
 	// a rect a text is allowed to sit on: the plate that is drawn for it, a block of a time row, the
 	// board a part stands on, the swatch of a legend
-	const Backdrops = /^(edge-plate|band-plate|swatch|board|seg-wait|seg-read|tick|grid)\b/;
+	const Backdrops = /^(edge-plate|swatch|board|seg-wait|seg-read|tick|grid)\b/;
 
 	const problems = [];
 
