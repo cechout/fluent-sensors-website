@@ -1,30 +1,50 @@
 <script lang="ts">
-	// top of the start page: name, pitch and the store button over a soft glow, the app on a desktop below
+	// top of the start page: name, one line of pitch and the store button over the glow, the app below
 	import { Button } from 'fluent-svelte';
 	import IconStore from '~icons/fluent/store-microsoft-24-regular';
 	import appIcon from '#lib/assets/icon.png';
+	import HeroBackdrop from '#lib/components/HeroBackdrop.svelte';
 	import HeroStage from '#lib/components/HeroStage.svelte';
-	import { StoreUrl, type LatestRelease } from '#lib/releases.ts';
+	import { type LatestRelease, StoreUrl } from '#lib/releases.ts';
+	import { compactCount, type RepositoryFacts } from '#lib/repository.ts';
 
 	interface Props {
 		release: LatestRelease | null;
+		facts: RepositoryFacts | null;
 	}
 
-	let { release }: Props = $props();
+	let { release, facts }: Props = $props();
+
+	let factList = $derived(
+		[
+			release && {
+				value: release.version,
+				label: 'Latest version'
+			},
+			facts && {
+				value: compactCount(facts.downloads),
+				label: 'Downloads on GitHub'
+			},
+			facts && {
+				value: compactCount(facts.stars),
+				label: 'Stars on GitHub'
+			},
+			{ value: 'MIT', label: 'Free and open source' }
+		].filter((fact) => fact !== null)
+	);
 </script>
 
 <section class="hero">
-	<!--  glow in the greens of the app icon, with a touch of the accent blue  -->
-	<div class="backdrop" aria-hidden="true"></div>
+	<HeroBackdrop />
 
 	<!--  name and pitch  -->
 	<div class="intro">
 		<img class="icon" src={appIcon} alt="" width="72" height="72" />
 		<h1>Fluent Sensors</h1>
-		<p class="pitch">Every sensor of your PC, in a native Windows 11 app.</p>
 		<p class="lead">
-			Temperatures, loads, clocks and power of CPU, GPU, memory, storage and more, in a sensor
-			list, live graphs, desktop widgets and your taskbar. Free and open source.
+			Every sensor of your PC, in a native Windows 11 app. Temperatures, loads, clocks and
+			power in a sensor list, live graphs, desktop widgets and your taskbar. Free and open
+			source.
 		</p>
 
 		<!--  download buttons  -->
@@ -35,9 +55,16 @@
 			</Button>
 			<Button href="#download">Installer and portable</Button>
 		</div>
-		{#if release}
-			<p class="version">Version {release.version}</p>
-		{/if}
+
+		<!--  the numbers from github, large on the page itself  -->
+		<dl class="facts">
+			{#each factList as fact (fact.label)}
+				<div>
+					<dd>{fact.value}</dd>
+					<dt>{fact.label}</dt>
+				</div>
+			{/each}
+		</dl>
 	</div>
 
 	<!--  the app on a desktop  -->
@@ -54,34 +81,16 @@
 		padding: calc(var(--navbar-height) + 64px) 24px 0;
 	}
 
-	/* --- backdrop --- */
-
-	/* blurred color fields from the app icon (#44b248, #aeffb1) and the windows accent; fade into the page */
-	.backdrop {
-		--green: light-dark(rgb(68 178 72 / 0.3), rgb(68 178 72 / 0.32));
-		--mint: light-dark(rgb(174 255 177 / 0.8), rgb(55 139 58 / 0.38));
-		--blue: light-dark(rgb(76 194 255 / 0.28), rgb(0 103 192 / 0.36));
-
-		position: absolute;
-		top: 0;
-		right: 0;
-		left: 0;
-		height: 720px;
-		pointer-events: none;
-		background:
-			radial-gradient(38% 55% at 18% 18%, var(--green), transparent 70%),
-			radial-gradient(32% 48% at 82% 12%, var(--blue), transparent 70%),
-			radial-gradient(45% 55% at 55% 62%, var(--mint), transparent 70%);
-		mask-image: linear-gradient(to bottom, black 55%, transparent);
-	}
-
 	/* --- intro --- */
 
+	/* two blocks and two text sizes: the name in the display size, the line below it body large */
 	.intro {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		font-size: var(--fds-body-large-font-size);
+		line-height: 30px;
 		text-align: center;
 	}
 
@@ -97,16 +106,9 @@
 		line-height: 1.1;
 	}
 
-	.pitch {
-		margin: 12px 0 0;
-		font-family: var(--fds-font-family-display);
-		font-size: var(--fds-subtitle-font-size);
-		line-height: 28px;
-	}
-
 	.lead {
-		max-width: 560px;
-		margin: 12px 0 0;
+		max-width: 620px;
+		margin: 16px 0 0;
 		color: var(--fds-text-secondary);
 	}
 
@@ -114,8 +116,15 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 8px;
-		margin-top: 24px;
+		gap: 12px;
+		margin-top: 28px;
+	}
+
+	/* roomier than a standard winui button and semibold, so the two carry more than the other buttons
+	   on the page without leaving the type ramp */
+	.actions :global(.button) {
+		padding: 10px 24px 12px;
+		font-weight: 600;
 	}
 
 	.actions :global(svg) {
@@ -124,10 +133,34 @@
 		margin-right: 8px;
 	}
 
-	.version {
-		margin: 8px 0 0;
-		color: var(--fds-text-tertiary);
-		font-size: var(--fds-caption-font-size);
+	/* --- facts --- */
+
+	/* the number large in the display font, the label small below it */
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 8px;
+		margin: 32px 0 0;
+		padding: 0;
+	}
+
+	.facts div {
+		padding: 0 20px;
+	}
+
+	.facts dd {
+		margin: 0;
+		font-family: var(--fds-font-family-display);
+		font-size: var(--fds-title-font-size);
+		font-weight: 600;
+		line-height: 36px;
+	}
+
+	.facts dt {
+		color: var(--fds-text-secondary);
+		font-size: var(--fds-body-font-size);
+		line-height: 20px;
 	}
 
 	/* --- stage --- */
@@ -146,6 +179,10 @@
 
 		h1 {
 			font-size: var(--fds-title-large-font-size);
+		}
+
+		.facts div {
+			padding: 0 12px;
 		}
 
 		.stage {

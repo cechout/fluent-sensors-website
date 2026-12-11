@@ -1,5 +1,5 @@
 <script lang="ts">
-	// common questions, one expander each
+	// common questions, one expander each, in a column held at reading width
 	import { Expander } from 'fluent-svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 
@@ -48,10 +48,18 @@
 		padding: 96px 24px 0;
 	}
 
+	/* one column, held at a width that still reads as a line of text */
 	.list {
 		display: flex;
+		max-width: 760px;
 		flex-direction: column;
+		margin: 0 auto;
 		gap: 4px;
+	}
+
+	/* the answers are text in a card */
+	.list :global(.expander-content) {
+		line-height: var(--text-card-line);
 	}
 
 	@media (max-width: 600px) {

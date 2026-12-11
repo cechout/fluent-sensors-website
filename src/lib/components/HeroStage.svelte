@@ -10,8 +10,8 @@
 
 	// --- revisit: hero screenshots ---
 	// the slots stay empty until the screenshot session; each then gets a light and a dark still of the
-	// running app, taken at the native resolution of a 16:10 screen, and the layer positions in the
-	// style block are tuned to them
+	// running app; the wallpaper with the taskbar is cut down to 2:1 from a full screen, and the layer
+	// positions in the style block are tuned to them
 	const Wallpaper: Still = {};
 	const MainWindow: Still = {};
 	const DesktopWidget: Still = {};
@@ -55,7 +55,7 @@
 		container-type: inline-size;
 		view-timeline: --stage block;
 		position: relative;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 2 / 1;
 		overflow: hidden;
 		border-radius: 12px;
 		box-shadow: 0 16px 48px rgb(0 0 0 / 0.18);
@@ -97,15 +97,15 @@
 
 	/* positions in percent of the stage, so the composition scales as one */
 	.window {
-		top: 7%;
-		left: 30%;
-		width: 63%;
+		top: 8%;
+		left: 34%;
+		width: 54%;
 	}
 
 	.widget {
-		top: 13%;
-		left: 5%;
-		width: 21%;
+		top: 14%;
+		left: 9%;
+		width: 20%;
 	}
 
 	.window :is(img, .placeholder),
@@ -156,7 +156,7 @@
 		aspect-ratio: 7 / 10;
 	}
 
-	/* the windows 11 taskbar, 48 px on a 1600 px tall screen at 150 % */
+	/* the windows 11 taskbar on a 16:10 screen cut to 2:1, about 6 percent of what is left */
 	.taskbar {
 		position: absolute;
 		right: 0;
@@ -164,7 +164,7 @@
 		left: 0;
 		display: grid;
 		place-items: center;
-		height: 4.5%;
+		height: 6%;
 		background: light-dark(rgb(243 243 243 / 0.85), rgb(32 32 32 / 0.85));
 	}
 
@@ -188,11 +188,11 @@
 			}
 
 			.window {
-				--drift: 6%;
+				--drift: 11%;
 			}
 
 			.widget {
-				--drift: 14%;
+				--drift: 28%;
 			}
 		}
 	}

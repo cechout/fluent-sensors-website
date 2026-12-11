@@ -5,6 +5,7 @@
 	import FeatureTiles from '#lib/components/FeatureTiles.svelte';
 	import GetInvolved from '#lib/components/GetInvolved.svelte';
 	import Hero from '#lib/components/Hero.svelte';
+	import SectionZone from '#lib/components/SectionZone.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,9 +20,10 @@
 </svelte:head>
 
 <main>
-	<Hero release={data.release} />
-	<FeatureTiles />
-	<GetInvolved />
-	<Download release={data.release} />
-	<Faq />
+	<Hero release={data.release} facts={data.facts} />
+	<!--  each section on its own strip  -->
+	<SectionZone><FeatureTiles /></SectionZone>
+	<SectionZone alternate><GetInvolved facts={data.facts} /></SectionZone>
+	<SectionZone><Download release={data.release} history={data.history} /></SectionZone>
+	<SectionZone alternate><Faq /></SectionZone>
 </main>

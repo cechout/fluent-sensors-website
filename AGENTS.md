@@ -58,7 +58,8 @@ written plainly there: `<!--  workaround: short name  -->`.
 FluentSensors-Website/
 ├── src/
 │   ├── lib/          page sections, the app preview, fluent-svelte patches, the release loader, styles
-│   └── routes/       one folder per page: the start page, blog, privacy
+│   ├── posts/        the blog posts, a folder each with its index.md and pictures
+│   └── routes/       one folder per page: the start page, changelog, blog, privacy
 ├── static/           images, icons, CNAME
 └── .github/          the deploy workflow
 ```
@@ -125,9 +126,9 @@ correct belongs in the code comment.
 
 These are load-bearing. Breaking one of them fails on the live site or for the app, not in the build.
 
-- **The blog lists published releases only.** Drafts and prereleases of the app repository never show up,
-  the same rule the in-app updater follows. A draft on the site would announce a version nobody can
-  download yet.
+- **The changelog lists published releases only.** Drafts and prereleases of the app repository never
+  show up, the same rule the in-app updater follows. A draft on the site would announce a version nobody
+  can download yet.
 - **The privacy policy URL stays stable.** The Microsoft Store listing of the app points at it; moving
   the page breaks the listing until a new submission goes through.
 - **`static/CNAME` stays.** GitHub Pages reads the custom domain from it on every deploy; dropping it

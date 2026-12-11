@@ -23,7 +23,15 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			prerender: {
+				// the blog builds a page for every published post, and while there is none yet its post route
+				// has nothing to build; any other route the build never reaches still fails it
+				handleUnseenRoutes: ({ routes, message }) => {
+					if (routes.every((route) => route === '/blog/[slug]')) return;
+					throw new Error(message);
+				}
+			}
 		}),
 		// fluent system icons as svelte components, inlined at build time (~icons/fluent/...)
 		Icons({ compiler: 'svelte' })

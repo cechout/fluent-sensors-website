@@ -1,11 +1,10 @@
 <script lang="ts">
-	// the bar at the top of every page: name, section links, theme menu, github and a download button
+	// the bar at the top of every page: name, section links, the theme toggle and github
 	// it floats over the page, so the hero glow shows through it
 	import { onMount } from 'svelte';
-	import { Button, IconButton, MenuFlyout, MenuFlyoutItem } from 'fluent-svelte';
+	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
-	import IconSystem from '~icons/fluent/desktop-24-regular';
 	import IconGitHub from '~icons/simple-icons/github';
 	import appIcon from '#lib/assets/icon.png';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
@@ -15,23 +14,33 @@
 		{ label: 'Features', href: '/#features' },
 		{ label: 'Community', href: '/#community' },
 		{ label: 'Download', href: '/#download' },
-		{ label: 'Questions', href: '/#faq' }
+		{ label: 'Questions', href: '/#faq' },
+		{ label: 'Changelog', href: '/changelog/' },
+		{ label: 'Blog', href: '/blog/' }
 	];
 
-	const Themes = [
-		{ value: 'system', label: 'Use system setting', icon: IconSystem },
-		{ value: 'light', label: 'Light', icon: IconLight },
-		{ value: 'dark', label: 'Dark', icon: IconDark }
-	] as const;
+	// the toggle has two sides, light and dark; until it is clicked it shows what the system is on
+	// the prerendered page cannot know that, so there dark stays null and neither side is marked
+	const canRead = typeof matchMedia !== 'undefined';
+	const SystemQuery = '(prefers-color-scheme: dark)';
 
-	let theme = $state<ThemeChoice>('system');
-	let ThemeIcon = $derived(Themes.find((t) => t.value === theme)?.icon ?? IconSystem);
+	let choice = $state<ThemeChoice>('system');
+	let systemDark = $state(canRead ? matchMedia(SystemQuery).matches : null);
+	let dark = $derived(choice === 'system' ? systemDark : choice === 'dark');
 
-	onMount(() => (theme = readTheme()));
+	onMount(() => {
+		choice = readTheme();
 
-	function choose(choice: ThemeChoice) {
-		theme = choice;
-		applyTheme(choice);
+		// while no side is pinned the toggle follows the windows setting
+		const system = matchMedia(SystemQuery);
+		const onSystem = () => (systemDark = system.matches);
+		system.addEventListener('change', onSystem);
+		return () => system.removeEventListener('change', onSystem);
+	});
+
+	function choose(next: 'light' | 'dark') {
+		choice = next;
+		applyTheme(next);
 	}
 </script>
 
@@ -50,35 +59,30 @@
 
 		<span class="spacer"></span>
 
-		<!--  theme menu  -->
-		<!--  (the icon shows the current choice; system follows the windows setting)  -->
-		<MenuFlyout placement="bottom" alignment="end">
-			<IconButton aria-label="Theme" title="Theme"><ThemeIcon /></IconButton>
-			<svelte:fragment slot="flyout">
-				{#each Themes as item (item.value)}
-					{@const Icon = item.icon}
-					<MenuFlyoutItem
-						selected={theme === item.value}
-						onclick={() => choose(item.value)}
-					>
-						<Icon slot="icon" />
-						{item.label}
-					</MenuFlyoutItem>
-				{/each}
-			</svelte:fragment>
-		</MenuFlyout>
+		<div class="theme" role="group" aria-label="Theme">
+			<button
+				type="button"
+				aria-label="Light theme"
+				aria-pressed={dark === false}
+				onclick={() => choose('light')}
+			>
+				<IconLight />
+			</button>
+			<button
+				type="button"
+				aria-label="Dark theme"
+				aria-pressed={dark === true}
+				onclick={() => choose('dark')}
+			>
+				<IconDark />
+			</button>
+		</div>
 
-		<IconButton
-			href={AppRepositoryUrl}
-			target="_blank"
-			rel="noopener"
-			aria-label="Fluent Sensors on GitHub"
-			title="GitHub"
-		>
-			<IconGitHub />
-		</IconButton>
-
-		<span class="download"><Button variant="accent" href="/#download">Download</Button></span>
+		<span class="github">
+			<Button variant="accent" href={AppRepositoryUrl} target="_blank" rel="noopener">
+				<IconGitHub />GitHub
+			</Button>
+		</span>
 	</nav>
 </header>
 
@@ -94,13 +98,13 @@
 
 	nav {
 		display: flex;
+		box-sizing: border-box;
 		align-items: center;
 		gap: 4px;
 		max-width: 1240px;
 		height: var(--navbar-height);
 		margin: 0 auto;
 		padding: 0 24px;
-		box-sizing: border-box;
 	}
 
 	.brand {
@@ -149,8 +153,64 @@
 		height: 16px;
 	}
 
-	.download {
+	/* === the theme toggle === */
+
+	/* two sides in one control, the way winui joins toggle buttons; the chosen one carries the accent */
+	.theme {
+		display: flex;
+		overflow: hidden;
+		border: 1px solid;
+		border-color: var(--fds-control-border-default);
+		border-radius: var(--fds-control-corner-radius);
+		background-color: var(--fds-control-fill-default);
+		background-clip: padding-box;
+	}
+
+	.theme button {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 30px;
+		border: none;
+		background: var(--fds-subtle-fill-transparent);
+		color: var(--fds-text-primary);
+		cursor: pointer;
+	}
+
+	.theme button:hover {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.theme button:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
+	.theme button[aria-pressed='true'] {
+		background: var(--fds-accent-default);
+		color: var(--fds-text-on-accent-primary);
+	}
+
+	.theme button[aria-pressed='true']:hover {
+		background: var(--fds-accent-secondary);
+	}
+
+	.theme button[aria-pressed='true']:active {
+		background: var(--fds-accent-tertiary);
+		color: var(--fds-text-on-accent-secondary);
+	}
+
+	.theme button:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 1px;
+	}
+
+	.github {
 		margin-left: 8px;
+	}
+
+	.github :global(svg) {
+		margin-right: 8px;
 	}
 
 	@media (max-width: 720px) {
