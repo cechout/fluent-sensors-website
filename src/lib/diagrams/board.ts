@@ -35,6 +35,7 @@ export interface BoardData {
 	description: string;
 	columns: number;
 	rows: number;
+	fitWidth?: number; // built to the width the page gives it; the cells share what is left
 	outline: BoardOutline;
 	parts: BoardPart[];
 	spine: { through: string[] }; // the parts only kernel mode can reach, in the order the line runs
@@ -45,7 +46,7 @@ export interface BoardData {
 
 // in px
 const FramePad = 10;
-const CellWidth = 116;
+const DefaultCellWidth = 116;
 const CellHeight = 62;
 const CellGapX = 12;
 const CellGapY = 14;
@@ -92,16 +93,20 @@ export interface BoardLayout {
 
 // places every part on the grid and runs the spine through the parts that need the driver
 export function layoutBoard(data: BoardData): BoardLayout {
-	const trackWidth = data.columns * CellWidth + (data.columns - 1) * CellGapX;
+	// the cells share whatever the width leaves after the frame and the gaps between them
+	const cellWidth = data.fitWidth
+		? (data.fitWidth - 2 * FramePad - (data.columns - 1) * CellGapX) / data.columns
+		: DefaultCellWidth;
+	const trackWidth = data.columns * cellWidth + (data.columns - 1) * CellGapX;
 	const width = FramePad * 2 + trackWidth;
 	const top = FramePad;
 
 	const parts: PlacedPart[] = data.parts.map((part) => {
 		const span = part.span ?? 1;
 		const rows = part.rows ?? 1;
-		const partWidth = span * CellWidth + (span - 1) * CellGapX;
+		const partWidth = span * cellWidth + (span - 1) * CellGapX;
 		const partHeight = rows * CellHeight + (rows - 1) * CellGapY;
-		const x = FramePad + part.column * (CellWidth + CellGapX);
+		const x = FramePad + part.column * (cellWidth + CellGapX);
 		const y = top + part.row * (CellHeight + CellGapY);
 
 		const labelChars = Math.floor((partWidth - 2 * PartPadX) / LabelCharWidth);

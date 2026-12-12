@@ -42,7 +42,17 @@
 
 			{#each layout.rows as row (row.label.y)}
 				<g class="time-row" class:accent={row.accent}>
-					<text class="label" x={row.label.x} y={row.label.y}>{row.label.text}</text>
+					<!--  the name of the row, the same heading a band of a stacked drawing carries  -->
+					<g class="band">
+						<rect
+							class="band-mark"
+							x={row.mark.x}
+							y={row.mark.y}
+							width={row.mark.width}
+							height={row.mark.height}
+						/>
+						<text class="lane" x={row.label.x} y={row.label.y}>{row.label.text}</text>
+					</g>
 
 					{#each row.blocks as block (block.x)}
 						<rect

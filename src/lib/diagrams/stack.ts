@@ -9,6 +9,7 @@
 // drawing and shows it with no script at all
 
 import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
+import { laidHeading } from '#lib/diagrams/heading.ts';
 
 // what a box is to the app, which is the one thing the frame carries; where it runs is the ruler down the
 // left, so the frame does not say that a second time
@@ -137,11 +138,6 @@ const RailLabelGap = 14; // between the rail and the label turned on its side be
 const RailWidth = RailGap + RailLabelGap + 12;
 const TopRulerHeight = 30; // the line a band name takes when it sits over its band instead of beside it
 const RulerRunGap = 12; // between the runs of a band name that sits on one line
-// the mark that opens the name of a band, so the row is read as the heading of what is under it and not
-// as a label hanging off an arrow it crosses
-const MarkWidth = 3;
-const MarkHeight = 12;
-const MarkGap = 8;
 
 // === the laid out drawing ===
 
@@ -572,20 +568,20 @@ function laidBesideBand(band: StackBand, top: number, rulerChars: number): Place
 // the band name over its band, the territory heading, the name and the note on one line; that line is
 // empty to the right whatever it says, so none of it costs the drawing any width
 function laidOverBand(band: StackBand, trackX: number, top: number): PlacedBand {
-	const y = top - TopRulerHeight + 12;
 	// the territory, the name and the note are one run joined by middots, never three texts with gaps
 	// between them: apart, the tail of the row reads as the label of whatever arrow it sits over, and
 	// the gaps would have to be guessed from the letter count, which is never right twice
 	const run = [(band.region ?? []).join(' '), band.label, band.note ?? '']
 		.filter(Boolean)
 		.join(' \u00b7 ');
+	const head = laidHeading(run, trackX, top - TopRulerHeight);
 
 	return {
 		id: band.id,
 		regionLines: [],
-		label: { text: run, x: trackX + MarkWidth + MarkGap, y },
+		label: head.label,
 		noteLines: [],
-		mark: { x: trackX, y: y - 10, width: MarkWidth, height: MarkHeight }
+		mark: head.mark
 	};
 }
 
