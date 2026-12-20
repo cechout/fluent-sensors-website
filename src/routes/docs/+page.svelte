@@ -149,8 +149,8 @@
 				data={BoardReach}
 				{style}
 				caption={[
-					'Three parts sit on the spine.',
-					'Without PawnIO those three report nothing, the rest keeps reading.'
+					'Everything off the rail already has an API, with a driver from Microsoft or the vendor underneath it.',
+					'Without PawnIO the three on the rail report nothing, the rest keeps reading.'
 				]}
 			/>
 

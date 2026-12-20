@@ -1,6 +1,6 @@
 <script lang="ts">
 	// a board diagram drawn from its data: the mainboard as the outline, the parts on a coarse grid, and
-	// a spine through everything that only a kernel driver can reach
+	// a rail under everything that only a kernel driver can reach
 	// the whole drawing is svg with the site tokens, so it follows the theme switch and needs no script
 	import { type BoardData, layoutBoard } from '#lib/diagrams/board.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
@@ -37,7 +37,19 @@
 
 			<defs>
 				<!--  the wobble of the sketch style; it runs on the shapes only, text stays readable  -->
-				<filter id="{id}-rough" x="-4%" y="-4%" width="108%" height="108%">
+				<!--
+					the region is the whole drawing and not a share of each shape: a straight line has a box
+					of zero height or width, and a filter region measured off that one comes out empty, so
+					the line disappears wherever the wobble is switched on
+				-->
+				<filter
+					id="{id}-rough"
+					filterUnits="userSpaceOnUse"
+					x="-6"
+					y="-6"
+					width={layout.width + 12}
+					height={layout.height + 12}
+				>
 					<feTurbulence
 						type="fractalNoise"
 						baseFrequency="0.018"
@@ -67,16 +79,58 @@
 				</text>
 			</g>
 
-			<!--  the spine runs under the parts, so it reads as the thing they all sit on  -->
-			{#if layout.spine}
-				<path class="spine" d={layout.spine} />
+			<!--
+				the rail the three parts hang off, with a stub down from each of them; it is the one place
+				the drawing says what only a kernel driver can reach
+			-->
+			{#if layout.rail}
+				<g class="rail">
+					{#each layout.rail.stubs as stub (stub.x)}
+						<line class="stub" x1={stub.x} y1={stub.y1} x2={stub.x} y2={stub.y2} />
+					{/each}
+					<line
+						class="line"
+						x1={layout.rail.x1}
+						y1={layout.rail.y}
+						x2={layout.rail.x2}
+						y2={layout.rail.y}
+					/>
+					{#each layout.rail.labelLines as line (line.y)}
+						<text class="rail-label" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
+				</g>
 			{/if}
 
 			{#each layout.parts as part (part.id)}
-				<g
-					class="node {part.reach === 'driver' ? 'kernel' : 'foreign'}"
-					class:accent={part.reach === 'driver'}
-				>
+				<g class="node" class:accent={part.reach === 'driver'}>
+					{#if part.lead}
+						<!--  what hangs off the board is joined to it, at a port on the edge it hangs off  -->
+						<g class="hangs">
+							<line
+								class="lead"
+								x1={part.lead.x}
+								y1={part.lead.y1}
+								x2={part.lead.x}
+								y2={part.lead.y2}
+							/>
+							<circle
+								class="port"
+								cx={part.lead.x}
+								cy={part.lead.y2}
+								r={layout.portRadius}
+							/>
+						</g>
+					{/if}
+					{#if part.socket}
+						<!--  a part that plugs in stands in a socket; a soldered one stands on nothing  -->
+						<rect
+							class="socket"
+							x={part.socket.x}
+							y={part.socket.y}
+							width={part.socket.width}
+							height={part.socket.height}
+						/>
+					{/if}
 					<rect
 						class="box"
 						x={part.x}
@@ -84,16 +138,6 @@
 						width={part.width}
 						height={part.height}
 					/>
-					{#if part.slot}
-						<!--  the connector of a part that plugs in rather than being soldered on  -->
-						<line
-							class="slot"
-							x1={part.slot.x}
-							y1={part.slot.y1}
-							x2={part.slot.x}
-							y2={part.slot.y2}
-						/>
-					{/if}
 					{#each part.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
@@ -102,30 +146,6 @@
 					{/each}
 				</g>
 			{/each}
-
-			<!--  the legend is what the two frames mean  -->
-			<g class="legend">
-				<rect
-					class="swatch driver"
-					x={layout.legend.driver.x - 22}
-					y={layout.legend.markY[0] - 4}
-					width="14"
-					height="10"
-				/>
-				<rect
-					class="swatch api"
-					x={layout.legend.api.x - 22}
-					y={layout.legend.markY[1] - 4}
-					width="14"
-					height="10"
-				/>
-				<text class="note" x={layout.legend.driver.x} y={layout.legend.driver.y}>
-					{layout.legend.driver.text}
-				</text>
-				<text class="note" x={layout.legend.api.x} y={layout.legend.api.y}>
-					{layout.legend.api.text}
-				</text>
-			</g>
 		</svg>
 	</div>
 	{#if caption?.length}

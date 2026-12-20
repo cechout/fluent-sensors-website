@@ -255,37 +255,47 @@
 	rx: 8px;
 }
 
-/* the line through everything only a kernel driver can reach */
-.diagram .spine {
-	fill: none;
+/* the rail the parts hang off that nothing but a kernel driver can reach, and the stub down from each of
+   them; the rail is drawn, the membership is not written anywhere else */
+.diagram .rail .line {
 	stroke: var(--fds-accent-default);
-	stroke-width: 9;
+	stroke-width: 5;
 	stroke-linecap: round;
-	stroke-linejoin: round;
-	opacity: 0.4;
+	filter: var(--shape-filter, none);
 }
 
-/* the connector of a part that plugs into the board rather than being soldered on */
-.diagram .slot {
-	stroke: var(--fds-text-tertiary);
-	stroke-width: 4;
+.diagram .rail .stub {
+	stroke: var(--fds-accent-default);
+	stroke-width: 2;
 	stroke-linecap: round;
+	filter: var(--shape-filter, none);
 }
 
-.diagram .swatch {
+/* what the rail means, under it and centred on it */
+.diagram .rail-label {
+	fill: var(--fds-text-secondary);
+	font-family: var(--note-font);
+	font-size: 11px;
+	text-anchor: middle;
+}
+
+/* the socket a part stands in when it plugs into the board rather than being soldered on */
+.diagram .socket {
+	fill: var(--fds-text-tertiary);
 	rx: 2px;
-	fill: none;
+	filter: var(--shape-filter, none);
 }
 
-.diagram .swatch.driver {
-	stroke: var(--fds-accent-default);
-	stroke-width: 2.25;
+/* what joins a part that hangs off the board to the edge it hangs off */
+.diagram .lead {
+	stroke: var(--fds-divider-stroke-default);
+	stroke-width: 1.5;
+	filter: var(--shape-filter, none);
 }
 
-.diagram .swatch.api {
-	stroke: var(--fds-text-secondary);
-	stroke-width: 1;
-	stroke-dasharray: 5 4;
+.diagram .port {
+	fill: var(--fds-text-tertiary);
+	filter: var(--shape-filter, none);
 }
 
 /* === time === */

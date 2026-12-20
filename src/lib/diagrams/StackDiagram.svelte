@@ -44,7 +44,19 @@
 
 			<defs>
 				<!--  the wobble of the sketch style; it runs on the shapes only, text stays readable  -->
-				<filter id="{id}-rough" x="-4%" y="-4%" width="108%" height="108%">
+				<!--
+					the region is the whole drawing and not a share of each shape: a straight line has a box
+					of zero height or width, and a filter region measured off that one comes out empty, so
+					the line disappears wherever the wobble is switched on
+				-->
+				<filter
+					id="{id}-rough"
+					filterUnits="userSpaceOnUse"
+					x="-6"
+					y="-6"
+					width={layout.width + 12}
+					height={layout.height + 12}
+				>
 					<feTurbulence
 						type="fractalNoise"
 						baseFrequency="0.018"
