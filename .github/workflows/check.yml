@@ -34,4 +34,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check
+
+      #  the build reads the releases and the repository facts of the app while it prerenders, and an
+      #  unauthenticated runner runs into the rate limit of the github api within a few runs: the answer
+      #  is 403, the changelog pages are never reached, and the build fails on the routes it did not see
+      #  the token is the one the workflow already has; the app repository is public, so reading it needs
+      #  nothing beyond being a token at all
       - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
