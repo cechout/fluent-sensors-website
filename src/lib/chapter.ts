@@ -17,7 +17,11 @@
 //     ```chapters                     the list of chapters, which is built from the chapter index
 //     ```
 //
-// every other fenced block is a code block and stays with the markdown
+// every other fenced block is a block of code, by the language it names; it is a block of its own and
+// not markup inside the text, so that it can be copied and wrapped by the reader
+//
+// a fence ends at the next line that opens with three backticks, so a fenced block inside a fenced
+// block is not something a chapter can hold
 //
 // a heading may name its own anchor, `## The two sources {#two-sources}`, so the address of a section
 // survives a change of wording; a heading that names none is given the slug of its title
@@ -28,6 +32,7 @@ import type { Section } from '#lib/docs.ts';
 export type ChapterBlock =
 	| { kind: 'text'; html: string }
 	| { kind: 'diagram'; name: string; caption: string[]; description: string }
+	| { kind: 'code'; language: string; text: string }
 	| { kind: 'chapters' };
 
 export interface ChapterText {
@@ -57,7 +62,6 @@ export function loadChapter(slug: string): ChapterText {
 	const sections: Section[] = [];
 	let lines: string[] = [];
 	let ids: string[] = []; // the anchors of the headings in the chunk being collected, in order
-	let fenced = false; // inside a code block, where a line is text and nothing else
 
 	// a chunk of markdown becomes one block of html, and its headings get the anchors they named
 	const flush = () => {
@@ -81,20 +85,8 @@ export function loadChapter(slug: string): ChapterText {
 		const line = all[index];
 
 		if (line.startsWith('```')) {
-			if (fenced) {
-				fenced = false;
-				lines.push(line);
-				continue;
-			}
-
-			const [marker, name] = line.slice(3).trim().split(/\s+/);
-			if (marker !== 'diagram' && marker !== 'chapters') {
-				fenced = true; // an ordinary code block, which belongs to the markdown
-				lines.push(line);
-				continue;
-			}
-
 			//  the block runs to its closing fence, and what stands between the two is ours to read
+			const [marker, name] = line.slice(3).trim().split(/\s+/);
 			const body: string[] = [];
 			index += 1;
 			while (index < all.length && !all[index].startsWith('```')) {
@@ -103,20 +95,20 @@ export function loadChapter(slug: string): ChapterText {
 			}
 
 			flush();
-			blocks.push(marker === 'chapters' ? { kind: 'chapters' } : drawing(slug, name, body));
+			if (marker === 'chapters') blocks.push({ kind: 'chapters' });
+			else if (marker === 'diagram') blocks.push(drawing(slug, name, body));
+			else blocks.push({ kind: 'code', language: marker, text: body.join('\n').trimEnd() });
 			continue;
 		}
 
-		if (!fenced) {
-			const heading = Heading.exec(line);
-			if (heading) {
-				const [, hashes, title, named] = heading;
-				const id = named ?? slugOf(title);
-				sections.push({ id, label: title });
-				ids.push(id);
-				lines.push(`${hashes} ${title}`);
-				continue;
-			}
+		const heading = Heading.exec(line);
+		if (heading) {
+			const [, hashes, title, named] = heading;
+			const id = named ?? slugOf(title);
+			sections.push({ id, label: title });
+			ids.push(id);
+			lines.push(`${hashes} ${title}`);
+			continue;
 		}
 
 		lines.push(line);

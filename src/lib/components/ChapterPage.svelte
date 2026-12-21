@@ -5,6 +5,7 @@
 	// one and hands it here, so a new chapter is a file and a line in the chapter list, not a page
 	// the diagram style comes from the picker while it is being chosen, and a build renders the first one
 	import ChapterBar from '#lib/components/ChapterBar.svelte';
+	import CodeBlock from '#lib/components/CodeBlock.svelte';
 	import NavPane from '#lib/components/NavPane.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import BoardDiagram from '#lib/diagrams/BoardDiagram.svelte';
@@ -118,6 +119,8 @@
 					<div class="text" class:opening={index === 0}>
 						{@html block.html}
 					</div>
+				{:else if block.kind === 'code'}
+					<CodeBlock text={block.text} language={block.language} />
 				{:else if block.kind === 'diagram'}
 					{#if block.name === 'sources'}
 						<StackDiagram
@@ -251,26 +254,6 @@
 	/*  the first heading opens the row, level with the head of the pane beside it  */
 	.text.opening :global(h2:first-child) {
 		margin-top: 0;
-	}
-
-	/*  a block of code or a tree of folders: it keeps its own line breaks and scrolls sideways rather
-	    than wrapping, since a wrapped command is a command that cannot be copied  */
-	.text :global(pre) {
-		overflow-x: auto;
-		margin: 0 0 20px;
-		padding: 12px 14px;
-		border-radius: var(--fds-overlay-corner-radius);
-		background: var(--fds-subtle-fill-secondary);
-		font-size: 13px;
-		line-height: 20px;
-	}
-
-	/*  inside a block the type is the block, so the plate a single word would get is in the way  */
-	.text :global(pre code) {
-		padding: 0;
-		border-radius: 0;
-		background: none;
-		font-size: inherit;
 	}
 
 	/*  points written as a list in the chapter; the marker sits in the margin, so the text of a point
