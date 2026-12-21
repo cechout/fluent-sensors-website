@@ -13,7 +13,7 @@ spoken: Five bands from the hardware down into the app. Nine kinds of hardware s
 
 Two sources feed one loop:
 
-- [**LibreHardwareMonitorLib**](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) reaches the CPU, the Super IO chip and the memory SPD through the PawnIO kernel driver, which it opens by name as `\\?\GLOBALROOT\Device\PawnIO`,
+- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) reaches the CPU, the Super IO chip and the memory SPD through the PawnIO kernel driver, which it opens by name as `\\?\GLOBALROOT\Device\PawnIO`,
 - and everything else through the vendor libraries and the device ioctls that Windows and the graphics driver already ship.
 
 [WinSensorSource](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs) reads what Windows already knows, on its own thread, so a slow WMI call never holds a reading up. Drives and network are the two the sources overlap on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the Wi-Fi link rate that it has no sensor for.
@@ -33,7 +33,7 @@ spoken: The polling loop raises one event per tick with the full list of reading
 
 ## Why it asks for administrator rights {#admin-rights}
 
-Only part of the hardware needs a driver. Windows has no API for CPU registers at all, so reading them means running in kernel mode, and that is what [**PawnIO**](https://pawnio.eu) is for; the mainboard chips and the SPD of a memory module are the same case.
+Only part of the hardware needs a driver. Windows has no API for CPU registers at all, so reading them means running in kernel mode, and that is what [PawnIO](https://pawnio.eu) is for; the mainboard chips and the SPD of a memory module are the same case.
 
 Everything else already has an API in user mode, with a driver from Microsoft or from the vendor underneath it.
 

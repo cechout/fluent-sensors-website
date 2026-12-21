@@ -4,7 +4,7 @@ Two processes, the folders they are written in, the services the whole app hangs
 
 ## Two processes, one package {#two-processes}
 
-The app is one process, and it draws every surface it has: the main window, the taskbar button and its flyout, the widgets on the desktop. One surface is the exception, and it is the reason there is a second executable at all.
+The app is one process, and it draws every surface it has: the main window, the taskbar button and its flyout, the widgets on the desktop. One surface is the exception, and it is the reason there is a [second executable](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors.WidgetProvider) at all.
 
 The Widgets board of Windows does not let an app draw into it. A board widget is a [provider](https://learn.microsoft.com/en-us/windows/apps/develop/widgets/), a COM server that Windows starts when it wants a card, and Windows starts it from a medium integrity context. It will not talk to an elevated COM server, and an elevated process cannot reach `WidgetManager` from the other side either. [`FluentSensors.exe`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/app.manifest) is `requireAdministrator`, because reading a CPU register needs a driver, so the two can never be the same process.
 
@@ -15,7 +15,7 @@ The second exe ships in the Store build only.
 spoken: Three boxes stacked. At the top, FluentSensors.exe, which runs elevated, reads the sensors and draws the card. A line crosses the drawing under it: above it everything runs elevated, below it everything runs as the user. Under the line sits FluentSensors.WidgetProvider.exe, a second executable of ours with no window of its own, which holds the last card and answers the board. An arrow carries the finished card from the app down to the provider. The provider hands it on to the Widgets board of Windows. The board is the only surface the app never draws itself.
 ```
 
-Which of the two owns the pipe follows from the same boundary, and it is the opposite of what you would guess. [**The provider is the server, the app is the client.**](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors.WidgetProvider) A pipe created by the elevated process carries a high [integrity](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) label, and no-write-up stops the medium provider from writing into it; an elevated client may always write down. One flag goes with that: `PipeOptions.CurrentUserOnly` sits on the server only, because .NET compares the owner of the pipe with the owner of the client token, which is the administrators group while elevated, so an elevated client that sets it connects and drops again at once.
+Which of the two owns the pipe follows from the same boundary, and it is the opposite of what you would guess. **The provider is the server, the app is the client.** A pipe created by the elevated process carries a high [integrity](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) label, and no-write-up stops the medium provider from writing into it; an elevated client may always write down. One flag goes with that: `PipeOptions.CurrentUserOnly` sits on the server only, because .NET compares the owner of the pipe with the owner of the client token, which is the administrators group while elevated, so an elevated client that sets it connects and drops again at once.
 
 The app renders, the provider forwards. A board widget has no XAML, so a graph cannot be the control the rest of the app uses: it is drawn offscreen with SkiaSharp and travels as a PNG in a data URI. Sensor values, colours, units and the time span all stay in the app, and the provider keeps nothing but the last card per widget, which it hands to the board as an `UpdateWidget` call and the note it shows while the app is not running.
 
@@ -26,11 +26,11 @@ All of this needs package identity, so it exists in the Store and MSIX builds an
 Inside the app project the folders are the layers, and which one a file belongs in is a question about who needs it:
 
 - [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is the machinery the app is built on and the user never sees: the polling loop, the hardware tree, the static facts, the taskbar geometry, autostart, the updater.
-- [`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is one folder per part of the app you can point at. A feature owns its page, its view models and the services only it uses, and nothing else reaches into it.
+- [`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is one folder per part of the app you can point at. A feature owns its page, its view models and the services only it uses, but they are not sealed off from each other, and the sensors page is why: choosing which sensors a widget, the taskbar or the CSV log shows happens there, so it reaches into all four.
 - `Common/` is what more than one feature needs and no feature owns: the CSV writer, the markdown reader, the localization helpers, the sensor name rules.
 - `Controls/` holds the controls that more than one page uses, `Strings/` the translations, `Persistence/` everything that survives a restart.
 
-The rule that keeps it apart is short: if two features need it, it does not belong to either of them. It moves down a layer rather than sideways.
+The rule that keeps it apart is short: if two features need it, it does not belong to either of them, and it moves down a layer rather than sideways. Downward that holds without an exception: nothing in `Core/` reaches up into a feature, and nothing in `Common/` reaches into `Core/` or into a feature at all.
 
 The pattern inside a feature is strict MVVM. The view binds and does nothing else, the view model holds what is on screen, and the work happens in a service. That is why the pages have no idea where a reading comes from: they bind to objects that a service keeps up to date.
 
