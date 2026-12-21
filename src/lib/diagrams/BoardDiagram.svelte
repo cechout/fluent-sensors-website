@@ -121,6 +121,16 @@
 							/>
 						</g>
 					{/if}
+					{#if part.socket}
+						<!--  a part that plugs in stands in a socket; a soldered one stands on nothing  -->
+						<rect
+							class="socket"
+							x={part.socket.x}
+							y={part.socket.y}
+							width={part.socket.width}
+							height={part.socket.height}
+						/>
+					{/if}
 					<rect
 						class="box"
 						x={part.x}

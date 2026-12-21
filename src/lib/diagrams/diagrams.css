@@ -272,6 +272,14 @@
 	filter: var(--shape-filter, none);
 }
 
+/* the socket a part stands in when it plugs into the board rather than being soldered on: a flat strip
+   under the part, wide enough to read as a connector and quiet enough not to read as a second box */
+.diagram .socket {
+	fill: var(--fds-text-tertiary);
+	rx: 1.5px;
+	filter: var(--shape-filter, none);
+}
+
 /* what the rail means: an ordinary note, centred under it */
 .diagram .rail-note {
 	text-anchor: middle;

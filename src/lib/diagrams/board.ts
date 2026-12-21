@@ -4,16 +4,17 @@
 // it is a floor plan, not a photograph: the grid says what sits on the board, what plugs into it and what
 // hangs off it, which is as much geography as the drawing needs to make its point
 //
-// the two things it draws rather than writes down are the rail of the parts only a kernel driver reaches
-// and the lead of a part that hangs off the board; a part inside the frame with no lead is simply on it
+// the three things it draws rather than writes down are the rail of the parts only a kernel driver
+// reaches, the socket of a part that plugs in and the lead of a part that hangs off the board; a part
+// that is simply soldered on gets none of them, which is what being soldered on looks like
 
 import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
 
 // how the app gets at the part; it picks the frame, the same way a territory does in a layered drawing
 export type BoardReach = 'driver' | 'api';
 
-// where the part physically is: on the board, or hanging off it on a lead
-export type BoardPlace = 'board' | 'outside';
+// where the part physically is, which decides what it is joined to the board with
+export type BoardPlace = 'board' | 'slot' | 'outside';
 
 export interface BoardPart {
 	id: string;
@@ -66,6 +67,8 @@ const LabelLine = 17; // 14px label
 const NoteLine = 14; // 11px note
 const LabelBaseline = 13;
 const NoteBaseline = 10;
+const SocketHeight = 3; // the connector a part that plugs in stands in, a flat strip
+const SocketShare = 0.4; // how much of the part the socket is wide
 const OutlineLabelHead = 12; // from the top edge of the board to the name of it
 const OutlineLabelHeight = 12; // the line that name takes
 const RailStub = 16; // from the bottom of a part down to the rail
@@ -83,6 +86,7 @@ export interface PlacedPart extends BoardPart {
 	height: number;
 	labelLines: TextLine[];
 	noteLines: TextLine[];
+	socket: { x: number; y: number; width: number; height: number } | null;
 	lead: { x: number; y1: number; y2: number } | null;
 }
 
@@ -185,6 +189,17 @@ export function layoutBoard(data: BoardData): BoardLayout {
 				x: x + PartPadX,
 				y: y + PartPadY + labelLines.length * LabelLine + 2 + line * NoteLine + NoteBaseline
 			})),
+			// a part that plugs in stands in a socket on the board; one that is soldered on stands on
+			// nothing, which is the whole difference between them
+			socket:
+				part.place === 'slot'
+					? {
+							x: middle - (partWidth * SocketShare) / 2,
+							y: y + partHeight,
+							width: partWidth * SocketShare,
+							height: SocketHeight
+						}
+					: null,
 			lead
 		};
 	});
