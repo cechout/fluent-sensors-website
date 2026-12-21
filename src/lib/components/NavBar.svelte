@@ -2,6 +2,7 @@
 	// the bar at the top of every page: name, section links, the theme toggle and github
 	// it floats over the page, so the hero glow shows through it
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
@@ -10,14 +11,21 @@
 	import { AppRepositoryUrl } from '#lib/releases.ts';
 	import { applyTheme, readTheme, type ThemeChoice } from '#lib/theme.ts';
 
+	// pages only; the site stopped being one page, so a jump mark inside the start page does not belong
+	// in a bar whose job is which page you are on, and four of them next to two real pages read as the
+	// same kind of thing
+	// the sections of the start page lost nothing by it: the hero carries both download buttons and the
+	// page scrolls
 	const Links = [
-		{ label: 'Features', href: '/#features' },
-		{ label: 'Community', href: '/#community' },
-		{ label: 'Download', href: '/#download' },
-		{ label: 'Questions', href: '/#faq' },
+		{ label: 'Documentation', href: '/docs/' },
 		{ label: 'Changelog', href: '/changelog/' },
 		{ label: 'Blog', href: '/blog/' }
 	];
+
+	// which of them you are on; a page under one of these counts as that one, so a chapter marks the
+	// documentation and a release marks the changelog
+	let here = $derived(page.url.pathname);
+	const current = (href: string) => (here.startsWith(href) ? 'page' : undefined);
 
 	// the toggle has two sides, light and dark; until it is clicked it shows what the system is on
 	// the prerendered page cannot know that, so there dark stays null and neither side is marked
@@ -53,7 +61,7 @@
 
 		<ul class="links">
 			{#each Links as link (link.href)}
-				<li><a href={link.href}>{link.label}</a></li>
+				<li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
 			{/each}
 		</ul>
 
@@ -139,6 +147,15 @@
 		background: var(--fds-subtle-fill-secondary);
 	}
 
+	/*  the page you are on, the way a navigation view marks its selected item: the plate it would get
+	    under the pointer, kept, and the name a little heavier
+	    the bar of chapters under this one marks with the accent rule of a pivot instead, so the two
+	    never say the same thing in the same way  */
+	.links a[aria-current='page'] {
+		background: var(--fds-subtle-fill-secondary);
+		font-weight: 600;
+	}
+
 	.links a:active {
 		background: var(--fds-subtle-fill-tertiary);
 		color: var(--fds-text-secondary);
@@ -217,7 +234,12 @@
 		nav {
 			padding: 0 16px;
 		}
+	}
 
+	/*  three names fit beside the brand, the theme and github down to 560; it was 720 while there were
+	    six of them, which hid the whole navigation from a tablet downward
+	    under that the bar keeps the brand and the two buttons, and the pages are in the footer  */
+	@media (max-width: 560px) {
 		.links {
 			display: none;
 		}

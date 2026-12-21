@@ -10,12 +10,11 @@
 	const Columns = [
 		{
 			title: 'Pages',
+			//  a jump mark inside the start page is not a page, and this column says it is; the four
+			//  that were here are reachable by scrolling the page they are on
 			links: [
 				{ label: 'Home', href: '/' },
-				{ label: 'Features', href: '/#features' },
-				{ label: 'Community', href: '/#community' },
-				{ label: 'Download', href: '/#download' },
-				{ label: 'Questions', href: '/#faq' },
+				{ label: 'Documentation', href: '/docs/' },
 				{ label: 'Changelog', href: '/changelog/' },
 				{ label: 'Blog', href: '/blog/' }
 			]
