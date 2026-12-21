@@ -9,10 +9,56 @@
 	margin: 32px 0;
 }
 
-/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing */
+/* how far a drawing dissolves into the page at an edge it carries on past */
+@property --fade-left {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --fade-right {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@keyframes diagram-fade-left {
+	to {
+		--fade-left: 32px;
+	}
+}
+
+@keyframes diagram-fade-right {
+	from {
+		--fade-right: 32px;
+	}
+}
+
+/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing
+
+   the edge it carries on past fades out, which on a touch screen is the only sign that there is more:
+   both widths are driven by the frames own scroll position, so a fade is there exactly while there is
+   something past that edge and neither is there while the whole drawing fits
+
+   a browser without scroll driven animations leaves both at 0 and the drawing ends at the edge the way
+   it did before, so the hint is the only thing missing */
 .diagram .frame {
 	overflow-x: auto;
 	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
+	mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		#000 var(--fade-left),
+		#000 calc(100% - var(--fade-right)),
+		transparent 100%
+	);
+	animation:
+		diagram-fade-left linear both,
+		diagram-fade-right linear both;
+	animation-timeline: scroll(self inline), scroll(self inline);
+	animation-range:
+		0 32px,
+		calc(100% - 32px) 100%;
 }
 
 /* an aligned drawing lines its boxes up with the text column and nothing of it hangs out to either side:
