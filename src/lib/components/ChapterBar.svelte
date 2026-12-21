@@ -2,17 +2,21 @@
 	// the chapters of the documentation, in the bar that stays under the main navigation while the page
 	// scrolls; the open chapter carries the accent under it, the way a pivot marks its tab
 	//
-	// below the width that leaves room for a pane beside the text the bar runs out of room for seven
-	// names and scrolls sideways, with the open one brought into view; it never scrolls away upward,
-	// so a chapter is always one click off, however narrow the window is
+	// once the pane beside the text folds away, at the threshold winui ships for an expanded pane, the
+	// whole row folds with it and becomes the same two parts the changelog uses: the pane behind a
+	// button, and the chapter either side of this one
+	// it scrolled sideways before, which hid the chapters past the right edge with nothing to say they
+	// were there, and it left no way at all to the sections of the chapter being read
+	import FoldedNav from '#lib/components/FoldedNav.svelte';
 	import PageBar from '#lib/components/PageBar.svelte';
 	import { Chapters } from '#lib/docs.ts';
 
 	interface Props {
 		current: string; // the slug of the open chapter
+		open?: boolean; // the pane of sections, which the button of the folded row opens
 	}
 
-	let { current }: Props = $props();
+	let { current, open = $bindable(false) }: Props = $props();
 
 	let track: HTMLOListElement | undefined = $state();
 
@@ -21,10 +25,17 @@
 			?.querySelector('[aria-current]')
 			?.scrollIntoView({ block: 'nearest', inline: 'center' });
 	});
+
+	// the way on, in the order the chapters are meant to be read; a chapter without a page is not a step
+	let written = $derived(Chapters.filter((chapter) => chapter.path));
+	let at = $derived(written.findIndex((chapter) => chapter.slug === current));
+	let before = $derived(at > 0 ? written[at - 1] : null);
+	let after = $derived(at >= 0 && at < written.length - 1 ? written[at + 1] : null);
+	let title = $derived(Chapters.find((chapter) => chapter.slug === current)?.title ?? '');
 </script>
 
 <PageBar>
-	<nav aria-label="Documentation chapters">
+	<nav class="wide" aria-label="Documentation chapters">
 		<ol bind:this={track}>
 			{#each Chapters as chapter (chapter.slug)}
 				<li>
@@ -43,13 +54,52 @@
 			{/each}
 		</ol>
 	</nav>
+
+	<div class="folded">
+		<FoldedNav
+			menu="Documentation"
+			expanded={open}
+			onmenu={() => (open = !open)}
+			current={title}
+			before={before
+				? { href: before.path ?? '', label: `Chapter before, ${before.title}` }
+				: null}
+			after={after
+				? { href: after.path ?? '', label: `Chapter after, ${after.title}` }
+				: null}
+		/>
+	</div>
 </PageBar>
 
 <style>
-	nav {
+	nav.wide {
 		display: flex;
 		flex: 1;
 		min-width: 0;
+	}
+
+	/*  the two parts of the folded row sit at the two ends of it, the way they do on a release  */
+	.folded {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	/*  one threshold, the one the pane uses: above it the pane stands beside the text and the bar
+	    carries every chapter, under it both fold at once  */
+	@media (min-width: 1008px) {
+		.folded {
+			display: none;
+		}
+	}
+
+	@media (max-width: 1007px) {
+		nav.wide {
+			display: none;
+		}
 	}
 
 	ol {

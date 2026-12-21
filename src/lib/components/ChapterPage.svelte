@@ -82,6 +82,32 @@
 		);
 	}
 
+	//  beside the text the pane is the sections of this chapter, since the bar over it carries the
+	//  chapters; over the text the bar is folded to two arrows, so the pane becomes the whole
+	//  documentation and the sections sit inside the chapter being read
+	let folded = $state(false);
+
+	$effect(() => {
+		const beside = window.matchMedia('(min-width: 1008px)');
+		const sync = () => (folded = !beside.matches);
+		beside.addEventListener('change', sync);
+		sync();
+		return () => beside.removeEventListener('change', sync);
+	});
+
+	let paneOpen = $state(false);
+
+	let whole = $derived(
+		Chapters.filter((listed) => listed.path).flatMap((listed) =>
+			listed.slug === slug
+				? [
+						{ href: listed.path ?? '', label: listed.title, current: true },
+						...sections.map((section) => ({ ...section, current: false, inside: true }))
+					]
+				: [{ href: listed.path ?? '', label: listed.title }]
+		)
+	);
+
 	//  the sections of this chapter as the pane lists them, each one jumping to its heading
 	let sections = $derived(
 		chapter.sections.map((section) => ({
@@ -94,7 +120,7 @@
 
 <Meta title="{entry?.title ?? 'Documentation'}: Fluent Sensors" description={chapter.intro} />
 
-<ChapterBar current={slug} />
+<ChapterBar current={slug} bind:open={paneOpen} />
 
 <div class="page">
 	<!--  the head of the chapter, over the whole grid: the pane as well as the text  -->
@@ -108,11 +134,12 @@
 		of the open one are passed while reading it
 	-->
 	<NavPane
-		label="In this chapter"
-		title="In this chapter"
-		items={sections}
+		label={folded ? 'Documentation' : 'In this chapter'}
+		title={folded ? 'Documentation' : 'In this chapter'}
+		items={folded ? whole : sections}
 		offset="var(--page-bar-height)"
-		fold="away"
+		fold="over"
+		bind:open={paneOpen}
 	/>
 
 	<main class="docs">

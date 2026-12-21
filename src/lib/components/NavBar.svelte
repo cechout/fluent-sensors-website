@@ -6,6 +6,7 @@
 	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
+	import IconMenu from '~icons/fluent/navigation-20-regular';
 	import IconGitHub from '~icons/simple-icons/github';
 	import appIcon from '#lib/assets/icon.png';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
@@ -21,6 +22,17 @@
 		{ label: 'Changelog', href: '/changelog/' },
 		{ label: 'Blog', href: '/blog/' }
 	];
+
+	// under the width where the three names fit beside the brand they move behind a button, since a bar
+	// that simply drops its links leaves a page with no way out but the footer
+	let menuOpen = $state(false);
+
+	// a page that opens is the end of the menu; the address changing is the one signal that works for a
+	// click, the back button and a link inside the menu alike
+	$effect(() => {
+		page.url.pathname;
+		menuOpen = false;
+	});
 
 	// which of them you are on; a page under one of these counts as that one, so a chapter marks the
 	// documentation and a release marks the changelog
@@ -65,6 +77,29 @@
 			{/each}
 		</ul>
 
+		<div class="holder">
+			<button
+				class="menu"
+				type="button"
+				aria-label="Pages"
+				aria-expanded={menuOpen}
+				aria-controls="site-menu"
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<IconMenu aria-hidden="true" />
+			</button>
+
+			{#if menuOpen}
+				<ul id="site-menu" class="sheet">
+					{#each Links as link (link.href)}
+						<li>
+							<a href={link.href} aria-current={current(link.href)}>{link.label}</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+
 		<span class="spacer"></span>
 
 		<div class="theme" role="group" aria-label="Theme">
@@ -92,7 +127,19 @@
 			</Button>
 		</span>
 	</nav>
+	{#if menuOpen}
+		<!--  light dismiss, the way the pane of a page closes: the page behind it and escape  -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="scrim" onclick={() => (menuOpen = false)}></div>
+	{/if}
 </header>
+
+<svelte:window
+	onkeydown={(event) => {
+		if (event.key === 'Escape') menuOpen = false;
+	}}
+/>
 
 <style>
 	.navbar {
@@ -145,6 +192,124 @@
 
 	.links a:hover {
 		background: var(--fds-subtle-fill-secondary);
+	}
+
+	/*  the button that holds the pages while they do not fit; it is the icon of the pane buttons of the
+	    documentation and the changelog, so one mark means one thing across the site  */
+	.holder {
+		display: none;
+		position: relative;
+		margin-left: 4px;
+	}
+
+	.menu {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: none;
+		border-radius: var(--fds-control-corner-radius);
+		background: none;
+		color: var(--fds-text-primary);
+		cursor: pointer;
+	}
+
+	.menu:hover {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.menu:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
+	/*  while the sheet is open the button is under the dismiss layer, so it gets no hover and no press
+	    of its own; it stays marked instead, the way a split button holds its look while its flyout is
+	    out, rather than looking untouched next to the menu it is holding open  */
+	.menu[aria-expanded='true'] {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.menu :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+
+	/*  the pages under the button, on the surface fluent-svelte gives its own MenuFlyout: the lighter
+	    solid fill rather than the one the page is on, the flyout stroke around it and the flyout
+	    shadow under it, which together are what says this floats over the page
+	    it was the acrylic of the bar before, which was the exact colour of the page behind it and had
+	    no edge at all, so nothing about it read as a flyout  */
+	.sheet {
+		display: flex;
+		position: absolute;
+		z-index: 2;
+		/*  the gap a flyout keeps from what opened it, centred on it  */
+		top: calc(100% + 6px);
+		left: 50%;
+		transform: translateX(-50%);
+		flex-direction: column;
+		min-width: 180px;
+		margin: 0;
+		padding: 2px 0;
+		border: 1px solid var(--fds-surface-stroke-flyout);
+		border-radius: var(--fds-overlay-corner-radius);
+		background-color: var(--fds-solid-background-quarternary);
+		background-clip: padding-box;
+		box-shadow: var(--fds-flyout-shadow);
+		list-style: none;
+	}
+
+	/*  the spacing a MenuFlyoutItem keeps: 2px above and below and 4px to either side, which is what
+	    holds the items apart and off the border
+	    taller than the 28px of the control, since this menu is the one a narrow screen gets and a
+	    finger is not a mouse pointer  */
+	.sheet a {
+		display: flex;
+		align-items: center;
+		height: 34px;
+		margin: 2px 4px;
+		padding: 0 12px;
+		border-radius: var(--fds-control-corner-radius);
+		color: var(--fds-text-primary);
+		font-size: var(--fds-body-font-size);
+		line-height: 20px;
+		text-decoration: none;
+	}
+
+	.sheet a:hover,
+	.sheet a[aria-current='page'] {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	/*  the press: it was missing, so an item lit up under the pointer and then did nothing under it  */
+	.sheet a:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
+	.sheet a[aria-current='page'] {
+		font-weight: 600;
+	}
+
+	/*  a click anywhere closes the sheet, the bar it hangs from included: that click is spent on the
+	    dismiss and does not reach what it landed on, which is how a flyout gives way in Windows
+	    it covers the button too, so clicking that a second time closes what it opened
+	    the backdrop filter of the bar makes the bar the frame a fixed child is placed in, so inset: 0
+	    covered the bar alone; the two edges come from the bar, which is as wide as the page and stuck
+	    to the top of the window, and only the height is taken from the window
+	    the width is not 100vw: that counts the vertical scrollbar in, which made the page scroll
+	    sideways by the width of one while the sheet was open  */
+	.scrim {
+		position: fixed;
+		z-index: 1;
+		top: 0;
+		right: 0;
+		left: 0;
+		height: 100dvh;
 	}
 
 	/*  the page you are on, the way a navigation view marks its selected item: the plate it would get
@@ -242,6 +407,10 @@
 	@media (max-width: 560px) {
 		.links {
 			display: none;
+		}
+
+		.holder {
+			display: block;
 		}
 	}
 
