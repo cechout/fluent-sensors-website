@@ -13,19 +13,40 @@
 
 	let { text, language }: Props = $props();
 
+	//  a block you are meant to take rather than read wraps on its own: a command that runs off the edge
+	//  cannot be read before it is pasted, and it is pasted as one line either way
+	const Commands = [
+		'bash',
+		'bat',
+		'cmd',
+		'console',
+		'powershell',
+		'pwsh',
+		'sh',
+		'shell',
+		'terminal',
+		'zsh'
+	];
+
 	let box: HTMLPreElement | undefined = $state();
 	let copied = $state(false);
-	let wrapping = $state(false);
-	//  the wrap button is there only for a block that has something to wrap; while it is on, the block
-	//  no longer overflows, so the answer from before it was turned on is the one that counts
-	let long = $state(false);
+	//  what the reader decided for this block, and until they do, what the block is: everything that is
+	//  not a command keeps its own line breaks, since a tree of folders that wraps is no longer a tree
+	let chosen: boolean | undefined = $state(undefined);
+	let wrapping = $derived(chosen ?? Commands.includes(language ?? ''));
+	let long = $state(false); // the wrap button is there only for a block that has something to wrap
 
 	let timer: ReturnType<typeof setTimeout>;
 
 	$effect(() => {
+		//  the width the block would have on one line is the one that decides, and a block that is
+		//  already wrapping has none, so it is measured as though it never wrapped
 		const measure = () => {
-			if (!box || wrapping) return;
+			if (!box) return;
+			const own = box.style.whiteSpace;
+			box.style.whiteSpace = 'pre';
 			long = box.scrollWidth > box.clientWidth + 1;
+			box.style.whiteSpace = own;
 		};
 		measure();
 		window.addEventListener('resize', measure);
@@ -60,7 +81,7 @@
 				aria-pressed={wrapping}
 				aria-label="Wrap the long lines"
 				title="Wrap the long lines"
-				onclick={() => (wrapping = !wrapping)}
+				onclick={() => (chosen = !wrapping)}
 			>
 				<IconWrap />
 			</button>
