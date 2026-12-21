@@ -44,6 +44,10 @@
    it did before, so the hint is the only thing missing */
 .diagram .frame {
 	overflow-x: auto;
+	/* the drawing is built to the text column and its outermost line is drawn centred on that edge, so
+	   the frame reaches half a line further out on both sides; the drawing itself still starts where the
+	   paragraphs start and keeps the size it was built at */
+	margin-inline: calc(-1 * var(--bleed, 0px));
 	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
 	mask-image: linear-gradient(
 		to right,

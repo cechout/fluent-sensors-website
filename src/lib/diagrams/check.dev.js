@@ -15,6 +15,11 @@
 (() => {
 	// how much two boxes may touch before it counts, in user units
 	const Touch = 1.5;
+	// how far past the frame a drawing may reach before it counts as clipped; the ink is measured to
+	// the half pixel, so this is rounding and nothing else
+	// it was half a pixel once, which is exactly half of the thinnest line there is, so a hairline on
+	// the edge of a drawing was cut in half by the frame and never reported
+	const Edge = 0.1;
 	const TextBleed = 0.18; // the em box of a text run is taller than its ink, so it is trimmed before comparing
 	const ArrowReach = 10; // an edge path stops short of its target by the length of the head, so it may end this far out
 	const SameBand = 0.5; // two boxes are neighbours when their vertical ranges overlap by this much
@@ -30,6 +35,23 @@
 	const Backdrops = /^(edge-plate|swatch|board|seg-\w+|tick|grid)\b/;
 
 	const problems = [];
+
+	// half the line an element is drawn with, which is how far its ink reaches past its own box
+	function inkOf(element) {
+		const style = getComputedStyle(element);
+		if (!style.stroke || style.stroke === 'none') return 0;
+		return (parseFloat(style.strokeWidth) || 0) / 2;
+	}
+
+	function grown(box, by) {
+		if (!by) return box;
+		return {
+			x: box.x - by,
+			y: box.y - by,
+			width: box.width + 2 * by,
+			height: box.height + 2 * by
+		};
+	}
 
 	function boxOf(element) {
 		try {
@@ -97,22 +119,26 @@
 		// === 1. nothing leaves the frame, in any direction ===
 
 		for (const element of drawn('rect, text, line, path, polygon')) {
-			const box = boxOf(element);
-			if (!box) continue;
+			const plain = boxOf(element);
+			if (!plain) continue;
+
+			// what is painted is wider than the path: a line is drawn centred on it, so half of it lies
+			// outside the box the layout built and is what the frame cuts off first
+			const box = grown(plain, inkOf(element));
 
 			const label =
 				`${element.tagName}.${element.getAttribute('class') ?? ''} ${(element.textContent ?? '').slice(0, 28)}`.trim();
-			if (box.y < view.y - 0.5) say('clipped at the top', `${label} at ${where(box)}`);
-			if (box.x < view.x - 0.5) say('clipped at the left', `${label} at ${where(box)}`);
-			if (box.x + box.width > view.x + view.width + 0.5)
+			if (box.y < view.y - Edge) say('clipped at the top', `${label} at ${where(box)}`);
+			if (box.x < view.x - Edge) say('clipped at the left', `${label} at ${where(box)}`);
+			if (box.x + box.width > view.x + view.width + Edge)
 				say(
 					'runs off to the right',
-					`${label} ends at ${Math.round(box.x + box.width)}, frame is ${view.width}`
+					`${label} ends at ${Math.round(box.x + box.width)}, frame is ${view.x + view.width}`
 				);
-			if (box.y + box.height > view.y + view.height + 0.5)
+			if (box.y + box.height > view.y + view.height + Edge)
 				say(
 					'runs off the bottom',
-					`${label} ends at ${Math.round(box.y + box.height)}, frame is ${view.height}`
+					`${label} ends at ${Math.round(box.y + box.height)}, frame is ${view.y + view.height}`
 				);
 		}
 

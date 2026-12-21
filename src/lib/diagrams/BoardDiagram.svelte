@@ -3,7 +3,7 @@
 	// a rail under everything that only a kernel driver can reach
 	// the whole drawing is svg with the site tokens, so it follows the theme switch and needs no script
 	import { type BoardData, layoutBoard } from '#lib/diagrams/board.ts';
-	import type { DiagramStyle } from '#lib/diagrams/style.ts';
+	import { Bleed, type DiagramStyle } from '#lib/diagrams/style.ts';
 	import '#lib/diagrams/diagrams.css';
 
 	interface Props {
@@ -19,13 +19,13 @@
 	let layout = $derived(layoutBoard(data, style));
 </script>
 
-<figure class="diagram {style}" style="--rough: url(#{id}-rough)">
+<figure class="diagram {style}" style="--bleed: {Bleed}px; --rough: url(#{id}-rough)">
 	<!--  scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing  -->
 	<div class="frame">
 		<svg
-			viewBox="0 0 {layout.width} {layout.height}"
-			width={layout.width}
-			height={layout.height}
+			viewBox="{-Bleed} {-Bleed} {layout.width + 2 * Bleed} {layout.height + 2 * Bleed}"
+			width={layout.width + 2 * Bleed}
+			height={layout.height + 2 * Bleed}
 			role="img"
 			aria-label={data.title}
 			aria-describedby="{id}-desc"

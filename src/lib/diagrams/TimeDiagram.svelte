@@ -2,7 +2,7 @@
 	// a time diagram: rows on one time axis, the width of a block is how long it took
 	// used for the cadence of the polling loop and for the anatomy of a single tick
 	import '#lib/diagrams/diagrams.css';
-	import type { DiagramStyle } from '#lib/diagrams/style.ts';
+	import { Bleed, type DiagramStyle } from '#lib/diagrams/style.ts';
 	import { type TimeData, layoutTime } from '#lib/diagrams/time.ts';
 
 	interface Props {
@@ -18,12 +18,12 @@
 	let layout = $derived(layoutTime(data, style));
 </script>
 
-<figure class="diagram {style}">
+<figure class="diagram {style}" style="--bleed: {Bleed}px">
 	<div class="frame">
 		<svg
-			viewBox="0 0 {layout.width} {layout.height}"
-			width={layout.width}
-			height={layout.height}
+			viewBox="{-Bleed} {-Bleed} {layout.width + 2 * Bleed} {layout.height + 2 * Bleed}"
+			width={layout.width + 2 * Bleed}
+			height={layout.height + 2 * Bleed}
 			role="img"
 			aria-label={data.title}
 			aria-describedby="{id}-desc"
