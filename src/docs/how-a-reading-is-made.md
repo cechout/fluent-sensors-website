@@ -57,10 +57,7 @@ What runs now counts the deadline from the previous broadcast, never from an abs
 
 Inside one interval the order is always the same:
 
-- wait,
-- read,
-- hold,
-- broadcast
+1. wait, 2. read, 3. hold, 4. broadcast
 
 the payload waits for the deadline rather than going out when the read happens to finish, which is what keeps the read duration out of the cadence.
 
