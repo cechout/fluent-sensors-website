@@ -14,7 +14,7 @@
 	let { data, style = 'fluent', caption }: Props = $props();
 
 	const id = $props.id();
-	let layout = $derived(layoutTime(data));
+	let layout = $derived(layoutTime(data, style));
 </script>
 
 <figure class="diagram {style}">

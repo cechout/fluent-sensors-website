@@ -15,7 +15,7 @@
 	let { data, style = 'fluent', caption }: Props = $props();
 
 	const id = $props.id();
-	let layout = $derived(layoutBoard(data));
+	let layout = $derived(layoutBoard(data, style));
 </script>
 
 <figure class="diagram {style}" style="--rough: url(#{id}-rough)">

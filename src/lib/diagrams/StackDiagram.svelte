@@ -15,7 +15,7 @@
 	let { data, style = 'fluent', caption }: Props = $props();
 
 	const id = $props.id();
-	let layout = $derived(layoutStack(data));
+	let layout = $derived(layoutStack(data, style));
 </script>
 
 <!--

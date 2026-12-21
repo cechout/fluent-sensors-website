@@ -8,7 +8,8 @@
 // reaches, the socket of a part that plugs in and the lead of a part that hangs off the board; a part
 // that is simply soldered on gets none of them, which is what being soldered on looks like
 
-import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
+import type { DiagramStyle } from '#lib/diagrams/style.ts';
+import { type TextLine, Budget, wrap } from '#lib/diagrams/text.ts';
 
 // how the app gets at the part; it picks the frame, the same way a territory does in a layered drawing
 export type BoardReach = 'driver' | 'api';
@@ -117,7 +118,8 @@ export interface BoardLayout {
 }
 
 // places every part on the grid and hangs the parts that need the driver off the rail under them
-export function layoutBoard(data: BoardData): BoardLayout {
+export function layoutBoard(data: BoardData, style: DiagramStyle = 'fluent'): BoardLayout {
+	const budget = Budget[style];
 	// the cells share whatever the width leaves after the frame and the gaps between them
 	const cellWidth = data.fitWidth
 		? (data.fitWidth - 2 * Pad - (data.columns - 1) * CellGapX) / data.columns
@@ -137,12 +139,9 @@ export function layoutBoard(data: BoardData): BoardLayout {
 	const measured = data.parts.map((part) => {
 		const span = part.span ?? 1;
 		const partWidth = span * cellWidth + (span - 1) * CellGapX;
-		const labelLines = wrap(
-			part.label,
-			Math.floor((partWidth - 2 * PartPadX) / LabelCharWidth)
-		);
+		const labelLines = wrap(part.label, Math.floor((partWidth - 2 * PartPadX) / budget.label));
 		const noteLines = part.note
-			? wrap(part.note, Math.floor((partWidth - 2 * PartPadX) / NoteCharWidth))
+			? wrap(part.note, Math.floor((partWidth - 2 * PartPadX) / budget.note))
 			: [];
 		return {
 			part,
@@ -259,7 +258,7 @@ export function layoutBoard(data: BoardData): BoardLayout {
 		const railY = rowBottom(railRow) + RailStub;
 		const x1 = through[0].x;
 		const x2 = through[through.length - 1].x + through[through.length - 1].width;
-		const chars = Math.floor((x2 - x1) / NoteCharWidth);
+		const chars = Math.floor((x2 - x1) / budget.note);
 		rail = {
 			y: railY,
 			x1,
