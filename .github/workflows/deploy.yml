@@ -1,0 +1,72 @@
+#  the site is built and published to github pages from here, and from nowhere else
+#  what lands on main is what is live, plus whatever the build reads from the app repository while it
+#  prerenders, which is why this runs on a schedule as well and not only on a push
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+  #  the app repository sends this when a release is published, so a new version reaches the changelog
+  #  within a minute instead of waiting for the next nightly run
+  repository_dispatch:
+    types: [app-release]
+
+  #  the fallback while that dispatch is not set up, and the net under it afterwards: the changelog is
+  #  prerendered, so a release that nobody told the site about would otherwise sit unpublished
+  schedule:
+    - cron: '17 4 * * *'
+
+  workflow_dispatch:
+
+#  the token of the deploy job stands in for the site itself, so it is kept apart from the build
+permissions:
+  contents: read
+
+#  one deploy at a time, and a running one is never cancelled: pages would be left half published
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      #  lint and types are not repeated here; the check workflow has already run them on this commit
+      #  the token is what keeps the github api from answering 403 halfway through the changelog
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    #  a job that names permissions replaces the whole set rather than adding to it, so this is the
+    #  documented set of a pages deploy and not only what it adds
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
