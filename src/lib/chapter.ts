@@ -31,6 +31,8 @@ export type ChapterBlock =
 	| { kind: 'chapters' };
 
 export interface ChapterText {
+	headline: string; // the `# ` line the file opens with, which the page carries as its own heading
+	intro: string; // the paragraph under it, which is the lead of the page and its description
 	blocks: ChapterBlock[];
 	sections: Section[]; // every heading of the chapter, in the order it stands in
 }
@@ -41,12 +43,15 @@ const Sources = import.meta.glob('/src/docs/*.md', {
 	eager: true
 }) as Record<string, string>;
 
+const Headline = /^#\s+(.+?)\s*$/;
 const Heading = /^(#{2,3})\s+(.+?)(?:\s*\{#([\w-]+)\})?\s*$/;
 const Spoken = /^spoken:\s*(.+)$/;
 
 export function loadChapter(slug: string): ChapterText {
-	const source = Sources[`/src/docs/${slug}.md`];
-	if (source === undefined) throw new Error(`no chapter is written at src/docs/${slug}.md`);
+	const whole = Sources[`/src/docs/${slug}.md`];
+	if (whole === undefined) throw new Error(`no chapter is written at src/docs/${slug}.md`);
+
+	const { headline, intro, source } = head(slug, whole);
 
 	const blocks: ChapterBlock[] = [];
 	const sections: Section[] = [];
@@ -118,7 +123,31 @@ export function loadChapter(slug: string): ChapterText {
 	}
 	flush();
 
-	return { blocks, sections };
+	return { headline, intro, blocks, sections };
+}
+
+// the head of a chapter file: the `# ` line it opens with and the paragraph under it, which are the
+// heading and the lead of the page rather than part of its text, and the rest, which is the chapter
+function head(slug: string, whole: string) {
+	const lines = whole.split('\n');
+	let at = 0;
+	while (at < lines.length && !lines[at].trim()) at += 1;
+
+	const headline = Headline.exec(lines[at] ?? '');
+	if (!headline)
+		throw new Error(`src/docs/${slug}.md: a chapter opens with its title, as "# Title"`);
+	at += 1;
+
+	while (at < lines.length && !lines[at].trim()) at += 1;
+	const lead: string[] = [];
+	while (at < lines.length && lines[at].trim()) {
+		lead.push(lines[at].trim());
+		at += 1;
+	}
+	if (!lead.length)
+		throw new Error(`src/docs/${slug}.md: the title is followed by the lead sentence`);
+
+	return { headline: headline[1], intro: lead.join(' '), source: lines.slice(at).join('\n') };
 }
 
 // what stands inside a drawing block: its caption, a point to the line, and the one line that says what

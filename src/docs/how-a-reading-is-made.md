@@ -1,3 +1,7 @@
+# Under the surface.
+
+How the app reads your hardware, what sits between the chip and the number on screen, and where to change it.
+
 ## The two sources {#two-sources}
 
 ```diagram sources
