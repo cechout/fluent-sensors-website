@@ -66,9 +66,3 @@ State in the app is one of three things, and they have nothing to do with each o
 **What a view is drawing** lives in its view model. A graph owns its own ring of points, one per tick for the span it covers, which is why the taskbar keeps two sets for the same sensor, one for the button and one for the flyout. The span is set on the view model and not on the control, so one view model must never be bound in two places that draw different spans: the last one applied wins for both, and the other graph quietly changes its scale.
 
 **What survives a restart** is JSON on disk, and [`PersistenceService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Persistence/Services/PersistenceService.cs) is the only code that touches a file. Five services sit on top of it, one per kind of state: the settings, the sensor states, the window geometry, the sensor switches and the selection profiles. They each load their own slice at launch and write back when something changes, so a crash costs at most the last change rather than the whole file.
-
-## What this will hold {#what-this-will-hold}
-
-```chapters
-
-```

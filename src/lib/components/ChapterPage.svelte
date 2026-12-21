@@ -8,6 +8,7 @@
 	import CodeBlock from '#lib/components/CodeBlock.svelte';
 	import Meta from '#lib/components/Meta.svelte';
 	import NavPane from '#lib/components/NavPane.svelte';
+	import Pager from '#lib/components/Pager.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import BoardDiagram from '#lib/diagrams/BoardDiagram.svelte';
 	import StackDiagram from '#lib/diagrams/StackDiagram.svelte';
@@ -33,6 +34,13 @@
 
 	//  the entry of this chapter in the list of all of them, for the title of the page
 	let entry = $derived(Chapters.find((candidate) => candidate.slug === slug));
+
+	// the way on, in the order the chapters are meant to be read; only the written ones are steps, so
+	// the pager never offers a chapter that has no page yet
+	let written = $derived(Chapters.filter((candidate) => candidate.path));
+	let at = $derived(written.findIndex((candidate) => candidate.slug === slug));
+	let before = $derived(at > 0 ? written[at - 1] : undefined);
+	let after = $derived(at >= 0 && at < written.length - 1 ? written[at + 1] : undefined);
 
 	//  which section the reader is in: the last heading that has passed the line an anchor lands on, so a
 	//  click in the pane marks exactly the section it jumps to
@@ -166,21 +174,18 @@
 					{:else}
 						{unknown(block.name)}
 					{/if}
-				{:else}
-					<ul class="chapters">
-						{#each Chapters as listed (listed.slug)}
-							<li class:open={listed.slug === slug}>
-								{#if listed.path}
-									<a href={listed.path}>{listed.title}</a>
-								{:else}
-									<strong>{listed.title}</strong>
-								{/if}
-								<span>{listed.lead}</span>
-							</li>
-						{/each}
-					</ul>
 				{/if}
 			{/each}
+
+			<Pager
+				label="Other chapters"
+				before={before
+					? { href: before.path ?? '', caption: 'Chapter before', label: before.title }
+					: null}
+				after={after
+					? { href: after.path ?? '', caption: 'Chapter after', label: after.title }
+					: null}
+			/>
 		</div>
 	</main>
 </div>
@@ -293,42 +298,6 @@
 
 	.text :global(a:hover) {
 		background: var(--fds-subtle-fill-secondary);
-	}
-
-	.chapters {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.chapters li {
-		display: grid;
-		gap: 2px;
-		padding: 12px 0;
-		border-top: 1px solid var(--fds-divider-stroke-default);
-	}
-
-	/*  the chapter this page is; it is in the list for the shape of the whole, not as a way out  */
-	.chapters li.open a {
-		color: var(--fds-text-primary);
-		font-weight: 600;
-		pointer-events: none;
-	}
-
-	.chapters a {
-		color: var(--fds-accent-text-primary);
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.chapters a:hover {
-		text-decoration: underline;
-	}
-
-	.chapters span {
-		color: var(--fds-text-secondary);
-		font-size: 14px;
-		line-height: var(--text-card-line);
 	}
 
 	/*  under the width that leaves room for a pane beside the text, the text takes the whole width  */

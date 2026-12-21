@@ -14,7 +14,6 @@
 //     spoken: A time axis in steps of 250 ms ...      what a screen reader says in its place
 //     ```
 //
-//     ```chapters                     the list of chapters, which is built from the chapter index
 //     ```
 //
 // every other fenced block is a block of code, by the language it names; it is a block of its own and
@@ -32,8 +31,7 @@ import type { Section } from '#lib/docs.ts';
 export type ChapterBlock =
 	| { kind: 'text'; html: string }
 	| { kind: 'diagram'; name: string; caption: string[]; description: string }
-	| { kind: 'code'; language: string; text: string }
-	| { kind: 'chapters' };
+	| { kind: 'code'; language: string; text: string };
 
 export interface ChapterText {
 	headline: string; // the `# ` line the file opens with, which the page carries as its own heading
@@ -95,8 +93,7 @@ export function loadChapter(slug: string): ChapterText {
 			}
 
 			flush();
-			if (marker === 'chapters') blocks.push({ kind: 'chapters' });
-			else if (marker === 'diagram') blocks.push(drawing(slug, name, body));
+			if (marker === 'diagram') blocks.push(drawing(slug, name, body));
 			else blocks.push({ kind: 'code', language: marker, text: body.join('\n').trimEnd() });
 			continue;
 		}

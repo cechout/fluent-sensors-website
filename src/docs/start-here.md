@@ -66,9 +66,3 @@ Two things in that list are worth a sentence each.
 [`FluentSensors.WidgetProvider/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors.WidgetProvider) is a second project and not a folder of the first. The Windows widgets board starts it as a COM server without elevation, which the app itself could never be, so the two are separate processes that talk over a named pipe. It is packed into the MSIX build only, since the board has no way to reach an app that was installed from a zip.
 
 The prefix on a type name says where its data comes from, and it is worth knowing before the first search: `Lhm` for everything facing LibreHardwareMonitorLib, `Win` for everything reading Windows itself, WMI, Win32 and DXGI.
-
-## Where to go next {#next}
-
-```chapters
-
-```

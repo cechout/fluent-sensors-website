@@ -73,9 +73,3 @@ Reading last keeps the number from being an interval behind.
 
 spoken: The same 250 ms interval drawn twice, from one broadcast to the next. In the first, the loop waits 160 ms, reads for 70 and holds the payload for the last 20, so the number is 20 ms old when it goes out. In the second, it reads first and waits afterwards: the broadcast lands at the same moment, but the number has waited 180 ms by then.
 ```
-
-## What this will hold {#what-this-will-hold}
-
-```chapters
-
-```
