@@ -226,6 +226,13 @@
 		color: var(--fds-text-secondary);
 	}
 
+	/*  while the sheet is open the button is under the dismiss layer, so it gets no hover and no press
+	    of its own; it stays marked instead, the way a split button holds its look while its flyout is
+	    out, rather than looking untouched next to the menu it is holding open  */
+	.menu[aria-expanded='true'] {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
 	.menu :global(svg) {
 		width: 20px;
 		height: 20px;
@@ -245,10 +252,9 @@
 		left: 50%;
 		transform: translateX(-50%);
 		flex-direction: column;
-		gap: 2px;
 		min-width: 180px;
 		margin: 0;
-		padding: 3px;
+		padding: 2px 0;
 		border: 1px solid var(--fds-surface-stroke-flyout);
 		border-radius: var(--fds-overlay-corner-radius);
 		background-color: var(--fds-solid-background-quarternary);
@@ -257,9 +263,16 @@
 		list-style: none;
 	}
 
+	/*  the spacing a MenuFlyoutItem keeps: 2px above and below and 4px to either side, which is what
+	    holds the items apart and off the border
+	    taller than the 28px of the control, since this menu is the one a narrow screen gets and a
+	    finger is not a mouse pointer  */
 	.sheet a {
-		display: block;
-		padding: 7px 11px;
+		display: flex;
+		align-items: center;
+		height: 34px;
+		margin: 2px 4px;
+		padding: 0 12px;
 		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-text-primary);
 		font-size: var(--fds-body-font-size);
@@ -267,27 +280,35 @@
 		text-decoration: none;
 	}
 
-	.sheet a:hover {
+	.sheet a:hover,
+	.sheet a[aria-current='page'] {
 		background: var(--fds-subtle-fill-secondary);
 	}
 
+	/*  the press: it was missing, so an item lit up under the pointer and then did nothing under it  */
+	.sheet a:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
 	.sheet a[aria-current='page'] {
-		background: var(--fds-subtle-fill-secondary);
 		font-weight: 600;
 	}
 
 	/*  a click anywhere closes the sheet, the bar it hangs from included: that click is spent on the
 	    dismiss and does not reach what it landed on, which is how a flyout gives way in Windows
 	    it covers the button too, so clicking that a second time closes what it opened
-	    the size is written out rather than taken from inset: 0, because the backdrop filter of the bar
-	    makes the bar the frame a fixed child is placed in, and inset: 0 then covered the bar alone
-	    the bar is stuck to the top edge, so starting at its own origin starts at the window  */
+	    the backdrop filter of the bar makes the bar the frame a fixed child is placed in, so inset: 0
+	    covered the bar alone; the two edges come from the bar, which is as wide as the page and stuck
+	    to the top of the window, and only the height is taken from the window
+	    the width is not 100vw: that counts the vertical scrollbar in, which made the page scroll
+	    sideways by the width of one while the sheet was open  */
 	.scrim {
 		position: fixed;
 		z-index: 1;
 		top: 0;
+		right: 0;
 		left: 0;
-		width: 100vw;
 		height: 100dvh;
 	}
 
