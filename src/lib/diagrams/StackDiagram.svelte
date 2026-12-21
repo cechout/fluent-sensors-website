@@ -3,7 +3,7 @@
 	// with a membrane on every line the drawing crosses into another territory
 	// the whole drawing is svg with the site tokens, so it follows the theme switch and needs no script
 	import { type StackData, layoutStack } from '#lib/diagrams/stack.ts';
-	import type { DiagramStyle } from '#lib/diagrams/style.ts';
+	import { Bleed, type DiagramStyle } from '#lib/diagrams/style.ts';
 	import '#lib/diagrams/diagrams.css';
 
 	interface Props {
@@ -25,14 +25,14 @@
 -->
 <figure
 	class="diagram aligned {style}"
-	style="--rough: url(#{id}-rough); --lead: {layout.align.lead}; --track: {layout.align
-		.run}; --total: {layout.width}"
+	style="--bleed: {Bleed}px; --rough: url(#{id}-rough); --lead: {layout.align
+		.lead}; --track: {layout.align.run}; --total: {layout.width}"
 >
 	<div class="frame">
 		<svg
-			viewBox="0 0 {layout.width} {layout.height}"
-			width={layout.width}
-			height={layout.height}
+			viewBox="{-Bleed} {-Bleed} {layout.width + 2 * Bleed} {layout.height + 2 * Bleed}"
+			width={layout.width + 2 * Bleed}
+			height={layout.height + 2 * Bleed}
 			role="img"
 			aria-label={data.title}
 			aria-describedby="{id}-desc"
