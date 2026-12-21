@@ -65,6 +65,7 @@ const PartPadX = 12; // as in a box of a stacked drawing, so a box is a box acro
 const PartPadY = 11;
 const LabelLine = 17; // 14px label
 const NoteLine = 14; // 11px note
+const NoteGap = 2; // between the last line of the name and the first line of the note
 const LabelBaseline = 13;
 const NoteBaseline = 10;
 const SocketHeight = 3; // the connector a part that plugs in stands in, a flat strip
@@ -131,10 +132,45 @@ export function layoutBoard(data: BoardData): BoardLayout {
 	const railRow = Math.min(
 		...data.parts.filter((part) => data.rail.through.includes(part.id)).map((part) => part.row)
 	);
+	// what each part needs inside it: the padding, its name, its note, and the padding again; the lines
+	// are wrapped here rather than twice, since the width they wrap to is already known
+	const measured = data.parts.map((part) => {
+		const span = part.span ?? 1;
+		const partWidth = span * cellWidth + (span - 1) * CellGapX;
+		const labelLines = wrap(
+			part.label,
+			Math.floor((partWidth - 2 * PartPadX) / LabelCharWidth)
+		);
+		const noteLines = part.note
+			? wrap(part.note, Math.floor((partWidth - 2 * PartPadX) / NoteCharWidth))
+			: [];
+		return {
+			part,
+			partWidth,
+			labelLines,
+			noteLines,
+			content:
+				2 * PartPadY +
+				labelLines.length * LabelLine +
+				(noteLines.length ? NoteGap + noteLines.length * NoteLine : 0)
+		};
+	});
+
+	// a row is as tall as the part in it that needs the most room, and never shorter than a cell; with a
+	// fixed cell height a note that wrapped to a second line sat on the bottom edge of its own part
+	const rowHeights = Array.from({ length: data.rows }, () => CellHeight);
+	for (const { part, content } of measured) {
+		const last = part.row + (part.rows ?? 1) - 1;
+		const covered =
+			rowHeights.slice(part.row, last + 1).reduce((sum, height) => sum + height, 0) +
+			(last - part.row) * CellGapY;
+		if (content > covered) rowHeights[last] += content - covered;
+	}
+
 	const rowTop = (row: number) => {
 		let y = top;
 		for (let before = 0; before < row; before += 1) {
-			y += CellHeight + CellGapY;
+			y += rowHeights[before] + CellGapY;
 			if (before === railRow) y += RailBand;
 			if (before === data.outline.fromRow - 1)
 				y += OutlineLabelHead + OutlineLabelHeight + Pad + LeadLength;
@@ -145,22 +181,15 @@ export function layoutBoard(data: BoardData): BoardLayout {
 
 	// the frame keeps the same padding on all four sides; the name of the board stands in the room above
 	// the first row, which is that padding plus the line the name takes
-	const outlineBottom = rowTop(data.outline.toRow) + CellHeight + Pad;
+	const rowBottom = (row: number) => rowTop(row) + rowHeights[row];
+	const outlineBottom = rowBottom(data.outline.toRow) + Pad;
 	const outlineHead = rowTop(data.outline.fromRow) - Pad - OutlineLabelHeight - OutlineLabelHead;
 
-	const parts: PlacedPart[] = data.parts.map((part) => {
-		const span = part.span ?? 1;
-		const rows = part.rows ?? 1;
-		const partWidth = span * cellWidth + (span - 1) * CellGapX;
-		const partHeight = rows * CellHeight + (rows - 1) * CellGapY;
+	const parts: PlacedPart[] = measured.map(({ part, partWidth, labelLines, noteLines }) => {
 		const x = Pad + part.column * (cellWidth + CellGapX);
 		const y = rowTop(part.row);
+		const partHeight = rowBottom(part.row + (part.rows ?? 1) - 1) - y;
 		const middle = x + partWidth / 2;
-
-		const labelChars = Math.floor((partWidth - 2 * PartPadX) / LabelCharWidth);
-		const noteChars = Math.floor((partWidth - 2 * PartPadX) / NoteCharWidth);
-		const labelLines = wrap(part.label, labelChars);
-		const noteLines = part.note ? wrap(part.note, noteChars) : [];
 
 		// a part above the board hangs off its top edge, one under it off the bottom edge
 		const above = part.row < data.outline.fromRow;
@@ -187,7 +216,13 @@ export function layoutBoard(data: BoardData): BoardLayout {
 			noteLines: noteLines.map((text, line) => ({
 				text,
 				x: x + PartPadX,
-				y: y + PartPadY + labelLines.length * LabelLine + 2 + line * NoteLine + NoteBaseline
+				y:
+					y +
+					PartPadY +
+					labelLines.length * LabelLine +
+					NoteGap +
+					line * NoteLine +
+					NoteBaseline
 			})),
 			// a part that plugs in stands in a socket on the board; one that is soldered on stands on
 			// nothing, which is the whole difference between them
@@ -221,7 +256,7 @@ export function layoutBoard(data: BoardData): BoardLayout {
 
 	let rail: PlacedRail | null = null;
 	if (through.length) {
-		const railY = rowTop(railRow) + CellHeight + RailStub;
+		const railY = rowBottom(railRow) + RailStub;
 		const x1 = through[0].x;
 		const x2 = through[through.length - 1].x + through[through.length - 1].width;
 		const chars = Math.floor((x2 - x1) / NoteCharWidth);

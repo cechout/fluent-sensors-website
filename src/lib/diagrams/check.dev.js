@@ -19,6 +19,9 @@
 	const ArrowReach = 10; // an edge path stops short of its target by the length of the head, so it may end this far out
 	const SameBand = 0.5; // two boxes are neighbours when their vertical ranges overlap by this much
 	const Clear = 13; // how far a text has to stay from a box it has nothing to do with
+	// from the baseline of the last line in a box to the bottom edge of that box: the padding every
+	// drawing is built with, plus the room a descender needs under the baseline
+	const Foot = 12;
 
 	// a rect a text is allowed to sit on: the plate that is drawn for it, a block of a time row, the
 	// board a part stands on, the swatch of a legend
@@ -278,6 +281,45 @@
 					`"${text.element.textContent.slice(0, 30)}" is ${Math.round(gap)} from rect.${rect.element.getAttribute('class')} at ${where(rect.box)}`
 				);
 			}
+		}
+
+		// === 9. a box keeps room under the last line of its own text ===
+
+		// a box is padded by the same amount at the top and the bottom, but only the top is laid out
+		// from; a box of a fixed height runs out of room the moment a note wraps one line further, and
+		// the last line then sits on the edge it is written inside, which rules 2 and 8 never see
+		// because the text and the box belong together
+		for (const { element, box } of boxes) {
+			const own = texts.filter((text) => {
+				if (text.element.parentElement !== element.parentElement) return false;
+				const midX = text.box.x + text.box.width / 2;
+				const midY = text.box.y + text.box.height / 2;
+				return (
+					midX > box.x &&
+					midX < box.x + box.width &&
+					midY > box.y &&
+					midY < box.y + box.height
+				);
+			});
+			if (!own.length) continue;
+
+			// the baseline the drawing placed, not the em box the font reports: it is the number the
+			// layout works in, and it does not move with the face a style variant picks
+			const last = own.reduce(
+				(lowest, text) => Math.max(lowest, Number(text.element.getAttribute('y'))),
+				-Infinity
+			);
+			if (!Number.isFinite(last)) continue;
+			const foot = box.y + box.height - last;
+			if (foot >= Foot) continue;
+			const first = own.reduce(
+				(highest, text) => Math.min(highest, Number(text.element.getAttribute('y'))),
+				Infinity
+			);
+			say(
+				'a box is tight under its own text',
+				`"${own[0].element.textContent.slice(0, 30)}" at ${where(box)}: ${Math.round(foot)} under the last baseline, ${Math.round(first - box.y)} over the first`
+			);
 		}
 	});
 
