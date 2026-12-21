@@ -13,6 +13,7 @@
 		label: string;
 		sub?: string; // a second column, the month of a release
 		current?: boolean; // the page the reader is on
+		inside?: boolean; // a place inside the entry above it, a section of the open chapter
 	}
 
 	interface Props {
@@ -90,6 +91,7 @@
 					<!--  following a link is what the pane is for, and it has done its job once one is  -->
 					<a
 						href={item.href}
+						class:inside={item.inside}
 						aria-current={item.current ? 'page' : undefined}
 						onclick={() => (open = false)}
 					>
@@ -184,6 +186,13 @@
 		border-radius: 2px;
 		background: var(--fds-accent-default);
 		content: '';
+	}
+
+	/*  a place inside the entry over it: set in from the chapter it belongs to and a step back in
+	    colour, so the list reads as chapters with the open one opened rather than as one flat run  */
+	a.inside {
+		padding-left: 28px;
+		color: var(--fds-text-secondary);
 	}
 
 	/*  the label keeps a column of its own, so the months beside the versions line up  */

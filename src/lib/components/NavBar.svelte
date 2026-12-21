@@ -6,6 +6,7 @@
 	import { Button } from 'fluent-svelte';
 	import IconDark from '~icons/fluent/weather-moon-24-regular';
 	import IconLight from '~icons/fluent/weather-sunny-24-regular';
+	import IconMenu from '~icons/fluent/navigation-20-regular';
 	import IconGitHub from '~icons/simple-icons/github';
 	import appIcon from '#lib/assets/icon.png';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
@@ -21,6 +22,17 @@
 		{ label: 'Changelog', href: '/changelog/' },
 		{ label: 'Blog', href: '/blog/' }
 	];
+
+	// under the width where the three names fit beside the brand they move behind a button, since a bar
+	// that simply drops its links leaves a page with no way out but the footer
+	let menuOpen = $state(false);
+
+	// a page that opens is the end of the menu; the address changing is the one signal that works for a
+	// click, the back button and a link inside the menu alike
+	$effect(() => {
+		page.url.pathname;
+		menuOpen = false;
+	});
 
 	// which of them you are on; a page under one of these counts as that one, so a chapter marks the
 	// documentation and a release marks the changelog
@@ -65,6 +77,17 @@
 			{/each}
 		</ul>
 
+		<button
+			class="menu"
+			type="button"
+			aria-label="Pages"
+			aria-expanded={menuOpen}
+			aria-controls="site-menu"
+			onclick={() => (menuOpen = !menuOpen)}
+		>
+			<IconMenu aria-hidden="true" />
+		</button>
+
 		<span class="spacer"></span>
 
 		<div class="theme" role="group" aria-label="Theme">
@@ -92,7 +115,27 @@
 			</Button>
 		</span>
 	</nav>
+	{#if menuOpen}
+		<!--  light dismiss, the way the pane of a page closes: the page behind it and escape  -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="scrim" onclick={() => (menuOpen = false)}></div>
+
+		<ul id="site-menu" class="sheet">
+			{#each Links as link (link.href)}
+				<li>
+					<a href={link.href} aria-current={current(link.href)}>{link.label}</a>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </header>
+
+<svelte:window
+	onkeydown={(event) => {
+		if (event.key === 'Escape') menuOpen = false;
+	}}
+/>
 
 <style>
 	.navbar {
@@ -145,6 +188,88 @@
 
 	.links a:hover {
 		background: var(--fds-subtle-fill-secondary);
+	}
+
+	/*  the button that holds the pages while they do not fit; it is the icon of the pane buttons of the
+	    documentation and the changelog, so one mark means one thing across the site  */
+	.menu {
+		display: none;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		margin-left: 4px;
+		padding: 0;
+		border: none;
+		border-radius: var(--fds-control-corner-radius);
+		background: none;
+		color: var(--fds-text-primary);
+		cursor: pointer;
+	}
+
+	.menu:hover {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.menu:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+
+	.menu :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+
+	/*  the pages under the bar, in the same acrylic, as a sheet the full width of the window  */
+	.sheet {
+		display: flex;
+		position: absolute;
+		z-index: 2;
+		top: var(--navbar-height);
+		right: 0;
+		left: 0;
+		flex-direction: column;
+		gap: 2px;
+		margin: 0;
+		padding: 8px;
+		/*  solid, not the acrylic of the bar: a backdrop filter inside an element that already has one
+		    filters the layer its parent composited rather than the page, so the bar of chapters under
+		    it read straight through the sheet
+		    a menu is read, not looked through, so it is the plain surface with the lift of a flyout  */
+		border-radius: 0 0 var(--fds-overlay-corner-radius) var(--fds-overlay-corner-radius);
+		background: var(--fds-solid-background-base);
+		box-shadow: var(--fds-flyout-shadow, 0 8px 16px rgb(0 0 0 / 14%));
+		list-style: none;
+	}
+
+	.sheet a {
+		display: block;
+		padding: 10px 12px;
+		border-radius: var(--fds-control-corner-radius);
+		color: var(--fds-text-primary);
+		font-size: 15px;
+		text-decoration: none;
+	}
+
+	.sheet a:hover {
+		background: var(--fds-subtle-fill-secondary);
+	}
+
+	.sheet a[aria-current='page'] {
+		background: var(--fds-subtle-fill-secondary);
+		font-weight: 600;
+	}
+
+	/*  the page behind the sheet closes it, and it starts under the bar so the bar stays reachable  */
+	.scrim {
+		position: fixed;
+		z-index: 1;
+		top: var(--navbar-height);
+		right: 0;
+		bottom: 0;
+		left: 0;
 	}
 
 	/*  the page you are on, the way a navigation view marks its selected item: the plate it would get
@@ -242,6 +367,10 @@
 	@media (max-width: 560px) {
 		.links {
 			display: none;
+		}
+
+		.menu {
+			display: inline-flex;
 		}
 	}
 
