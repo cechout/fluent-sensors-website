@@ -234,7 +234,12 @@
 		nav {
 			padding: 0 16px;
 		}
+	}
 
+	/*  three names fit beside the brand, the theme and github down to 560; it was 720 while there were
+	    six of them, which hid the whole navigation from a tablet downward
+	    under that the bar keeps the brand and the two buttons, and the pages are in the footer  */
+	@media (max-width: 560px) {
 		.links {
 			display: none;
 		}
