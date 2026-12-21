@@ -5,7 +5,7 @@
 // dashed lines through every row, so a row that misses them misses them visibly
 
 import type { DiagramStyle } from '#lib/diagrams/style.ts';
-import { type TextLine, Budget, lay } from '#lib/diagrams/text.ts';
+import { type TextLine, typeset } from '#lib/diagrams/text.ts';
 import { HeadHeight, laidHeading } from '#lib/diagrams/heading.ts';
 
 export interface TimeSegment {
@@ -154,7 +154,7 @@ export interface TimeLayout {
 
 // stacks the rows top to bottom; every row starts at the same x, so their lengths compare by eye
 export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): TimeLayout {
-	const budget = Budget[style];
+	const type = typeset(style);
 	const longest = Math.max(
 		...data.rows.map((row) => row.segments.reduce((sum, part) => sum + part.length, 0)),
 		data.axis ? (data.axis.count - 1) * data.axis.every : 0
@@ -164,7 +164,10 @@ export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): Time
 	// what hangs past the ends of the track: a mark label centred on the first or the last moment, and
 	// the number under the last tick of the axis, which carries the unit and is the longest of them
 	const axisTail = data.axis
-		? (`${(data.axis.count - 1) * data.axis.every} ${data.axis.unit}`.length * budget.small) / 2
+		? type.width(
+				`${(data.axis.count - 1) * data.axis.every} ${data.axis.unit}`,
+				type.size.small
+			) / 2
 		: 0;
 	const bleed = Math.max(data.rows.some((row) => row.marks?.length) ? MarkBleed : 0, axisTail);
 	const trackX = FramePad + bleed;
@@ -174,8 +177,6 @@ export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): Time
 
 	const rows: PlacedTimeRow[] = [];
 	let y = FramePad;
-
-	const noteChars = Math.floor(trackWidth / budget.note);
 
 	for (const row of data.rows) {
 		const head = laidHeading(row.label, trackX, y);
@@ -193,7 +194,8 @@ export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): Time
 				kind: part.kind,
 				// a name only goes inside a block wide enough to hold it
 				label:
-					part.label && blockWidth > part.label.length * budget.small + 2 * InsideClear
+					part.label &&
+					blockWidth > type.width(part.label, type.size.small) + 2 * InsideClear
 						? { text: part.label, x: x + blockWidth / 2, y: barTop + InsideBaseline }
 						: null
 			};
@@ -245,7 +247,15 @@ export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): Time
 		const under =
 			barTop + BarHeight + bracketLines * BracketLine + (row.span ? SpanHead + SpanFoot : 0);
 		const noteLines = row.note
-			? lay(row.note, noteChars, trackX, under + NoteHead, NoteLine, NoteBaseline)
+			? type.lay(
+					row.note,
+					trackWidth,
+					type.size.note,
+					trackX,
+					under + NoteHead,
+					NoteLine,
+					NoteBaseline
+				)
 			: [];
 
 		rows.push({

@@ -285,14 +285,10 @@
 			}
 		}
 
-		// === 9. a box keeps room under the last line of its own text ===
-
-		// a box is padded by the same amount at the top and the bottom, but only the top is laid out
-		// from; a box of a fixed height runs out of room the moment a note wraps one line further, and
-		// the last line then sits on the edge it is written inside, which rules 2 and 8 never see
-		// because the text and the box belong together
-		for (const { element, box } of boxes) {
-			const own = texts.filter((text) => {
+		// the text a box carries: written in the same piece of the drawing and standing inside it, which
+		// is what tells a label of its own from a note that happens to pass by
+		const ownText = (element, box) =>
+			texts.filter((text) => {
 				if (text.element.parentElement !== element.parentElement) return false;
 				const midX = text.box.x + text.box.width / 2;
 				const midY = text.box.y + text.box.height / 2;
@@ -303,6 +299,15 @@
 					midY < box.y + box.height
 				);
 			});
+
+		// === 9. a box keeps room under the last line of its own text ===
+
+		// a box is padded by the same amount at the top and the bottom, but only the top is laid out
+		// from; a box of a fixed height runs out of room the moment a note wraps one line further, and
+		// the last line then sits on the edge it is written inside, which rules 2 and 8 never see
+		// because the text and the box belong together
+		for (const { element, box } of boxes) {
+			const own = ownText(element, box);
 			if (!own.length) continue;
 
 			// the baseline the drawing placed, not the em box the font reports: it is the number the
@@ -322,6 +327,25 @@
 				'a box is tight under its own text',
 				`"${own[0].element.textContent.slice(0, 30)}" at ${where(box)}: ${Math.round(foot)} under the last baseline, ${Math.round(first - box.y)} over the first`
 			);
+		}
+
+		// === 10. a text stays inside the box it is written in ===
+
+		// the wrap breaks at whole words and cuts a long one at its camel case humps; a word with
+		// nothing to break at is left whole and allowed to run, so a box narrower than its own longest
+		// word shows up as nothing but a letter crossing the frame of that box
+		for (const { element, box } of boxes) {
+			for (const text of ownText(element, box)) {
+				const over = Math.max(
+					box.x - text.box.x,
+					text.box.x + text.box.width - (box.x + box.width)
+				);
+				if (over <= Touch) continue;
+				say(
+					'a text is wider than the box it is written in',
+					`"${text.element.textContent.slice(0, 30)}" at ${where(box)}: ${Math.round(over)} over the edge`
+				);
+			}
 		}
 	});
 
