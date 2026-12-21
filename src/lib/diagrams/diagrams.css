@@ -9,10 +9,56 @@
 	margin: 32px 0;
 }
 
-/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing */
+/* how far a drawing dissolves into the page at an edge it carries on past */
+@property --fade-left {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --fade-right {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@keyframes diagram-fade-left {
+	to {
+		--fade-left: 32px;
+	}
+}
+
+@keyframes diagram-fade-right {
+	from {
+		--fade-right: 32px;
+	}
+}
+
+/* scrolls sideways rather than shrinking the labels, on a screen narrower than the drawing
+
+   the edge it carries on past fades out, which on a touch screen is the only sign that there is more:
+   both widths are driven by the frames own scroll position, so a fade is there exactly while there is
+   something past that edge and neither is there while the whole drawing fits
+
+   a browser without scroll driven animations leaves both at 0 and the drawing ends at the edge the way
+   it did before, so the hint is the only thing missing */
 .diagram .frame {
 	overflow-x: auto;
 	padding-bottom: 4px; /* room for the scrollbar that appears below the drawing width */
+	mask-image: linear-gradient(
+		to right,
+		transparent 0,
+		#000 var(--fade-left),
+		#000 calc(100% - var(--fade-right)),
+		transparent 100%
+	);
+	animation:
+		diagram-fade-left linear both,
+		diagram-fade-right linear both;
+	animation-timeline: scroll(self inline), scroll(self inline);
+	animation-range:
+		0 32px,
+		calc(100% - 32px) 100%;
 }
 
 /* an aligned drawing lines its boxes up with the text column and nothing of it hangs out to either side:
@@ -25,7 +71,11 @@
 
 .diagram svg {
 	display: block;
+	/* it gives way with the column down to the width where a note is still a readable 10px, and the
+	   frame scrolls sideways from there rather than shrinking the drawing into a picture of a drawing;
+	   640 of the 760 it is built to is the floor, which is a sixth off */
 	max-width: 100%;
+	min-width: 640px;
 	height: auto;
 }
 
@@ -61,6 +111,16 @@
 /* a box takes its frame from one thing only: whether it is in our process, and whether the code in it is
    ours; where it runs is already the ruler down the left, so the frame does not say that a second time
    filled is the app itself, and a dashed edge on it means the code inside is not ours */
+
+/* a piece of hardware is not code at all, so none of the three frames below say anything about it: it
+   keeps the rounded corner everything else has and says what it is in the body instead, the one flat
+   grey wash in the chapter; the three frames below vary the stroke, so a part varies the fill and the
+   two axes never collide
+   it was square for an afternoon, which separated the two kinds perfectly and fought the rounded
+   language of the app everywhere else, so the corner went back */
+.diagram .node.hardware .box {
+	fill: var(--part-fill, var(--node-fill));
+}
 
 .diagram .node.outside .box {
 	fill: none;
@@ -255,37 +315,46 @@
 	rx: 8px;
 }
 
-/* the line through everything only a kernel driver can reach */
-.diagram .spine {
-	fill: none;
+/* the rail the parts hang off that nothing but a kernel driver can reach, and the stub down from each of
+   them; the rail is drawn, the membership is not written anywhere else
+   it carries its own name, since the one down the right edge of a stacked drawing is also a rail */
+.diagram .driver-rail .line {
 	stroke: var(--fds-accent-default);
-	stroke-width: 9;
+	stroke-width: 2.5; /* a hair over the stub, so the two read as one piece of wiring */
 	stroke-linecap: round;
-	stroke-linejoin: round;
-	opacity: 0.4;
+	filter: var(--shape-filter, none);
 }
 
-/* the connector of a part that plugs into the board rather than being soldered on */
-.diagram .slot {
-	stroke: var(--fds-text-tertiary);
-	stroke-width: 4;
-	stroke-linecap: round;
-}
-
-.diagram .swatch {
-	rx: 2px;
-	fill: none;
-}
-
-.diagram .swatch.driver {
+.diagram .driver-rail .stub {
 	stroke: var(--fds-accent-default);
-	stroke-width: 2.25;
+	stroke-width: 2;
+	stroke-linecap: round;
+	filter: var(--shape-filter, none);
 }
 
-.diagram .swatch.api {
-	stroke: var(--fds-text-secondary);
-	stroke-width: 1;
-	stroke-dasharray: 5 4;
+/* the socket a part stands in when it plugs into the board rather than being soldered on: a flat strip
+   under the part, wide enough to read as a connector and quiet enough not to read as a second box */
+.diagram .socket {
+	fill: var(--fds-text-tertiary);
+	rx: 1.5px;
+	filter: var(--shape-filter, none);
+}
+
+/* what the rail means: an ordinary note, centred under it */
+.diagram .rail-note {
+	text-anchor: middle;
+}
+
+/* what joins a part that hangs off the board to the edge it hangs off */
+.diagram .lead {
+	stroke: var(--fds-divider-stroke-default);
+	stroke-width: 1.5;
+	filter: var(--shape-filter, none);
+}
+
+.diagram .port {
+	fill: var(--fds-text-tertiary);
+	filter: var(--shape-filter, none);
 }
 
 /* === time === */
@@ -295,6 +364,12 @@
 	fill: var(--tick-fill);
 	stroke: var(--node-stroke);
 	stroke-width: var(--node-stroke-width);
+}
+
+/* the row the running text is about: the mark that opens its name takes the accent, which is the one
+   place a row is named and the one place that marks it without colouring what it measures */
+.diagram .time-row.accent .band-mark {
+	fill: var(--fds-accent-default);
 }
 
 .diagram .accent .tick {
@@ -312,6 +387,14 @@
 	fill: var(--read-fill);
 	stroke: var(--fds-accent-default);
 	stroke-width: 1;
+}
+
+/* the tail of a read that is waiting for its deadline: the same colour as the read, a fraction of its
+   weight, so it reads as the end of that read rather than as the next idle stretch */
+.diagram .seg-hold {
+	fill: var(--hold-fill, color-mix(in srgb, var(--fds-accent-default) 9%, transparent));
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
 }
 
 /* a moment worth naming, drawn through the row */
@@ -349,13 +432,14 @@
 	text-anchor: middle;
 }
 
-/* the bracket that says what a row is doing wrong takes the accent */
+/* the bracket that says what a row is doing wrong: it takes the critical colour, not the accent, since
+   the accent already means the path the text is explaining and the two meet in the same drawing */
 .diagram .bracket.error .span {
-	stroke: var(--fds-accent-default);
+	stroke: var(--fds-system-critical);
 }
 
 .diagram .bracket.error .span-label {
-	fill: var(--fds-accent-text-primary);
+	fill: var(--fds-system-critical);
 	font-weight: 600;
 }
 
@@ -383,6 +467,7 @@
 		var(--fds-accent-default) 14%,
 		var(--fds-card-background-default)
 	);
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, var(--fds-card-background-default));
 	--node-stroke: var(--fds-card-stroke-default);
 	--node-stroke-width: 1;
 	--node-radius: 7px; /* the card radius of winui */
@@ -404,6 +489,7 @@
 	--node-fill: transparent;
 	--node-stroke: var(--fds-text-secondary);
 	--node-stroke-width: 1;
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, transparent);
 	--node-radius: 2px;
 	--label-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 	--label-weight: 500;
@@ -435,6 +521,11 @@
 	--node-fill-accent: color-mix(in srgb, var(--fds-accent-default) 18%, transparent);
 	--node-stroke: transparent;
 	--node-stroke-width: 0;
+	--part-fill: color-mix(
+		in srgb,
+		var(--fds-text-primary) 9%,
+		var(--fds-card-background-secondary)
+	);
 	--node-radius: 12px;
 	--label-font: var(--fds-font-family-text);
 	--label-weight: 600;
@@ -462,6 +553,7 @@
 	--node-fill: var(--fds-card-background-default);
 	--node-stroke: var(--fds-text-secondary);
 	--node-stroke-width: 1.4;
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, var(--fds-card-background-default));
 	--node-radius: 10px;
 	--label-font: var(--fds-font-family-text);
 	--label-weight: 600;

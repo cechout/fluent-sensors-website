@@ -14,7 +14,7 @@
 	let { data, style = 'fluent', caption }: Props = $props();
 
 	const id = $props.id();
-	let layout = $derived(layoutTime(data));
+	let layout = $derived(layoutTime(data, style));
 </script>
 
 <figure class="diagram {style}">
@@ -58,9 +58,11 @@
 						<rect
 							class={block.kind === 'read'
 								? 'seg-read'
-								: block.kind === 'wait'
-									? 'seg-wait'
-									: 'tick'}
+								: block.kind === 'hold'
+									? 'seg-hold'
+									: block.kind === 'wait'
+										? 'seg-wait'
+										: 'tick'}
 							x={block.x}
 							y={row.barTop}
 							width={block.width}

@@ -4,12 +4,15 @@
 // the axis is what makes a cadence row readable: the moments the loop is aiming at are drawn once, as
 // dashed lines through every row, so a row that misses them misses them visibly
 
-import { type TextLine, NoteCharWidth, lay } from '#lib/diagrams/text.ts';
+import type { DiagramStyle } from '#lib/diagrams/style.ts';
+import { type TextLine, typeset } from '#lib/diagrams/text.ts';
 import { HeadHeight, laidHeading } from '#lib/diagrams/heading.ts';
 
 export interface TimeSegment {
 	length: number; // in ms
-	kind: 'tick' | 'wait' | 'read';
+	// a hold is a wait of its own kind: the value is already read and is being kept back for its
+	// deadline, which is what keeps the read duration out of the cadence
+	kind: 'tick' | 'wait' | 'read' | 'hold';
 	label?: string; // written inside the block when it fits
 }
 
@@ -83,6 +86,10 @@ const SpanFoot = 20;
 const BracketHead = 7; // between the bar and the first bracket under it
 const BracketLine = 17;
 const InsideBaseline = 15; // of an 11px label inside a block
+// the clear space a name inside a block keeps on each side; the character budget is the widest an 11px
+// character gets, which a word of lowercase is well under, so a name that passes this has more room
+// than the test grants it
+const InsideClear = 4;
 const AxisHead = 12; // between the last row and the axis
 const AxisTick = 5;
 const AxisFoot = 20;
@@ -90,7 +97,6 @@ const AxisFoot = 20;
 // half the label of a mark, which is centred on its moment and hangs past the end of the track when the
 // moment is the first or the last one
 const MarkBleed = 32;
-const AxisCharWidth = 5.9; // 11px, the number under a tick of the axis
 
 // === the laid out drawing ===
 
@@ -147,7 +153,8 @@ export interface TimeLayout {
 }
 
 // stacks the rows top to bottom; every row starts at the same x, so their lengths compare by eye
-export function layoutTime(data: TimeData): TimeLayout {
+export function layoutTime(data: TimeData, style: DiagramStyle = 'fluent'): TimeLayout {
+	const type = typeset(style);
 	const longest = Math.max(
 		...data.rows.map((row) => row.segments.reduce((sum, part) => sum + part.length, 0)),
 		data.axis ? (data.axis.count - 1) * data.axis.every : 0
@@ -157,8 +164,10 @@ export function layoutTime(data: TimeData): TimeLayout {
 	// what hangs past the ends of the track: a mark label centred on the first or the last moment, and
 	// the number under the last tick of the axis, which carries the unit and is the longest of them
 	const axisTail = data.axis
-		? (`${(data.axis.count - 1) * data.axis.every} ${data.axis.unit}`.length * AxisCharWidth) /
-			2
+		? type.width(
+				`${(data.axis.count - 1) * data.axis.every} ${data.axis.unit}`,
+				type.size.small
+			) / 2
 		: 0;
 	const bleed = Math.max(data.rows.some((row) => row.marks?.length) ? MarkBleed : 0, axisTail);
 	const trackX = FramePad + bleed;
@@ -168,8 +177,6 @@ export function layoutTime(data: TimeData): TimeLayout {
 
 	const rows: PlacedTimeRow[] = [];
 	let y = FramePad;
-
-	const noteChars = Math.floor(trackWidth / NoteCharWidth);
 
 	for (const row of data.rows) {
 		const head = laidHeading(row.label, trackX, y);
@@ -187,7 +194,8 @@ export function layoutTime(data: TimeData): TimeLayout {
 				kind: part.kind,
 				// a name only goes inside a block wide enough to hold it
 				label:
-					part.label && blockWidth > part.label.length * 5.6 + 12
+					part.label &&
+					blockWidth > type.width(part.label, type.size.small) + 2 * InsideClear
 						? { text: part.label, x: x + blockWidth / 2, y: barTop + InsideBaseline }
 						: null
 			};
@@ -239,7 +247,15 @@ export function layoutTime(data: TimeData): TimeLayout {
 		const under =
 			barTop + BarHeight + bracketLines * BracketLine + (row.span ? SpanHead + SpanFoot : 0);
 		const noteLines = row.note
-			? lay(row.note, noteChars, trackX, under + NoteHead, NoteLine, NoteBaseline)
+			? type.lay(
+					row.note,
+					trackWidth,
+					type.size.note,
+					trackX,
+					under + NoteHead,
+					NoteLine,
+					NoteBaseline
+				)
 			: [];
 
 		rows.push({

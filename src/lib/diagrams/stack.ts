@@ -8,13 +8,16 @@
 // the layout is computed here and not measured in the browser, so a prerendered page carries the finished
 // drawing and shows it with no script at all
 
-import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
+import type { DiagramStyle } from '#lib/diagrams/style.ts';
+import { type TextLine, type Typesetter, typeset } from '#lib/diagrams/text.ts';
 import { laidHeading } from '#lib/diagrams/heading.ts';
 
 // what a box is to the app, which is the one thing the frame carries; where it runs is the ruler down the
 // left, so the frame does not say that a second time
 // filled means it is in our process, and a dashed edge on a filled box means the code in it is not ours
-export type Territory = 'outside' | 'in-process' | 'ours';
+// what the frame of a box says: whether the thing is hardware at all, and for code, whose it is and
+// whether it runs in our process; hardware is square, everything else is rounded
+export type Territory = 'hardware' | 'outside' | 'in-process' | 'ours';
 
 export interface StackBand {
 	id: string;
@@ -109,7 +112,6 @@ const NoteLine = 15; // 12px note
 const NoteGap = 3;
 // one thing a container keeps; a tag rather than a box, so a row of them reads as contents and not as
 // five more boxes
-const ChipCharWidth = 5.3; // 10px
 const ChipPadX = 6;
 const ChipHeight = 18;
 const ChipGap = 4; // between two chips, and between two rows of them
@@ -124,7 +126,6 @@ const RulerNoteGap = 6;
 const ArrowLength = 7;
 const ArrowHalfWidth = 4;
 const EdgeRadius = 9;
-const EdgeLabelCharWidth = 5.6; // 11px
 const EdgeLabelHeight = 16;
 const MembraneNameGap = 5;
 const LegendHead = 30; // between the last band and the legend
@@ -227,7 +228,8 @@ export interface StackLayout {
 
 // stacks the bands top to bottom; a box is as wide as the columns it spans, and a band is as tall as the
 // taller of its own boxes and its block in the ruler, with the shorter boxes centred in it
-export function layoutStack(data: StackData): StackLayout {
+export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): StackLayout {
+	const type = typeset(style);
 	const columnGap = data.columnGap ?? ColumnGap;
 	const onTop = data.ruler === 'top';
 	// a fitted drawing is built to the width it is given and keeps nothing of it for a side frame, so its
@@ -244,19 +246,18 @@ export function layoutStack(data: StackData): StackLayout {
 	const width = data.fitWidth ?? trackRight + railWidth + sidePad;
 	const membraneAfter = new Map((data.membranes ?? []).map((line) => [line.after, line]));
 	const order = new Map(data.bands.map((band, index) => [band.id, index]));
-	const rulerChars = Math.floor((RulerWidth - RulerClear) / NoteCharWidth);
+	const rulerBox = RulerWidth - RulerClear;
 
 	const measured = data.boxes.map((box) => {
 		const boxWidth =
 			box.span && box.span > 1 ? columnsWidth(box.span, columnWidth, columnGap) : columnWidth;
-		const labelChars = Math.floor((boxWidth - 2 * BoxPadX) / LabelCharWidth);
-		const noteChars = Math.floor((boxWidth - 2 * BoxPadX) / NoteCharWidth);
-		const labelLines = wrap(box.label, labelChars);
-		const noteLines = box.note ? wrap(box.note, noteChars) : [];
+		const inside = boxWidth - 2 * BoxPadX;
+		const labelLines = type.wrap(box.label, inside, type.size.label);
+		const noteLines = box.note ? type.wrap(box.note, inside, type.size.note) : [];
 		// a chip list that is there but empty still makes a container, and an empty body is the statement:
 		// this one keeps nothing
 		const holds = box.chips !== undefined;
-		const chipRows = box.chips ? packedChips(box.chips, boxWidth - 2 * BoxPadX) : [];
+		const chipRows = box.chips ? packedChips(box.chips, inside, type) : [];
 		const chipsHeight = chipRows.length
 			? ChipTop + chipRows.length * (ChipHeight + ChipGap) - ChipGap
 			: 0;
@@ -292,7 +293,7 @@ export function layoutStack(data: StackData): StackLayout {
 	// does not have its name run into the band above
 	const rulerHeights = data.bands.map((band) => {
 		if (onTop) return 0; // a name over its band takes a line of its own and none of the bands height
-		const noteCount = band.note ? wrap(band.note, rulerChars).length : 0;
+		const noteCount = band.note ? type.wrap(band.note, rulerBox, type.size.note).length : 0;
 		return (
 			(band.region?.length ?? 0) * RegionLine +
 			LabelLine +
@@ -322,7 +323,9 @@ export function layoutStack(data: StackData): StackLayout {
 
 	data.bands.forEach((band, index) => {
 		const top = tops[index];
-		bands.push(onTop ? laidOverBand(band, trackX, top) : laidBesideBand(band, top, rulerChars));
+		bands.push(
+			onTop ? laidOverBand(band, trackX, top) : laidBesideBand(band, top, rulerBox, type)
+		);
 
 		const membrane = membraneAfter.get(band.id);
 		if (membrane) {
@@ -419,7 +422,7 @@ export function layoutStack(data: StackData): StackLayout {
 			arrow: `${x2},${to.y} ${x2 - ArrowHalfWidth},${y2} ${x2 + ArrowHalfWidth},${y2}`,
 			// a label on a straight edge sits in the middle of the gap, which is where it has the most
 			// room on both sides; on an elbow it belongs on the horizontal run, which is the turn
-			...labelAt(edge.label, (x1 + x2) / 2, (x1 === x2 ? (y1 + to.y) / 2 : midY) - 4)
+			...labelAt(edge.label, (x1 + x2) / 2, (x1 === x2 ? (y1 + to.y) / 2 : midY) - 4, type)
 		});
 	}
 
@@ -459,7 +462,10 @@ export function layoutStack(data: StackData): StackLayout {
 	let legendY = bottom + LegendHead;
 	for (const item of data.legend ?? []) {
 		const itemWidth =
-			LegendSwatchWidth + LegendTextGap + item.label.length * NoteCharWidth + LegendItemGap;
+			LegendSwatchWidth +
+			LegendTextGap +
+			type.width(item.label, type.size.note) +
+			LegendItemGap;
 		if (legendX > trackX && legendX + itemWidth > trackRight) {
 			legendX = trackX;
 			legendY += LegendLine;
@@ -519,13 +525,13 @@ function columnsWidth(span: number, columnWidth: number, columnGap: number) {
 
 // the chips of a container, packed into rows the box can hold; one that is wider than the box on its own
 // gets a row to itself and runs over it, which the checker reports
-function packedChips(chips: string[], width: number) {
+function packedChips(chips: string[], width: number, type: Typesetter) {
 	const rows: { text: string; width: number }[][] = [];
 	let row: { text: string; width: number }[] = [];
 	let used = 0;
 
 	for (const text of chips) {
-		const chipWidth = Math.round(text.length * ChipCharWidth + 2 * ChipPadX);
+		const chipWidth = Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
 		if (row.length && used + ChipGap + chipWidth > width) {
 			rows.push(row);
 			row = [];
@@ -540,7 +546,12 @@ function packedChips(chips: string[], width: number) {
 }
 
 // the band name beside its band, a block of its own in the ruler down the left
-function laidBesideBand(band: StackBand, top: number, rulerChars: number): PlacedBand {
+function laidBesideBand(
+	band: StackBand,
+	top: number,
+	rulerBox: number,
+	type: Typesetter
+): PlacedBand {
 	let line = top;
 	const regionLines = (band.region ?? []).map((text, row) => ({
 		text,
@@ -556,7 +567,7 @@ function laidBesideBand(band: StackBand, top: number, rulerChars: number): Place
 		regionLines,
 		label,
 		noteLines: band.note
-			? wrap(band.note, rulerChars).map((text, row) => ({
+			? type.wrap(band.note, rulerBox, type.size.note).map((text, row) => ({
 					text,
 					x: FramePad,
 					y: line + row * NoteLine + 11
@@ -586,8 +597,8 @@ function laidOverBand(band: StackBand, trackX: number, top: number): PlacedBand 
 }
 
 // the label of an edge and the plate under it, so the text stays readable over a line it crosses
-function labelAt(label: string | undefined, x: number, y: number) {
-	const width = (label?.length ?? 0) * EdgeLabelCharWidth + 10;
+function labelAt(label: string | undefined, x: number, y: number, type: Typesetter) {
+	const width = (label ? type.width(label, type.size.small) : 0) + 10;
 	return {
 		labelX: x,
 		labelY: y,
