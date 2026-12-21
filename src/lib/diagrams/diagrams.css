@@ -63,10 +63,13 @@
    filled is the app itself, and a dashed edge on it means the code inside is not ours */
 
 /* a piece of hardware is not code at all, so none of the three frames below say anything about it: it
-   takes the corners off instead, and a square box is a thing you can hold in your hand in every drawing
-   of the chapter, while code and the places it runs in stay rounded */
+   keeps the rounded corner everything else has and says what it is in the body instead, the one flat
+   grey wash in the chapter; the three frames below vary the stroke, so a part varies the fill and the
+   two axes never collide
+   it was square for an afternoon, which separated the two kinds perfectly and fought the rounded
+   language of the app everywhere else, so the corner went back */
 .diagram .node.hardware .box {
-	rx: 0;
+	fill: var(--part-fill, var(--node-fill));
 }
 
 .diagram .node.outside .box {
@@ -406,6 +409,7 @@
 		var(--fds-accent-default) 14%,
 		var(--fds-card-background-default)
 	);
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, var(--fds-card-background-default));
 	--node-stroke: var(--fds-card-stroke-default);
 	--node-stroke-width: 1;
 	--node-radius: 7px; /* the card radius of winui */
@@ -427,6 +431,7 @@
 	--node-fill: transparent;
 	--node-stroke: var(--fds-text-secondary);
 	--node-stroke-width: 1;
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, transparent);
 	--node-radius: 2px;
 	--label-font: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 	--label-weight: 500;
@@ -458,6 +463,11 @@
 	--node-fill-accent: color-mix(in srgb, var(--fds-accent-default) 18%, transparent);
 	--node-stroke: transparent;
 	--node-stroke-width: 0;
+	--part-fill: color-mix(
+		in srgb,
+		var(--fds-text-primary) 9%,
+		var(--fds-card-background-secondary)
+	);
 	--node-radius: 12px;
 	--label-font: var(--fds-font-family-text);
 	--label-weight: 600;
@@ -485,6 +495,7 @@
 	--node-fill: var(--fds-card-background-default);
 	--node-stroke: var(--fds-text-secondary);
 	--node-stroke-width: 1.4;
+	--part-fill: color-mix(in srgb, var(--fds-text-primary) 7%, var(--fds-card-background-default));
 	--node-radius: 10px;
 	--label-font: var(--fds-font-family-text);
 	--label-weight: 600;
