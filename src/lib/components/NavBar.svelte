@@ -278,11 +278,17 @@
 
 	/*  a click anywhere closes the sheet, the bar it hangs from included: that click is spent on the
 	    dismiss and does not reach what it landed on, which is how a flyout gives way in Windows
-	    it covers the button too, so clicking that a second time closes what it opened  */
+	    it covers the button too, so clicking that a second time closes what it opened
+	    the size is written out rather than taken from inset: 0, because the backdrop filter of the bar
+	    makes the bar the frame a fixed child is placed in, and inset: 0 then covered the bar alone
+	    the bar is stuck to the top edge, so starting at its own origin starts at the window  */
 	.scrim {
 		position: fixed;
 		z-index: 1;
-		inset: 0;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100dvh;
 	}
 
 	/*  the page you are on, the way a navigation view marks its selected item: the plate it would get
