@@ -129,6 +129,7 @@
 					</p>
 				{/if}
 				<div class="maker-links">
+					<LinkButton href="/docs/">Developer documentation</LinkButton>
 					<LinkButton href={ContributingUrl}>Contributing guide</LinkButton>
 					<LinkButton href={ProfileUrl}>My GitHub profile</LinkButton>
 				</div>
