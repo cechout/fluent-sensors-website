@@ -7,7 +7,6 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { AppRepositoryUrl } from '#lib/releases.ts';
 
-	// the privacy policy joins the support column once its page exists
 	const Columns = [
 		{
 			title: 'Pages',
@@ -36,7 +35,8 @@
 					label: 'Report a bug',
 					href: `${AppRepositoryUrl}/issues/new?template=bug_report.yml`
 				},
-				{ label: 'Request a feature', href: `${AppRepositoryUrl}/issues/new` }
+				{ label: 'Request a feature', href: `${AppRepositoryUrl}/issues/new` },
+				{ label: 'Privacy', href: '/privacy/' }
 			]
 		}
 	];

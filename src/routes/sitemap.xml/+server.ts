@@ -14,6 +14,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 
 	const paths = [
 		'/',
+		'/privacy/',
 		'/blog/',
 		...loadPosts().map((post) => `/blog/${post.slug}/`),
 		'/changelog/',
