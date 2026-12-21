@@ -4,6 +4,7 @@
 	// the releases are not here, each has its page in the changelog
 	import IconChevron from '~icons/fluent/chevron-right-16-regular';
 	import LinkButton from '#lib/components/LinkButton.svelte';
+	import Meta from '#lib/components/Meta.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import type { PageProps } from './$types';
 
@@ -17,13 +18,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Blog: Fluent Sensors</title>
-	<meta
-		name="description"
-		content="Notes from the developer of Fluent Sensors: how the app came to be, why it exists and where it is going."
-	/>
-</svelte:head>
+<Meta
+	title="Blog: Fluent Sensors"
+	description="Notes from the developer of Fluent Sensors: how the app came to be, why it exists and where it is going."
+/>
 
 <main class="blog">
 	<SectionHeader tag="Blog" title="Notes from the developer." id="blog-title" heading="h1">

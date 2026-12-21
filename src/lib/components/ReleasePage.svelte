@@ -6,6 +6,7 @@
 	import IconMenu from '~icons/fluent/navigation-20-regular';
 	import ChannelRows from '#lib/components/ChannelRows.svelte';
 	import Crumbs from '#lib/components/Crumbs.svelte';
+	import Meta from '#lib/components/Meta.svelte';
 	import NavPane from '#lib/components/NavPane.svelte';
 	import PageBar from '#lib/components/PageBar.svelte';
 	import Prose from '#lib/components/Prose.svelte';
@@ -52,13 +53,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Fluent Sensors {note.version}: changelog</title>
-	<meta name="description" content={note.intro} />
-	{#if canonical}
-		<link rel="canonical" href={releasePath(note.version)} />
-	{/if}
-</svelte:head>
+<Meta
+	title="Fluent Sensors {note.version}: changelog"
+	description={note.intro}
+	canonical={canonical ? releasePath(note.version) : undefined}
+/>
 
 <!--
 	the row that stands in for the pane once there is no room beside the notes: the list behind its

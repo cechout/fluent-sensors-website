@@ -5,19 +5,17 @@
 	import FeatureTiles from '#lib/components/FeatureTiles.svelte';
 	import GetInvolved from '#lib/components/GetInvolved.svelte';
 	import Hero from '#lib/components/Hero.svelte';
+	import Meta from '#lib/components/Meta.svelte';
 	import SectionZone from '#lib/components/SectionZone.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head>
-	<title>Fluent Sensors: hardware sensors in a native Windows 11 app</title>
-	<meta
-		name="description"
-		content="Temperatures, loads, clocks and power of every part of your PC, in a sensor list, live graphs, desktop widgets and your taskbar. Free and open source."
-	/>
-</svelte:head>
+<Meta
+	title="Fluent Sensors: hardware sensors in a native Windows 11 app"
+	description="Temperatures, loads, clocks and power of every part of your PC, in a sensor list, live graphs, desktop widgets and your taskbar. Free and open source."
+/>
 
 <main>
 	<Hero release={data.release} facts={data.facts} />

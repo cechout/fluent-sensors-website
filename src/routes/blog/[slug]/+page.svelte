@@ -1,6 +1,7 @@
 <script lang="ts">
 	// one post of the blog, written by hand in markdown: the picture on top, then the text
 	import Crumbs from '#lib/components/Crumbs.svelte';
+	import Meta from '#lib/components/Meta.svelte';
 	import Pager from '#lib/components/Pager.svelte';
 	import Prose from '#lib/components/Prose.svelte';
 	import type { PageProps } from './$types';
@@ -13,10 +14,7 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{post.title}: Fluent Sensors</title>
-	<meta name="description" content={post.description} />
-</svelte:head>
+<Meta title="{post.title}: Fluent Sensors" description={post.description} />
 
 <main class="post">
 	<Crumbs parent={{ label: 'Blog', href: '/blog/' }} title={post.title} />

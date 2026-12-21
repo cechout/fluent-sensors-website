@@ -1,3 +1,9 @@
 # allow crawling everything by default
 User-agent: *
 Disallow:
+
+# the page behind every address that does not exist; github pages also hands it out under this one, with
+# a 200, and a page that says "this page does not exist" is not worth a search result
+Disallow: /404.html
+
+Sitemap: https://fluentsensors.com/sitemap.xml
