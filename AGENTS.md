@@ -57,6 +57,7 @@ written plainly there: `<!--  workaround: short name  -->`.
 ```text
 FluentSensors-Website/
 ├── src/
+│   ├── docs/         the developer documentation, one markdown file per chapter
 │   ├── lib/          page sections, the app preview, fluent-svelte patches, the release loader, styles
 │   ├── posts/        the blog posts, a folder each with its index.md and pictures
 │   └── routes/       one folder per page: the start page, changelog, blog, privacy
