@@ -18,6 +18,8 @@
 	}
 
 	interface Props {
+		//  the button toggles: pressing it while the pane is open closes it again, since the panes own
+		//  scrim starts below this bar and leaves the button live
 		menu: string; // what the button opens, which is the title of the pane behind it
 		expanded: boolean;
 		onmenu: () => void;

@@ -65,7 +65,7 @@
 	<FoldedNav
 		menu="All releases"
 		expanded={paneOpen}
-		onmenu={() => (paneOpen = true)}
+		onmenu={() => (paneOpen = !paneOpen)}
 		current={note.version}
 		before={steps.older
 			? {

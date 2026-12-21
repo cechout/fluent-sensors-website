@@ -240,9 +240,10 @@
 		display: flex;
 		position: absolute;
 		z-index: 2;
-		/*  the gap a flyout keeps from what opened it  */
+		/*  the gap a flyout keeps from what opened it, centred on it  */
 		top: calc(100% + 6px);
-		left: 0;
+		left: 50%;
+		transform: translateX(-50%);
 		flex-direction: column;
 		gap: 2px;
 		min-width: 180px;
@@ -275,14 +276,13 @@
 		font-weight: 600;
 	}
 
-	/*  the page behind the sheet closes it, and it starts under the bar so the bar stays reachable  */
+	/*  a click anywhere closes the sheet, the bar it hangs from included: that click is spent on the
+	    dismiss and does not reach what it landed on, which is how a flyout gives way in Windows
+	    it covers the button too, so clicking that a second time closes what it opened  */
 	.scrim {
 		position: fixed;
 		z-index: 1;
-		top: var(--navbar-height);
-		right: 0;
-		bottom: 0;
-		left: 0;
+		inset: 0;
 	}
 
 	/*  the page you are on, the way a navigation view marks its selected item: the plate it would get

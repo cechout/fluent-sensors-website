@@ -59,7 +59,7 @@
 		<FoldedNav
 			menu="Documentation"
 			expanded={open}
-			onmenu={() => (open = true)}
+			onmenu={() => (open = !open)}
 			current={title}
 			before={before
 				? { href: before.path ?? '', label: `Chapter before, ${before.title}` }
