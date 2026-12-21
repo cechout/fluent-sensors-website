@@ -270,7 +270,7 @@
    it carries its own name, since the one down the right edge of a stacked drawing is also a rail */
 .diagram .driver-rail .line {
 	stroke: var(--fds-accent-default);
-	stroke-width: 5;
+	stroke-width: 2.5; /* a hair over the stub, so the two read as one piece of wiring */
 	stroke-linecap: round;
 	filter: var(--shape-filter, none);
 }
