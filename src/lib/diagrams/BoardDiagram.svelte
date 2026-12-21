@@ -84,7 +84,7 @@
 				the drawing says what only a kernel driver can reach
 			-->
 			{#if layout.rail}
-				<g class="rail">
+				<g class="driver-rail">
 					{#each layout.rail.stubs as stub (stub.x)}
 						<line class="stub" x1={stub.x} y1={stub.y1} x2={stub.x} y2={stub.y2} />
 					{/each}
@@ -96,7 +96,7 @@
 						y2={layout.rail.y}
 					/>
 					{#each layout.rail.labelLines as line (line.y)}
-						<text class="rail-label" x={line.x} y={line.y}>{line.text}</text>
+						<text class="note rail-note" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
 				</g>
 			{/if}
@@ -120,16 +120,6 @@
 								r={layout.portRadius}
 							/>
 						</g>
-					{/if}
-					{#if part.socket}
-						<!--  a part that plugs in stands in a socket; a soldered one stands on nothing  -->
-						<rect
-							class="socket"
-							x={part.socket.x}
-							y={part.socket.y}
-							width={part.socket.width}
-							height={part.socket.height}
-						/>
 					{/if}
 					<rect
 						class="box"

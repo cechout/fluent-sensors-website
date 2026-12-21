@@ -256,34 +256,25 @@
 }
 
 /* the rail the parts hang off that nothing but a kernel driver can reach, and the stub down from each of
-   them; the rail is drawn, the membership is not written anywhere else */
-.diagram .rail .line {
+   them; the rail is drawn, the membership is not written anywhere else
+   it carries its own name, since the one down the right edge of a stacked drawing is also a rail */
+.diagram .driver-rail .line {
 	stroke: var(--fds-accent-default);
 	stroke-width: 5;
 	stroke-linecap: round;
 	filter: var(--shape-filter, none);
 }
 
-.diagram .rail .stub {
+.diagram .driver-rail .stub {
 	stroke: var(--fds-accent-default);
 	stroke-width: 2;
 	stroke-linecap: round;
 	filter: var(--shape-filter, none);
 }
 
-/* what the rail means, under it and centred on it */
-.diagram .rail-label {
-	fill: var(--fds-text-secondary);
-	font-family: var(--note-font);
-	font-size: 11px;
+/* what the rail means: an ordinary note, centred under it */
+.diagram .rail-note {
 	text-anchor: middle;
-}
-
-/* the socket a part stands in when it plugs into the board rather than being soldered on */
-.diagram .socket {
-	fill: var(--fds-text-tertiary);
-	rx: 2px;
-	filter: var(--shape-filter, none);
 }
 
 /* what joins a part that hangs off the board to the edge it hangs off */

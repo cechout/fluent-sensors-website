@@ -4,17 +4,16 @@
 // it is a floor plan, not a photograph: the grid says what sits on the board, what plugs into it and what
 // hangs off it, which is as much geography as the drawing needs to make its point
 //
-// the three things it draws rather than writes down are the rail, the socket of a part that plugs in and
-// the lead of a part that hangs off the board; a part that is simply soldered on gets none of them, which
-// is what being soldered on looks like
+// the two things it draws rather than writes down are the rail of the parts only a kernel driver reaches
+// and the lead of a part that hangs off the board; a part inside the frame with no lead is simply on it
 
 import { type TextLine, LabelCharWidth, NoteCharWidth, wrap } from '#lib/diagrams/text.ts';
 
 // how the app gets at the part; it picks the frame, the same way a territory does in a layered drawing
 export type BoardReach = 'driver' | 'api';
 
-// where the part physically is, which decides what it is joined to the board with
-export type BoardPlace = 'board' | 'slot' | 'outside';
+// where the part physically is: on the board, or hanging off it on a lead
+export type BoardPlace = 'board' | 'outside';
 
 export interface BoardPart {
 	id: string;
@@ -55,26 +54,24 @@ export interface BoardData {
 // === metrics ===
 
 // in px
-const FramePad = 10;
+// one padding for the drawing and for the inside of the board frame, on every side of both
+const Pad = 16;
 const DefaultCellWidth = 116;
 const CellHeight = 62;
 const CellGapX = 12;
 const CellGapY = 14;
-const PartPadX = 11;
-const PartPadY = 9;
+const PartPadX = 12; // as in a box of a stacked drawing, so a box is a box across the chapter
+const PartPadY = 11;
 const LabelLine = 17; // 14px label
 const NoteLine = 14; // 11px note
 const LabelBaseline = 13;
 const NoteBaseline = 10;
-const OutlinePad = 12; // how far the board outline reaches past the parts inside it
-const OutlineFoot = 20; // more under the last row, where the sockets hang
-const OutlineLabelHeight = 18;
+const OutlineLabelHead = 12; // from the top edge of the board to the name of it
+const OutlineLabelHeight = 12; // the line that name takes
 const RailStub = 16; // from the bottom of a part down to the rail
 const RailBand = 40; // the room the rail and its line take between two rows
 const LeadLength = 26; // of the lead between a part that hangs off the board and the board edge
 const RailBaseline = 17; // of the line under the rail
-const SocketHeight = 6; // the connector a part that plugs in stands in
-const SocketShare = 0.4; // how much of the part the socket is wide
 const PortRadius = 3.5; // where a lead meets the board
 
 // === the laid out drawing ===
@@ -86,7 +83,6 @@ export interface PlacedPart extends BoardPart {
 	height: number;
 	labelLines: TextLine[];
 	noteLines: TextLine[];
-	socket: { x: number; y: number; width: number; height: number } | null;
 	lead: { x: number; y1: number; y2: number } | null;
 }
 
@@ -119,11 +115,11 @@ export interface BoardLayout {
 export function layoutBoard(data: BoardData): BoardLayout {
 	// the cells share whatever the width leaves after the frame and the gaps between them
 	const cellWidth = data.fitWidth
-		? (data.fitWidth - 2 * FramePad - (data.columns - 1) * CellGapX) / data.columns
+		? (data.fitWidth - 2 * Pad - (data.columns - 1) * CellGapX) / data.columns
 		: DefaultCellWidth;
 	const trackWidth = data.columns * cellWidth + (data.columns - 1) * CellGapX;
-	const width = FramePad * 2 + trackWidth;
-	const top = FramePad;
+	const width = Pad * 2 + trackWidth;
+	const top = Pad;
 
 	// the rail runs under the row its parts are in, and takes a band of its own; so do the edges of the
 	// board, which have to hold the label strip, the pad and the lead of whatever hangs off them, none
@@ -137,22 +133,23 @@ export function layoutBoard(data: BoardData): BoardLayout {
 			y += CellHeight + CellGapY;
 			if (before === railRow) y += RailBand;
 			if (before === data.outline.fromRow - 1)
-				y += OutlineLabelHeight + OutlinePad + LeadLength;
-			if (before === data.outline.toRow) y += OutlineFoot + LeadLength;
+				y += OutlineLabelHead + OutlineLabelHeight + Pad + LeadLength;
+			if (before === data.outline.toRow) y += Pad + LeadLength;
 		}
 		return y;
 	};
 
-	const outlineTop = rowTop(data.outline.fromRow) - OutlinePad;
-	const outlineBottom = rowTop(data.outline.toRow) + CellHeight + OutlineFoot;
-	const outlineHead = outlineTop - OutlineLabelHeight;
+	// the frame keeps the same padding on all four sides; the name of the board stands in the room above
+	// the first row, which is that padding plus the line the name takes
+	const outlineBottom = rowTop(data.outline.toRow) + CellHeight + Pad;
+	const outlineHead = rowTop(data.outline.fromRow) - Pad - OutlineLabelHeight - OutlineLabelHead;
 
 	const parts: PlacedPart[] = data.parts.map((part) => {
 		const span = part.span ?? 1;
 		const rows = part.rows ?? 1;
 		const partWidth = span * cellWidth + (span - 1) * CellGapX;
 		const partHeight = rows * CellHeight + (rows - 1) * CellGapY;
-		const x = FramePad + part.column * (cellWidth + CellGapX);
+		const x = Pad + part.column * (cellWidth + CellGapX);
 		const y = rowTop(part.row);
 		const middle = x + partWidth / 2;
 
@@ -188,30 +185,19 @@ export function layoutBoard(data: BoardData): BoardLayout {
 				x: x + PartPadX,
 				y: y + PartPadY + labelLines.length * LabelLine + 2 + line * NoteLine + NoteBaseline
 			})),
-			// a part that plugs in stands in a socket on the board; one that is soldered on stands on
-			// nothing, which is the whole difference between them
-			socket:
-				part.place === 'slot'
-					? {
-							x: middle - (partWidth * SocketShare) / 2,
-							y: y + partHeight,
-							width: partWidth * SocketShare,
-							height: SocketHeight
-						}
-					: null,
 			lead
 		};
 	});
 
 	const outline: PlacedOutline = {
-		x: FramePad - OutlinePad / 2,
+		x: 0,
 		y: outlineHead,
-		width: trackWidth + OutlinePad,
+		width,
 		height: outlineBottom - outlineHead,
 		label: {
 			text: data.outline.label,
-			x: FramePad - OutlinePad / 2 + 10,
-			y: outlineHead + 13
+			x: Pad,
+			y: outlineHead + OutlineLabelHead + 10
 		}
 	};
 
@@ -249,7 +235,7 @@ export function layoutBoard(data: BoardData): BoardLayout {
 
 	return {
 		width,
-		height: lowest + FramePad,
+		height: lowest + Pad,
 		portRadius: PortRadius,
 		outline,
 		parts,
