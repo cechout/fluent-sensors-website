@@ -22,8 +22,6 @@ const TextColumn = 760;
 // three rules against the same clock; the dashed lines are where a broadcast is meant to land
 export const PollingCadence: TimeData = {
 	title: 'Three rules for the same interval',
-	description:
-		'A time axis in steps of 250 ms with three rows above it. Every row reads the same three times: 70 ms, 40 ms and 85 ms. The first rule waits the full interval after each read, so the broadcasts fall behind by the sum of the reads: 70 ms, then 110, then 195. The second subtracts the last read, so it is off by the difference to the next one: on the mark once, then 30 ms early after the fast read, then 15 ms late after the slow one. The third, the one the app uses, starts its read so it ends just before the deadline and holds the payload until the deadline, so all three broadcasts land on the mark.',
 	fitWidth: TextColumn,
 	axis: { every: 250, count: 5, unit: 'ms' },
 	rows: [
@@ -95,8 +93,6 @@ export const PollingCadence: TimeData = {
 // number is by then
 export const PollingTick: TimeData = {
 	title: 'Where the read sits inside one interval',
-	description:
-		'The same 250 ms interval drawn twice, from one broadcast to the next. In the first, the loop waits 160 ms, reads for 70 and holds the payload for the last 20, so the number is 20 ms old when it goes out. In the second, it reads first and waits afterwards: the broadcast lands at the same moment, but the number has waited 180 ms by then.',
 	fitWidth: TextColumn,
 	rows: [
 		{

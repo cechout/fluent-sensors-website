@@ -78,8 +78,7 @@ export interface StackRail {
 }
 
 export interface StackData {
-	title: string; // read out in place of the drawing
-	description: string;
+	title: string; // read out in place of the drawing; what it says instead stands with the text
 	columns: number;
 	columnWidth?: number; // narrower than the default for a drawing with many columns
 	columnGap?: number; // tighter than the default where the columns have to be narrow

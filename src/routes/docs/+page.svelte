@@ -120,15 +120,40 @@
 					</div>
 				{:else if block.kind === 'diagram'}
 					{#if block.name === 'sources'}
-						<StackDiagram data={SensorSources} {style} caption={block.caption} />
+						<StackDiagram
+							data={SensorSources}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else if block.name === 'fanout'}
-						<StackDiagram data={SensorFanOut} {style} caption={block.caption} />
+						<StackDiagram
+							data={SensorFanOut}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else if block.name === 'board'}
-						<BoardDiagram data={BoardReach} {style} caption={block.caption} />
+						<BoardDiagram
+							data={BoardReach}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else if block.name === 'polling-cadence'}
-						<TimeDiagram data={PollingCadence} {style} caption={block.caption} />
+						<TimeDiagram
+							data={PollingCadence}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else if block.name === 'polling-tick'}
-						<TimeDiagram data={PollingTick} {style} caption={block.caption} />
+						<TimeDiagram
+							data={PollingTick}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else}
 						{unknown(block.name)}
 					{/if}

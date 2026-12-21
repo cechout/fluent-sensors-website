@@ -1,14 +1,23 @@
 // a chapter of the developer documentation, written as markdown under src/docs: one file per chapter,
 // named by the slug it is listed under
 //
-// the text is markdown so that it can be edited as text, without tags to close and without a brace
-// meaning anything; what the markdown cannot carry is the drawings, so each of them keeps its place in
-// the chapter with a line of its own:
+// the text is markdown and nothing else: paragraphs, points, headings, a line as long as it wants to
+// be, since what wraps it is the window it is read in and not the file
 //
-//     ::diagram polling-cadence      a drawing, by the name the page knows it under
-//     The same three reads in every row.      the lines under it, up to the blank one, are its caption
+// what markdown cannot carry is the drawings, so each of them keeps its place in the chapter as a block
+// of its own, fenced because a fence is the one thing in markdown that is never reflowed and never
+// reinterpreted:
 //
-//     ::chapters                     the list of chapters, which is built from the chapter index
+//     ```diagram polling-cadence      a drawing, by the name the page draws it under
+//     The same three reads in every row.      a line of its caption, one point to the line
+//
+//     spoken: A time axis in steps of 250 ms ...      what a screen reader says in its place
+//     ```
+//
+//     ```chapters                     the list of chapters, which is built from the chapter index
+//     ```
+//
+// every other fenced block is a code block and stays with the markdown
 //
 // a heading may name its own anchor, `## The two sources {#two-sources}`, so the address of a section
 // survives a change of wording; a heading that names none is given the slug of its title
@@ -18,7 +27,7 @@ import type { Section } from '#lib/docs.ts';
 
 export type ChapterBlock =
 	| { kind: 'text'; html: string }
-	| { kind: 'diagram'; name: string; caption: string[] }
+	| { kind: 'diagram'; name: string; caption: string[]; description: string }
 	| { kind: 'chapters' };
 
 export interface ChapterText {
@@ -33,6 +42,7 @@ const Sources = import.meta.glob('/src/docs/*.md', {
 }) as Record<string, string>;
 
 const Heading = /^(#{2,3})\s+(.+?)(?:\s*\{#([\w-]+)\})?\s*$/;
+const Spoken = /^spoken:\s*(.+)$/;
 
 export function loadChapter(slug: string): ChapterText {
 	const source = Sources[`/src/docs/${slug}.md`];
@@ -42,7 +52,7 @@ export function loadChapter(slug: string): ChapterText {
 	const sections: Section[] = [];
 	let lines: string[] = [];
 	let ids: string[] = []; // the anchors of the headings in the chunk being collected, in order
-	let fenced = false;
+	let fenced = false; // inside a code block, where a line is text and nothing else
 
 	// a chunk of markdown becomes one block of html, and its headings get the anchors they named
 	const flush = () => {
@@ -65,7 +75,32 @@ export function loadChapter(slug: string): ChapterText {
 	for (let index = 0; index < all.length; index += 1) {
 		const line = all[index];
 
-		if (line.startsWith('```')) fenced = !fenced;
+		if (line.startsWith('```')) {
+			if (fenced) {
+				fenced = false;
+				lines.push(line);
+				continue;
+			}
+
+			const [marker, name] = line.slice(3).trim().split(/\s+/);
+			if (marker !== 'diagram' && marker !== 'chapters') {
+				fenced = true; // an ordinary code block, which belongs to the markdown
+				lines.push(line);
+				continue;
+			}
+
+			//  the block runs to its closing fence, and what stands between the two is ours to read
+			const body: string[] = [];
+			index += 1;
+			while (index < all.length && !all[index].startsWith('```')) {
+				body.push(all[index]);
+				index += 1;
+			}
+
+			flush();
+			blocks.push(marker === 'chapters' ? { kind: 'chapters' } : drawing(slug, name, body));
+			continue;
+		}
 
 		if (!fenced) {
 			const heading = Heading.exec(line);
@@ -77,30 +112,6 @@ export function loadChapter(slug: string): ChapterText {
 				lines.push(`${hashes} ${title}`);
 				continue;
 			}
-
-			if (line.startsWith('::')) {
-				flush();
-				const [marker, name] = line.slice(2).trim().split(/\s+/);
-
-				if (marker === 'chapters') {
-					blocks.push({ kind: 'chapters' });
-					continue;
-				}
-
-				if (marker !== 'diagram' || !name) {
-					throw new Error(
-						`src/docs/${slug}.md: "${line.trim()}" is not a block this page has`
-					);
-				}
-
-				const caption: string[] = [];
-				while (index + 1 < all.length && all[index + 1].trim()) {
-					caption.push(all[index + 1].trim());
-					index += 1;
-				}
-				blocks.push({ kind: 'diagram', name, caption });
-				continue;
-			}
 		}
 
 		lines.push(line);
@@ -108,6 +119,33 @@ export function loadChapter(slug: string): ChapterText {
 	flush();
 
 	return { blocks, sections };
+}
+
+// what stands inside a drawing block: its caption, a point to the line, and the one line that says what
+// a reader who cannot see the drawing is told in its place
+function drawing(slug: string, name: string | undefined, body: string[]): ChapterBlock {
+	if (!name) throw new Error(`src/docs/${slug}.md: a drawing block names no drawing`);
+	const where = `src/docs/${slug}.md: the drawing "${name}"`;
+
+	const caption: string[] = [];
+	let description = '';
+	for (const line of body) {
+		const text = line.trim();
+		if (!text) continue;
+		const spoken = Spoken.exec(text);
+		if (spoken) {
+			if (description) throw new Error(`${where} is spoken twice`);
+			description = spoken[1].trim();
+			continue;
+		}
+		caption.push(text);
+	}
+
+	//  a drawing nobody can see and nobody is told about would pass every other check there is
+	if (!description)
+		throw new Error(`${where} has no "spoken:" line, which a screen reader reads`);
+
+	return { kind: 'diagram', name, caption, description };
 }
 
 // the anchor a heading gets when it names none: its own words, lowercase, joined by hyphens

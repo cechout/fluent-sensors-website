@@ -55,8 +55,7 @@ export interface TimeRow {
 }
 
 export interface TimeData {
-	title: string; // read out in place of the drawing
-	description: string;
+	title: string; // read out in place of the drawing; what it says instead stands with the text
 	// the drawing is built to the width the page gives it and the scale follows from it; a drawing
 	// without one keeps the px per ms it carries
 	fitWidth?: number;

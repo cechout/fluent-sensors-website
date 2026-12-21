@@ -43,8 +43,7 @@ export interface BoardRail {
 }
 
 export interface BoardData {
-	title: string; // read out in place of the drawing
-	description: string;
+	title: string; // read out in place of the drawing; what it says instead stands with the text
 	columns: number;
 	rows: number;
 	fitWidth?: number; // built to the width the page gives it; the cells share what is left
