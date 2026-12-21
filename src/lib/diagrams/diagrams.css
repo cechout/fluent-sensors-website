@@ -25,7 +25,11 @@
 
 .diagram svg {
 	display: block;
+	/* it gives way with the column down to the width where a note is still a readable 10px, and the
+	   frame scrolls sideways from there rather than shrinking the drawing into a picture of a drawing;
+	   640 of the 760 it is built to is the floor, which is a sixth off */
 	max-width: 100%;
+	min-width: 640px;
 	height: auto;
 }
 
