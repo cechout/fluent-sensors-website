@@ -13,11 +13,12 @@ const TextColumn = 760;
 export const BoardReach: BoardData = {
 	title: 'What PawnIO actually reaches',
 	description:
-		'A floor plan of a PC. Inside the mainboard, on a rail of their own: the processor, the memory slots and the super IO chip, the three parts nothing but the PawnIO kernel driver reaches. Also inside it, the graphics card and the drives in their sockets and the network adapter soldered on. Hanging off the board on leads: the display above it, the battery and the power supply under it. Everything but the three on the rail already has an API in user mode, and keeps reading when PawnIO is not installed.',
+		'A floor plan of a PC. Inside the mainboard, on a rail of their own: the processor, the memory chips and the super IO chip, the three parts nothing but the PawnIO kernel driver reaches. Also inside it, the graphics card and the drives in their sockets and the network adapter soldered on. Hanging off the board on leads: the display above it, the battery and the power supply under it. Everything but the three on the rail already has an API in user mode, and keeps reading when PawnIO is not installed.',
 	columns: 6,
 	rows: 4,
 	fitWidth: TextColumn,
-	outline: { label: 'the mainboard', fromRow: 1, toRow: 2 },
+	// the name of a place, set like the territory headings of the stacked drawings
+	outline: { label: 'THE MAINBOARD', fromRow: 1, toRow: 2 },
 	rail: {
 		through: ['cpu', 'ram', 'superio'],
 		label: 'only PawnIO reaches these: privileged instructions and chip ports, which user mode may not run'
@@ -26,7 +27,7 @@ export const BoardReach: BoardData = {
 		{
 			id: 'display',
 			label: 'display',
-			note: 'DDC/CI and QueryDisplayConfig, down the cable',
+			note: 'DDC/CI and QueryDisplayConfig',
 			column: 4,
 			row: 0,
 			span: 2,
@@ -45,8 +46,8 @@ export const BoardReach: BoardData = {
 		},
 		{
 			id: 'ram',
-			label: 'memory slots',
-			note: 'the SPD of each module, over the SMBus',
+			label: 'memory SPD',
+			note: 'one chip per module, over the SMBus',
 			column: 2,
 			row: 1,
 			span: 2,
@@ -65,7 +66,7 @@ export const BoardReach: BoardData = {
 		},
 		{
 			id: 'gpu',
-			label: 'graphics',
+			label: 'GPU',
 			note: 'a card in a PCIe slot, or in the package on a laptop',
 			column: 0,
 			row: 2,

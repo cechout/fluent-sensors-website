@@ -174,7 +174,7 @@
 				What runs now counts the deadline from the previous broadcast, never from an
 				absolute grid, so an overrun shifts the phase instead of being paid back by a tick
 				that comes too early. Inside one interval the order is always the same, wait, read,
-				broadcast, so the only thing the loop can move is how long it idles first. It idles
+				broadcast, so the only thing the loop can move is how long it waits first. It waits
 				for as long as it can: the read is planned to end just before the deadline, against
 				the slowest of the last eight reads plus five milliseconds of margin.
 			</p>

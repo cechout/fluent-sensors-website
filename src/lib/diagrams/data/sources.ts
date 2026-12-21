@@ -8,6 +8,9 @@
 // the frames carry what the ruler cannot: what runs inside our own process, and which of that is our own
 // code; where a box runs is the ruler, so the frames say nothing about it
 //
+// the nine at the top are hardware and take the square frame of a part, the same shape they have in the
+// drawing of the board; the three code frames say whose code it is, which is nothing to say about silicon
+//
 // every api named here was read off the binaries: the pawnio module list and the nvapi, adl and ioctl
 // entry points in LibreHardwareMonitorLib, and the calls in WinSensorSource
 //
@@ -26,7 +29,7 @@ export const SensorSources: StackData = {
 		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib reads the PawnIO device with one ioctl per value and calls the vendor libraries and the device ioctls for the rest, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
 	columns: 9,
 	// nine columns share the text column: 77 each, which leaves 53 inside a tile and still fits the
-	// longest hardware name, Network, on one line at the full label size
+	// longest hardware name on one line at the full label size
 	fitWidth: TextColumn,
 	columnGap: 8,
 	ruler: 'top', // beside the bands the ruler would cost a sixth of the column
@@ -40,15 +43,15 @@ export const SensorSources: StackData = {
 	membranes: [{ after: 'hardware' }, { after: 'drivers' }],
 	boxes: [
 		// --- the hardware, in the order that keeps both driver spans in one piece ---
-		{ id: 'cpu', band: 'hardware', column: 0, label: 'CPU', territory: 'outside' },
-		{ id: 'lpc', band: 'hardware', column: 1, label: 'Super IO, EC', territory: 'outside' },
-		{ id: 'spd', band: 'hardware', column: 2, label: 'RAM SPD', territory: 'outside' },
-		{ id: 'gpu', band: 'hardware', column: 3, label: 'GPU', territory: 'outside' },
-		{ id: 'battery', band: 'hardware', column: 4, label: 'Battery', territory: 'outside' },
-		{ id: 'psu', band: 'hardware', column: 5, label: 'Power supply', territory: 'outside' },
-		{ id: 'drives', band: 'hardware', column: 6, label: 'Drives', territory: 'outside' },
-		{ id: 'net', band: 'hardware', column: 7, label: 'Network', territory: 'outside' },
-		{ id: 'display', band: 'hardware', column: 8, label: 'Display', territory: 'outside' },
+		{ id: 'cpu', band: 'hardware', column: 0, label: 'CPU', territory: 'hardware' },
+		{ id: 'lpc', band: 'hardware', column: 1, label: 'super IO, EC', territory: 'hardware' },
+		{ id: 'spd', band: 'hardware', column: 2, label: 'memory SPD', territory: 'hardware' },
+		{ id: 'gpu', band: 'hardware', column: 3, label: 'GPU', territory: 'hardware' },
+		{ id: 'battery', band: 'hardware', column: 4, label: 'battery', territory: 'hardware' },
+		{ id: 'psu', band: 'hardware', column: 5, label: 'power supply', territory: 'hardware' },
+		{ id: 'drives', band: 'hardware', column: 6, label: 'drives', territory: 'hardware' },
+		{ id: 'net', band: 'hardware', column: 7, label: 'network', territory: 'hardware' },
+		{ id: 'display', band: 'hardware', column: 8, label: 'display', territory: 'hardware' },
 
 		// --- the drivers; one you install covers three kinds of hardware, the ones already there cover six ---
 		{

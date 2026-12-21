@@ -22,8 +22,9 @@ export const PollingCadence: TimeData = {
 		{
 			label: 'first try',
 			segments: [
-				{ length: 250, kind: 'wait' },
-				{ length: 70, kind: 'read' },
+				// the two kinds are named here, the first time they appear in the chapter
+				{ length: 250, kind: 'wait', label: 'wait' },
+				{ length: 70, kind: 'read', label: 'read' },
 				{ length: 250, kind: 'wait' },
 				{ length: 70, kind: 'read' },
 				{ length: 250, kind: 'wait' },
@@ -85,7 +86,7 @@ export const PollingTick: TimeData = {
 			label: 'what runs',
 			accent: true,
 			segments: [
-				{ length: 180, kind: 'wait', label: 'idle' },
+				{ length: 180, kind: 'wait', label: 'wait' },
 				{ length: 70, kind: 'read', label: 'read' }
 			],
 			marks: [
@@ -93,13 +94,13 @@ export const PollingTick: TimeData = {
 				{ at: 250, label: 'broadcast' }
 			],
 			span: { from: 0, to: 250, label: 'the rate you set, 250 ms' },
-			note: 'the idle is planned so the read ends just before the deadline, five milliseconds of margin against the slowest of the last eight reads'
+			note: 'the wait is planned so the read ends just before the deadline, five milliseconds of margin against the slowest of the last eight reads'
 		},
 		{
 			label: 'the other way',
 			segments: [
 				{ length: 70, kind: 'read', label: 'read' },
-				{ length: 180, kind: 'wait', label: 'idle' }
+				{ length: 180, kind: 'wait', label: 'wait' }
 			],
 			marks: [
 				{ at: 0, label: 'broadcast' },

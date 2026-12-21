@@ -62,6 +62,13 @@
    ours; where it runs is already the ruler down the left, so the frame does not say that a second time
    filled is the app itself, and a dashed edge on it means the code inside is not ours */
 
+/* a piece of hardware is not code at all, so none of the three frames below say anything about it: it
+   takes the corners off instead, and a square box is a thing you can hold in your hand in every drawing
+   of the chapter, while code and the places it runs in stay rounded */
+.diagram .node.hardware .box {
+	rx: 0;
+}
+
 .diagram .node.outside .box {
 	fill: none;
 	stroke: var(--fds-text-secondary);
@@ -306,6 +313,12 @@
 	stroke-width: var(--node-stroke-width);
 }
 
+/* the row the running text is about: the mark that opens its name takes the accent, which is the one
+   place a row is named and the one place that marks it without colouring what it measures */
+.diagram .time-row.accent .band-mark {
+	fill: var(--fds-accent-default);
+}
+
 .diagram .accent .tick {
 	fill: var(--node-fill-accent, var(--tick-fill));
 	stroke: var(--fds-accent-default);
@@ -358,13 +371,14 @@
 	text-anchor: middle;
 }
 
-/* the bracket that says what a row is doing wrong takes the accent */
+/* the bracket that says what a row is doing wrong: it takes the critical colour, not the accent, since
+   the accent already means the path the text is explaining and the two meet in the same drawing */
 .diagram .bracket.error .span {
-	stroke: var(--fds-accent-default);
+	stroke: var(--fds-system-critical);
 }
 
 .diagram .bracket.error .span-label {
-	fill: var(--fds-accent-text-primary);
+	fill: var(--fds-system-critical);
 	font-weight: 600;
 }
 

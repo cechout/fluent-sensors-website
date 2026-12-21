@@ -74,7 +74,7 @@
 					width={layout.outline.width}
 					height={layout.outline.height}
 				/>
-				<text class="lane" x={layout.outline.label.x} y={layout.outline.label.y}>
+				<text class="region" x={layout.outline.label.x} y={layout.outline.label.y}>
 					{layout.outline.label.text}
 				</text>
 			</g>
@@ -102,7 +102,8 @@
 			{/if}
 
 			{#each layout.parts as part (part.id)}
-				<g class="node" class:accent={part.reach === 'driver'}>
+				<!--  every part here is hardware; the rail says which of them needs the driver  -->
+				<g class="node hardware">
 					{#if part.lead}
 						<!--  what hangs off the board is joined to it, at a port on the edge it hangs off  -->
 						<g class="hangs">

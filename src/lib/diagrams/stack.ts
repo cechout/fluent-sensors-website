@@ -14,7 +14,9 @@ import { laidHeading } from '#lib/diagrams/heading.ts';
 // what a box is to the app, which is the one thing the frame carries; where it runs is the ruler down the
 // left, so the frame does not say that a second time
 // filled means it is in our process, and a dashed edge on a filled box means the code in it is not ours
-export type Territory = 'outside' | 'in-process' | 'ours';
+// what the frame of a box says: whether the thing is hardware at all, and for code, whose it is and
+// whether it runs in our process; hardware is square, everything else is rounded
+export type Territory = 'hardware' | 'outside' | 'in-process' | 'ours';
 
 export interface StackBand {
 	id: string;
