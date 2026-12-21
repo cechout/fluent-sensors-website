@@ -4,15 +4,15 @@ What the app is built on, what has to be installed before the first build, the o
 
 ## What the app is {#what-it-is}
 
-Fluent Sensors is a hardware monitor for Windows 10 and 11, written in C# on .NET 10 with WinUI 3 and the Windows App SDK. It reads its sensors through LibreHardwareMonitorLib, which reaches the parts that have no API of their own through the PawnIO kernel driver; the graphs are drawn by LiveCharts2 on SkiaSharp. It is a native app rather than a web view in a window, and the point of it is that it looks and behaves like one.
+Fluent Sensors is a hardware monitor for Windows 10 and 11, written in C# on .NET 10 with [WinUI 3](https://github.com/microsoft/microsoft-ui-xaml) and the [Windows App SDK](https://github.com/microsoft/WindowsAppSDK). It reads its sensors through [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), which reaches the parts that have no API of their own through the [PawnIO](https://pawnio.eu) kernel driver; the graphs are drawn by [LiveCharts2](https://github.com/Live-Charts/LiveCharts2) on [SkiaSharp](https://github.com/mono/SkiaSharp). It is a native app rather than a web view in a window, and the point of it is that it looks and behaves like one.
 
 Every build is x64. WinUI 3 has no `Any CPU` configuration, so the platform is not a preference here but the only option there is. The app also needs administrator rights to read the hardware at all, which matters as soon as you want to run it from Visual Studio.
 
-It ships three ways: an installer, a portable zip, and an MSIX in the Microsoft Store. They are the same app with three different ideas of where it lives and how it updates itself, and `AppDistribution` is the single thing that knows which of the three is running. Ask it rather than guessing from a path, and ask it before assuming that self-update exists at all, because in the Store build the Store does the updating.
+It ships three ways: an installer, a portable zip, and an MSIX in the [Microsoft Store](https://apps.microsoft.com/detail/9PK7F87MWXKF). They are the same app with three different ideas of where it lives and how it updates itself, and [`AppDistribution`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/AppDistribution.cs) is the single thing that knows which of the three is running. Ask it rather than guessing from a path, and ask it before assuming that self-update exists at all, because in the Store build the Store does the updating.
 
 ## What you need before the first build {#prerequisites}
 
-Visual Studio 2026, because the project targets .NET 10, with two workloads from the Visual Studio Installer:
+[Visual Studio 2026](https://visualstudio.microsoft.com/), because the project targets .NET 10, with two workloads from the Visual Studio Installer:
 
 - **.NET desktop development**
 - **WinUI application development**, with _.NET WinUI app development tools_ ticked in the optional components beside it
@@ -23,7 +23,7 @@ PawnIO is not needed to build or run anything. Without it the CPU registers, the
 
 ## Build and run {#build}
 
-In Visual Studio: open `FluentSensors.slnx`, set the solution platform to `x64`, set the launch profile to `FluentSensors (Unpackaged)`, press F5.
+In Visual Studio: open [`FluentSensors.slnx`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors.slnx), set the solution platform to `x64`, set the launch profile to `FluentSensors (Unpackaged)`, press F5.
 
 From a command line, restore with the .NET CLI and then hand the build to MSBuild:
 
@@ -37,9 +37,11 @@ msbuild FluentSensors/FluentSensors.csproj -p:Configuration=Release -p:Platform=
 
 **Build with `msbuild.exe`, never with `dotnet build`.** The project has a COM reference for UIAutomation, and resolving one needs `ResolveComReference`, a task that exists only in the full .NET Framework MSBuild. The .NET CLI stops at `MSB4803` and the message does not say why.
 
-Publishing has a rule of its own: it goes through the `FolderProfile` publish profile and only after a full build has run. The XAML compiler resolves `x:Bind` against types from the project itself, and it does that in `MarkupCompilePass2` against the assembly a build produces. Publish a fresh checkout without one and it fails with `WMC0909` or `WMC9999`, which also do not say why.
+Publishing has a rule of its own: it goes through the [`FolderProfile`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Properties/PublishProfiles/FolderProfile.pubxml) publish profile and only after a full build has run. The XAML compiler resolves `x:Bind` against types from the project itself, and it does that in `MarkupCompilePass2` against the assembly a build produces. Publish a fresh checkout without one and it fails with `WMC0909` or `WMC9999`, which also do not say why.
 
 ## A tour of the repository {#repository}
+
+Everything lives in one repository, [cechout/fluent-sensors](https://github.com/cechout/fluent-sensors), and [AGENTS.md](https://github.com/cechout/fluent-sensors/blob/main/AGENTS.md) at its root is where the conventions are written down.
 
 ```text
 fluent-sensors/
@@ -59,9 +61,9 @@ fluent-sensors/
 
 Two things in that list are worth a sentence each.
 
-`Features/` is where a screen lives, and a screen is a folder rather than a pair of files in two distant places: the view, its view model and any window it owns stand together. `Core/` is what they all stand on, and `LhmHardwareTreeService` in it is the one every page eventually reads from.
+[`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is where a screen lives, and a screen is a folder rather than a pair of files in two distant places: the view, its view model and any window it owns stand together. [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is what they all stand on, and [`LhmHardwareTreeService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Lhm/LhmHardwareTreeService.cs) in it is the one every page eventually reads from.
 
-`FluentSensors.WidgetProvider/` is a second project and not a folder of the first. The Windows widgets board starts it as a COM server without elevation, which the app itself could never be, so the two are separate processes that talk over a named pipe. It is packed into the MSIX build only, since the board has no way to reach an app that was installed from a zip.
+[`FluentSensors.WidgetProvider/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors.WidgetProvider) is a second project and not a folder of the first. The Windows widgets board starts it as a COM server without elevation, which the app itself could never be, so the two are separate processes that talk over a named pipe. It is packed into the MSIX build only, since the board has no way to reach an app that was installed from a zip.
 
 The prefix on a type name says where its data comes from, and it is worth knowing before the first search: `Lhm` for everything facing LibreHardwareMonitorLib, `Win` for everything reading Windows itself, WMI, Win32 and DXGI.
 

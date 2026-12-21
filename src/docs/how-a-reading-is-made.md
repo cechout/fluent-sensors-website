@@ -16,9 +16,9 @@ Two sources feed one loop:
 - [**LibreHardwareMonitorLib**](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) reaches the CPU, the Super IO chip and the memory SPD through the PawnIO kernel driver, which it opens by name as `\\?\GLOBALROOT\Device\PawnIO`,
 - and everything else through the vendor libraries and the device ioctls that Windows and the graphics driver already ship.
 
-WinSensorSource reads what Windows already knows, on its own thread, so a slow WMI call never holds a reading up. Drives and network are the two the sources overlap on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the Wi-Fi link rate that it has no sensor for.
+[WinSensorSource](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs) reads what Windows already knows, on its own thread, so a slow WMI call never holds a reading up. Drives and network are the two the sources overlap on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the Wi-Fi link rate that it has no sensor for.
 
-What leaves the loop is one list per tick, and five services take it straight off the event: `LhmHardwareTreeService`, `TaskbarWidgetViewModel`, `WidgetViewModel`, `WidgetBoardService` and `CsvLoggingService`
+What leaves the loop is one list per tick, and five services take it straight off the event: [`LhmHardwareTreeService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Lhm/LhmHardwareTreeService.cs), [`TaskbarWidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarWidgetViewModel.cs), [`WidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/Widget/WidgetViewModel.cs), [`WidgetBoardService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/WidgetBoard/WidgetBoardService.cs) and [`CsvLoggingService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/CsvLogging/CsvLoggingService.cs)
 
 The first keeps a live object for every sensor, grouped by device, and the pages of the main window bind to those, which is why a row on the sensors page or a point on a graph updates without anyone telling it to.
 

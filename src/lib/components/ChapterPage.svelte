@@ -294,6 +294,14 @@
 		text-decoration: none;
 	}
 
+	/*  a name inside a link is the link: the plate it would carry on its own fights the one the link
+	    draws under the pointer, and the two of them stacked read as a button in a button  */
+	.text :global(a code) {
+		padding: 0;
+		background: none;
+		color: inherit;
+	}
+
 	.text :global(a:hover) {
 		background: var(--fds-subtle-fill-secondary);
 	}
