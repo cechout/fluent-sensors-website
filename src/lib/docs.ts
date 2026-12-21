@@ -15,11 +15,15 @@ export interface Chapter {
 	path?: string;
 }
 
+// the chapter the documentation opens on: it is /docs itself and has no address of its own under it
+export const Opening = 'start-here';
+
 export const Chapters: Chapter[] = [
 	{
 		slug: 'start-here',
 		title: 'Start here',
-		lead: 'What the app is, how to build it, a tour of the repository'
+		lead: 'What the app is, how to build it, a tour of the repository',
+		path: '/docs/'
 	},
 	{
 		slug: 'architecture',
@@ -30,7 +34,7 @@ export const Chapters: Chapter[] = [
 		slug: 'how-a-reading-is-made',
 		title: 'How a reading is made',
 		lead: 'The sources, the path of one value, the polling loop',
-		path: '/docs/'
+		path: '/docs/how-a-reading-is-made/'
 	},
 	{
 		slug: 'the-surfaces',
