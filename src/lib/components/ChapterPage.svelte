@@ -6,6 +6,7 @@
 	// the diagram style comes from the picker while it is being chosen, and a build renders the first one
 	import ChapterBar from '#lib/components/ChapterBar.svelte';
 	import CodeBlock from '#lib/components/CodeBlock.svelte';
+	import Meta from '#lib/components/Meta.svelte';
 	import NavPane from '#lib/components/NavPane.svelte';
 	import SectionHeader from '#lib/components/SectionHeader.svelte';
 	import BoardDiagram from '#lib/diagrams/BoardDiagram.svelte';
@@ -82,10 +83,7 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{entry?.title ?? 'Documentation'}: Fluent Sensors</title>
-	<meta name="description" content={chapter.intro} />
-</svelte:head>
+<Meta title="{entry?.title ?? 'Documentation'}: Fluent Sensors" description={chapter.intro} />
 
 <ChapterBar current={slug} />
 

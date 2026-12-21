@@ -23,7 +23,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			//  github pages serves 404.html for an address it does not have a file for, so the build
+			//  writes one: the shell of the site, which resolves the address and shows the error page
+			adapter: adapter({ fallback: '404.html' }),
 			prerender: {
 				// the blog builds a page for every published post, and while there is none yet its post route
 				// has nothing to build; any other route the build never reaches still fails it
