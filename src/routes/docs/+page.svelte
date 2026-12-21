@@ -156,17 +156,20 @@
 
 			<h2 id="polling-loop">Why the polling loop is hand written</h2>
 			<p>
-				Every graph shifts exactly one point per broadcast, so uneven spacing shows up as
-				uneven scroll speed. The configured rate has to be the target and the floor at once,
-				and the two simpler waits miss it in opposite directions.
+				A read never takes the same time twice. SMBus, the device ioctls and WMI all vary
+				with the hardware and with what else the machine is doing, and in the example below
+				the same three reads take 70, 40 and 85 milliseconds. Every graph shifts exactly one
+				point per broadcast, so that variation must not reach the cadence: uneven spacing
+				shows up as uneven scroll speed. The configured rate has to be the target and the
+				floor at once, and the two simpler waits miss it in opposite directions.
 			</p>
 
 			<TimeDiagram
 				data={PollingCadence}
 				{style}
 				caption={[
-					'Three rules against the same clock.',
-					'The first two intervals already say what each one does.'
+					'The same three reads in every row: 70, 40 and 85 ms.',
+					'Only the last rule keeps the interval whatever the read does.'
 				]}
 			/>
 
@@ -174,16 +177,19 @@
 				What runs now counts the deadline from the previous broadcast, never from an
 				absolute grid, so an overrun shifts the phase instead of being paid back by a tick
 				that comes too early. Inside one interval the order is always the same, wait, read,
-				broadcast, so the only thing the loop can move is how long it waits first. It waits
-				for as long as it can: the read is planned to end just before the deadline, against
-				the slowest of the last eight reads plus five milliseconds of margin.
+				hold, broadcast: the payload waits for the deadline rather than going out when the
+				read happens to finish, which is what keeps the read duration out of the cadence.
+				The only thing left to place is the read itself, and it is placed as late as it can
+				be, so the number is as young as possible when it goes out: it is planned to end
+				just before the deadline, against the slowest of the last eight reads plus five
+				milliseconds of margin.
 			</p>
 
 			<TimeDiagram
 				data={PollingTick}
 				{style}
 				caption={[
-					'Both keep the interval.',
+					'Both broadcast on the deadline.',
 					'Reading last keeps the number from being an interval behind.'
 				]}
 			/>

@@ -58,9 +58,11 @@
 						<rect
 							class={block.kind === 'read'
 								? 'seg-read'
-								: block.kind === 'wait'
-									? 'seg-wait'
-									: 'tick'}
+								: block.kind === 'hold'
+									? 'seg-hold'
+									: block.kind === 'wait'
+										? 'seg-wait'
+										: 'tick'}
 							x={block.x}
 							y={row.barTop}
 							width={block.width}

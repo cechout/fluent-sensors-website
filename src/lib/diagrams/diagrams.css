@@ -339,6 +339,14 @@
 	stroke-width: 1;
 }
 
+/* the tail of a read that is waiting for its deadline: the same colour as the read, a fraction of its
+   weight, so it reads as the end of that read rather than as the next idle stretch */
+.diagram .seg-hold {
+	fill: var(--hold-fill, color-mix(in srgb, var(--fds-accent-default) 9%, transparent));
+	stroke: var(--node-stroke);
+	stroke-width: var(--node-stroke-width);
+}
+
 /* a moment worth naming, drawn through the row */
 .diagram .mark {
 	stroke: var(--fds-text-tertiary);

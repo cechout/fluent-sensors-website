@@ -9,7 +9,9 @@ import { HeadHeight, laidHeading } from '#lib/diagrams/heading.ts';
 
 export interface TimeSegment {
 	length: number; // in ms
-	kind: 'tick' | 'wait' | 'read';
+	// a hold is a wait of its own kind: the value is already read and is being kept back for its
+	// deadline, which is what keeps the read duration out of the cadence
+	kind: 'tick' | 'wait' | 'read' | 'hold';
 	label?: string; // written inside the block when it fits
 }
 

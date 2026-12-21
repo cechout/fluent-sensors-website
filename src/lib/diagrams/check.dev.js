@@ -25,7 +25,9 @@
 
 	// a rect a text is allowed to sit on: the plate that is drawn for it, a block of a time row, the
 	// board a part stands on, the swatch of a legend
-	const Backdrops = /^(edge-plate|swatch|board|seg-wait|seg-read|tick|grid)\b/;
+	// every block of a time row, whatever kind it is: a block a kind is added for later is a backdrop
+	// too, and spelling them out one by one made the checker fail on the first new one
+	const Backdrops = /^(edge-plate|swatch|board|seg-\w+|tick|grid)\b/;
 
 	const problems = [];
 
