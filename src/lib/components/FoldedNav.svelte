@@ -35,20 +35,16 @@
 </button>
 
 <nav class="steps" aria-label="Nearby pages">
-	<!--  a missing step keeps its place rather than closing the gap, so the name between the arrows
-	      does not jump sideways at the first page of the set and at the last  -->
+	<!--  at the first page of a set and at the last there is no arrow at all; one that leads nowhere is
+	      a target that does nothing, and the row is short enough that nothing has to hold its place  -->
 	{#if before}
 		<a href={before.href} aria-label={before.label}><IconBack aria-hidden="true" /></a>
-	{:else}
-		<span class="end" aria-hidden="true"><IconBack /></span>
 	{/if}
 
 	<span class="current">{current}</span>
 
 	{#if after}
 		<a href={after.href} aria-label={after.label}><IconNext aria-hidden="true" /></a>
-	{:else}
-		<span class="end" aria-hidden="true"><IconNext /></span>
 	{/if}
 </nav>
 
@@ -78,8 +74,7 @@
 		min-width: 0;
 	}
 
-	.steps a,
-	.end {
+	.steps a {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
@@ -112,11 +107,6 @@
 		width: 20px;
 		height: 20px;
 		color: var(--fds-text-tertiary);
-	}
-
-	/*  the end of the set: the arrow stays, greyed, so the row keeps its shape  */
-	.end {
-		color: var(--fds-text-disabled);
 	}
 
 	/*  the name of the page between the arrows; it gives way before the arrows do, since an arrow that

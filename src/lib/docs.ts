@@ -19,12 +19,14 @@ export interface Chapter {
 }
 
 // the chapter the documentation opens on: it is /docs itself and has no address of its own under it
-export const Opening = 'start-here';
+export const Opening = 'getting-started';
 
 export const Chapters: Chapter[] = [
 	{
-		slug: 'start-here',
-		title: 'Start here',
+		//  not "Start here": in the folded bar the name of the chapter stands between two arrows, where
+		//  an imperative reads as what the arrow next to it will do rather than as the name of a page
+		slug: 'getting-started',
+		title: 'Getting started',
 		lead: 'What the app is, how to build it, a tour of the repository',
 		path: '/docs/'
 	},

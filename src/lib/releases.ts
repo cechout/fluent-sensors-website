@@ -1,5 +1,7 @@
 // the releases of the app, read from github at build time; the visitors browser never calls github
 
+import { building } from '$app/env';
+
 // === constants ===
 
 export const AppRepository = 'cechout/fluent-sensors';
@@ -63,6 +65,18 @@ async function fetchReleases(
 		const releases: GitHubRelease[] = await response.json();
 		return releases.filter((release) => !release.draft && !release.prerelease);
 	} catch (error) {
+		// a build with no releases goes on to fail where nothing explains it: the changelog has no page
+		// to prerender, so the build ends on prerender_unseen_routes, which names the routes and not the
+		// reason
+		// without a token the api allows sixty calls an hour per address, which a few builds in a row
+		// spend, so this is the likeliest way to meet it
+		if (building && !token) {
+			throw new Error(
+				`the releases could not be read from the GitHub API (${error}), and no GITHUB_TOKEN was set. ` +
+					'Set one for the build: GITHUB_TOKEN=$(gh auth token) npm run build'
+			);
+		}
+
 		console.warn(`releases not loaded, the site renders without them: ${error}`);
 		return [];
 	}

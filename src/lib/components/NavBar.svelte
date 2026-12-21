@@ -77,16 +77,28 @@
 			{/each}
 		</ul>
 
-		<button
-			class="menu"
-			type="button"
-			aria-label="Pages"
-			aria-expanded={menuOpen}
-			aria-controls="site-menu"
-			onclick={() => (menuOpen = !menuOpen)}
-		>
-			<IconMenu aria-hidden="true" />
-		</button>
+		<div class="holder">
+			<button
+				class="menu"
+				type="button"
+				aria-label="Pages"
+				aria-expanded={menuOpen}
+				aria-controls="site-menu"
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<IconMenu aria-hidden="true" />
+			</button>
+
+			{#if menuOpen}
+				<ul id="site-menu" class="sheet">
+					{#each Links as link (link.href)}
+						<li>
+							<a href={link.href} aria-current={current(link.href)}>{link.label}</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 
 		<span class="spacer"></span>
 
@@ -120,14 +132,6 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="scrim" onclick={() => (menuOpen = false)}></div>
-
-		<ul id="site-menu" class="sheet">
-			{#each Links as link (link.href)}
-				<li>
-					<a href={link.href} aria-current={current(link.href)}>{link.label}</a>
-				</li>
-			{/each}
-		</ul>
 	{/if}
 </header>
 
@@ -192,14 +196,19 @@
 
 	/*  the button that holds the pages while they do not fit; it is the icon of the pane buttons of the
 	    documentation and the changelog, so one mark means one thing across the site  */
-	.menu {
+	.holder {
 		display: none;
+		position: relative;
+		margin-left: 4px;
+	}
+
+	.menu {
+		display: inline-flex;
 		flex: none;
 		align-items: center;
 		justify-content: center;
 		width: 36px;
 		height: 36px;
-		margin-left: 4px;
 		padding: 0;
 		border: none;
 		border-radius: var(--fds-control-corner-radius);
@@ -222,34 +231,38 @@
 		height: 20px;
 	}
 
-	/*  the pages under the bar, in the same acrylic, as a sheet the full width of the window  */
+	/*  the pages under the button, on the surface fluent-svelte gives its own MenuFlyout: the lighter
+	    solid fill rather than the one the page is on, the flyout stroke around it and the flyout
+	    shadow under it, which together are what says this floats over the page
+	    it was the acrylic of the bar before, which was the exact colour of the page behind it and had
+	    no edge at all, so nothing about it read as a flyout  */
 	.sheet {
 		display: flex;
 		position: absolute;
 		z-index: 2;
-		top: var(--navbar-height);
-		right: 0;
+		/*  the gap a flyout keeps from what opened it  */
+		top: calc(100% + 6px);
 		left: 0;
 		flex-direction: column;
 		gap: 2px;
+		min-width: 180px;
 		margin: 0;
-		padding: 8px;
-		/*  solid, not the acrylic of the bar: a backdrop filter inside an element that already has one
-		    filters the layer its parent composited rather than the page, so the bar of chapters under
-		    it read straight through the sheet
-		    a menu is read, not looked through, so it is the plain surface with the lift of a flyout  */
-		border-radius: 0 0 var(--fds-overlay-corner-radius) var(--fds-overlay-corner-radius);
-		background: var(--fds-solid-background-base);
-		box-shadow: var(--fds-flyout-shadow, 0 8px 16px rgb(0 0 0 / 14%));
+		padding: 3px;
+		border: 1px solid var(--fds-surface-stroke-flyout);
+		border-radius: var(--fds-overlay-corner-radius);
+		background-color: var(--fds-solid-background-quarternary);
+		background-clip: padding-box;
+		box-shadow: var(--fds-flyout-shadow);
 		list-style: none;
 	}
 
 	.sheet a {
 		display: block;
-		padding: 10px 12px;
+		padding: 7px 11px;
 		border-radius: var(--fds-control-corner-radius);
 		color: var(--fds-text-primary);
-		font-size: 15px;
+		font-size: var(--fds-body-font-size);
+		line-height: 20px;
 		text-decoration: none;
 	}
 
@@ -369,8 +382,8 @@
 			display: none;
 		}
 
-		.menu {
-			display: inline-flex;
+		.holder {
+			display: block;
 		}
 	}
 
