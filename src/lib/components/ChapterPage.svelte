@@ -16,6 +16,7 @@
 	import { SensorSources } from '#lib/diagrams/data/sources.ts';
 	import { BoardReach } from '#lib/diagrams/data/board.ts';
 	import { PollingCadence, PollingTick } from '#lib/diagrams/data/polling.ts';
+	import { TwoProcesses } from '#lib/diagrams/data/processes.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
 	import type { ChapterText } from '#lib/chapter.ts';
 	import { Chapters } from '#lib/docs.ts';
@@ -130,6 +131,13 @@
 					{:else if block.name === 'fanout'}
 						<StackDiagram
 							data={SensorFanOut}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
+					{:else if block.name === 'processes'}
+						<StackDiagram
+							data={TwoProcesses}
 							{style}
 							caption={block.caption}
 							description={block.description}

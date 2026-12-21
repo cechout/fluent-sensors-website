@@ -28,7 +28,8 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'architecture',
 		title: 'Architecture',
-		lead: 'The layers, the services, the threads and where state lives'
+		lead: 'The layers, the services, the threads and where state lives',
+		path: '/docs/architecture/'
 	},
 	{
 		slug: 'how-a-reading-is-made',
