@@ -11,7 +11,10 @@
 export interface Chapter {
 	slug: string;
 	title: string;
-	lead: string; // what the chapter covers, for the list at the foot of the entry page
+	// what the chapter covers, in one line; nothing shows it since the list at the foot of a chapter
+	// became a pager, and it stays because it is the plan of the documentation and this is where the
+	// chapters are named
+	lead: string;
 	path?: string;
 }
 
@@ -28,7 +31,8 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'architecture',
 		title: 'Architecture',
-		lead: 'The layers, the services, the threads and where state lives'
+		lead: 'The layers, the services, the threads and where state lives',
+		path: '/docs/architecture/'
 	},
 	{
 		slug: 'how-a-reading-is-made',
