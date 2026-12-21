@@ -25,8 +25,6 @@ const TextColumn = 760;
 
 export const SensorSources: StackData = {
 	title: 'Where a reading comes from',
-	description:
-		'Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib reads the PawnIO device with one ioctl per value and calls the vendor libraries and the device ioctls for the rest, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.',
 	columns: 9,
 	// nine columns share the text column: 77 each, which leaves 53 inside a tile and still fits the
 	// longest hardware name on one line at the full label size

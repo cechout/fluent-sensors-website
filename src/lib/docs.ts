@@ -54,15 +54,9 @@ export const Chapters: Chapter[] = [
 	}
 ];
 
+// a section of a chapter, as its navigation lists it; they are read off the headings of the chapter
+// itself, in src/docs, so a heading is written in one place and nowhere else
 export interface Section {
 	id: string; // the id of the heading it jumps to
 	label: string;
 }
-
-// the sections of "How a reading is made", in the order the page sets them
-export const ReadingSections: Section[] = [
-	{ id: 'two-sources', label: 'The two sources' },
-	{ id: 'admin-rights', label: 'Why it asks for administrator rights' },
-	{ id: 'polling-loop', label: 'Why the polling loop is hand written' },
-	{ id: 'what-this-will-hold', label: 'What this will hold' }
-];

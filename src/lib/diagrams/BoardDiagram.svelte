@@ -10,9 +10,10 @@
 		data: BoardData;
 		style?: DiagramStyle;
 		caption?: string[]; // short points under the drawing, never prose
+		description: string; // what a reader who cannot see the drawing is told in its place
 	}
 
-	let { data, style = 'fluent', caption }: Props = $props();
+	let { data, style = 'fluent', caption, description }: Props = $props();
 
 	const id = $props.id();
 	let layout = $derived(layoutBoard(data, style));
@@ -33,7 +34,7 @@
 				the name is an attribute and not a title element; a title renders as a tooltip over the whole
 				drawing, and a hover box is not what a drawing on a page is for
 			-->
-			<desc id="{id}-desc">{data.description}</desc>
+			<desc id="{id}-desc">{description}</desc>
 
 			<defs>
 				<!--  the wobble of the sketch style; it runs on the shapes only, text stays readable  -->

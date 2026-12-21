@@ -20,8 +20,6 @@ const TextColumn = 760;
 
 export const SensorFanOut: StackData = {
 	title: 'Where a reading goes',
-	description:
-		'The polling loop raises one event per tick with the full list of readings. Five services listen straight on the event: the hardware tree, the taskbar widget, the desktop widgets, the widgets provider and the CSV log. The hardware tree keeps a live object for every sensor, holding its latest value, and the pages of the main window bind to those. The three widget services keep a graph for each of the few sensors they show, with a point per tick, and the taskbar keeps two of them per sensor, one for the button and one for the flyout. The CSV log keeps nothing at all: it writes its row on the polling thread and forgets it. Each of the five ends at a surface of its own: the main window, the taskbar button, a widget on the desktop, the Widgets board of Windows and a csv file on disk.',
 	columns: 5,
 	// five columns share the text column: 145 each, which leaves 121 inside a container, room for two
 	// chips side by side

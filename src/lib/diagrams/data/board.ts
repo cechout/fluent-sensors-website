@@ -12,8 +12,6 @@ const TextColumn = 760;
 
 export const BoardReach: BoardData = {
 	title: 'What PawnIO actually reaches',
-	description:
-		'A floor plan of a PC. Inside the mainboard, on a rail of their own: the processor, the memory chips and the super IO chip, the three parts nothing but the PawnIO kernel driver reaches. Also inside it, the graphics card and the drives in their sockets and the network adapter soldered on. Hanging off the board on leads: the display above it, the battery and the power supply under it. Everything but the three on the rail already has an API in user mode, and keeps reading when PawnIO is not installed.',
 	columns: 6,
 	rows: 4,
 	fitWidth: TextColumn,
