@@ -18,11 +18,17 @@ Which sensors is a [`SensorSelectionProfile`](https://github.com/cechout/fluent-
 
 Order is the exception that proves the arrangement. A widget window and the taskbar show their sensors in a list the user can drag into place; the CSV log and the board card take the same selection as a set and sort it themselves. So the order is a per surface setting, Default or Custom, and it is off until someone turns it on.
 
-One thing the layers do not do is keep the surfaces apart. Nothing in [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) or [`Common/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Common) reaches up into a feature, which holds on measurement, but sideways the features know each other well: the sensors page reaches into all four surface folders and every one of them reaches back, the taskbar reaches into the widget windows and into the CSV log, and the board reaches into the widget windows in four files. The shared vocabulary in `Common/Sensors/` is what keeps that from being worse than it is.
+One thing the layers do not do is keep the surfaces apart. Nothing in [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) or [`Common/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Common) reaches up into a feature, which holds on measurement, but sideways the features know each other well:
+
+- the sensors page reaches into all four surface folders and every one of them reaches back,
+- the taskbar reaches into the widget windows and into the CSV log,
+- and the board reaches into the widget windows in four files.
+
+The shared vocabulary in `Common/Sensors/` is what keeps that from being worse than it is.
 
 ## The main window {#main-window}
 
-The window you open is two pages and a settings page. The [sensors page](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features/Sensors) is the list of everything the engine found, with a checkbox per surface, and it is where every selection above is made. The performance pages are the graphs, one view per hardware type, with an info panel beside them.
+The main window is a navigation shell with a page per part of the app, and two of those pages are about sensors. The [sensors page](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features/Sensors) is the list of everything the engine found, and it is where every selection above is made, once per surface. The performance pages are the graphs, one view per hardware type, with an info panel beside them.
 
 The split inside an info panel is worth knowing before you add one. A fact that always has the same place is written as markup; a set that depends on what the hardware reports is a list of [`HardwareFact`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/StaticInfo/HardwareFact.cs) handed to [`FactListControl`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Controls/FactList/FactListControl.xaml.cs), which is what the memory timings, the battery pack and the drive limits use. A static sensor, one that reports a limit rather than a reading, is never drawn as a graph, and it keeps its row on the sensors page all the same.
 
@@ -30,7 +36,7 @@ The split inside an info panel is worth knowing before you add one. A fact that 
 
 There are up to five of them, and the number is one constant. Each keeps its own selection, time span, pause state, position, size and z-order; material and colours are shared by all five, so turning the backdrop to Mica turns it for every widget at once.
 
-The z-order button cycles upwards through three states, always on top, normal, and pinned to the desktop, and from the default the first click therefore wraps straight to the desktop. Pinned is the interesting one, because Windows has no such state and four separate tricks make it:
+A widget has three z-order states, always on top, normal, and pinned to the desktop. Pinned is the interesting one, because Windows has no such state and four separate tricks make it:
 
 - the window is owned by the shell window, `GetShellWindow()`, so Show Desktop leaves it standing
 - every `WM_WINDOWPOSCHANGING` that is not told to leave the z-order alone is rewritten to `HWND_BOTTOM`
@@ -70,7 +76,7 @@ The flyout is not a WinUI flyout. It is a window of ours, built to look like the
 - **The shadow.** Neither a theme shadow nor a composition one: the Windows shell shadow is computed into a bitmap, a three layer model fitted to Quick Settings and the battery flyout, with its own opacities per theme.
 - **The slide.** The window stands still and the card slides inside it, on the handoff visual, while the content fades over the top. A reopen during a close turns around from wherever the card has got to rather than starting again.
 
-Two time range pickers sit side by side in it, one for the flyout and one for the bar, because a graph view model owns its own span and the two surfaces are allowed to disagree. The y-axis buttons are the opposite: pressing one in the flyout moves the taskbar graphs too, which is how it behaved when both were one object, and nobody wanted that back.
+The flyout and the bar each carry their own time range, because a graph view model owns its own span and the two surfaces are allowed to disagree. The y-axis is the opposite: changing it in the flyout moves the taskbar graphs too, which is how it behaved when both were one object, and nobody wanted that back.
 
 The keyboard shortcut that opens it is empty by default, deliberately, so the app never takes a combination from another app on its own. It is registered only while the taskbar widget is open, and it lives in a message only window of its own rather than on the widget, because the widget is a child of the taskbar and is destroyed and rebuilt whenever the system theme changes.
 
