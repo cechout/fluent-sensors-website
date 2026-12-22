@@ -27,8 +27,8 @@ Inside the app project the folders are the layers, and which one a file belongs 
 
 - [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is the machinery the app is built on and the user never sees: the polling loop, the hardware tree, the static facts, the taskbar geometry, autostart, the updater.
 - [`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is one folder per part of the app you can point at. A feature owns its page, its view models and the services only it uses, but they are not sealed off from each other, and the sensors page is why: choosing which sensors a widget, the taskbar or the CSV log shows happens there, so it reaches into all four.
-- `Common/` is what more than one feature needs and no feature owns: the CSV writer, the markdown reader, the localization helpers, the sensor name rules.
-- `Controls/` holds the controls that more than one page uses, `Strings/` the translations, `Persistence/` everything that survives a restart.
+- [`Common/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Common) is what more than one feature needs and no feature owns: the CSV writer, the markdown reader, the localization helpers, the sensor name rules.
+- [`Controls/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Controls) holds the controls that more than one page uses, [`Strings/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Strings) the translations, [`Persistence/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Persistence) everything that survives a restart.
 
 The rule that keeps it apart is short: if two features need it, it does not belong to either of them, and it moves down a layer rather than sideways. Downward that holds without an exception: nothing in `Core/` reaches up into a feature, and nothing in `Common/` reaches into `Core/` or into a feature at all.
 
