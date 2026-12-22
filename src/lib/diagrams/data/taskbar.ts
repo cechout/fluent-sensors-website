@@ -5,14 +5,18 @@
 // it we have a top level window like any other, below it the same window is a child of Shell_TrayWnd and
 // has given up everything a top level window owns, its z-order first of all
 //
-// the task buttons and the tray stood in this band for an afternoon, one column each, because the
-// placement rules of the running text are about the gap to either of them; the checker threw both out,
-// and it was right to: a stacked drawing is a drawing of movement, every box in it is somewhere a value
-// goes, and a neighbour that nothing flows to or from is a floor plan in the wrong engine
-// the placement is a fact of its own and the text carries it
+// the top box is named the way the drawing of where a reading goes names it, not after its class: a
+// reader who met it there meets the same box here, opened up, and the class is the note under the name
 //
-// the accent is one path and it is the whole drawing: our window, the call, and the same window once it
-// is on the other side of the line
+// the taskbar is a container and its parts are chips, which is the second thing the drawing had to get
+// right: as boxes beside the widget they were thrown out by the checker, since nothing flowed to them
+// and a stacked drawing is a drawing of movement; as chips they are what the one box keeps, the arrow
+// lands on its bar, and the bar is the gate the container device exists for
+// without them the drawing said our window is a child of the taskbar and nothing else, which left the
+// placement rules of the running text pointing at a level the reader could not see
+//
+// the accent is one path and it is the whole drawing: our window, the call, and our chip among the
+// parts Windows put there
 
 import type { StackData } from '#lib/diagrams/stack.ts';
 
@@ -26,7 +30,7 @@ export const InsideTheTaskbar: StackData = {
 	fitWidth: TextColumn,
 	bands: [
 		{ id: 'ours', label: 'our process', note: 'builds an ordinary window' },
-		{ id: 'bar', label: 'the taskbar', note: 'Shell_TrayWnd, drawn by Windows' }
+		{ id: 'bar', label: 'the taskbar', note: 'one window, drawn by Windows' }
 	],
 	// the statement of the drawing: one call moves a window from one side of this line to the other
 	membranes: [
@@ -39,19 +43,29 @@ export const InsideTheTaskbar: StackData = {
 			column: 0,
 			territory: 'ours',
 			accent: true,
-			label: 'TaskbarWidgetWindow',
-			note: 'a WinUI window like any other, until the moment it stops being one'
+			label: 'the taskbar button',
+			note: 'TaskbarWidgetWindow, a WinUI window like any other'
 		},
 		{
-			id: 'button',
+			id: 'bar',
 			band: 'bar',
 			column: 0,
-			territory: 'ours',
-			accent: true,
-			label: 'the same window, embedded',
-			note: 'WS_CHILD: no z-order of its own, it moves and paints with the bar'
+			territory: 'outside',
+			label: 'Shell_TrayWnd',
+			chips: [
+				'Start',
+				'search',
+				'task view',
+				'the task buttons',
+				{ text: 'the widget', accent: true },
+				'the tray',
+				'the clock'
+			]
 		}
 	],
-	edges: [{ from: 'window', to: 'button', label: 'SetParent', accent: true }]
-	// no legend: both boxes are ours and filled, and a filled box is the frame that needs no line
+	// the arrow lands on the bar of the container rather than on one of the chips: what the call hands
+	// over is the window, and which of its children the taskbar then draws it as is the chip
+	edges: [{ from: 'window', to: 'bar', label: 'SetParent', accent: true }],
+	// the same line the drawings on either side of this one carry, for the same frame
+	legend: [{ territory: 'outside', label: 'not our code at all' }]
 };

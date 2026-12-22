@@ -6,6 +6,14 @@ What a surface is, the windows on the desktop, the button that lives inside the 
 
 Every surface of the app shows the same sensors. What differs is which of them, in what order, and what a graph looks like once it is drawn, and all three of those are decided outside the surface that shows them.
 
+The five stood at the foot of the drawing in [How a reading is made](/docs/how-a-reading-is-made/), as the places a reading ends up. They are the same five boxes here, and the rest of this chapter opens them one at a time.
+
+```diagram surfaces
+Four of them are windows and one is a file. Only one is drawn by somebody else.
+
+spoken: Five boxes in a row, the surfaces the app has. The main window, with the sensors page, the start page, the performance pages and settings. The taskbar button and its flyout. A widget on the desktop, one window per profile. The Widgets board, which stands in an empty frame because Windows draws it and a second executable of ours feeds it. And a csv on disk, one row per tick.
+```
+
 Which sensors is a [`SensorSelectionProfile`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/Sensors/SensorSelectionProfile.cs), one per surface: `WidgetWindow`, `Csv`, `Taskbar`, `WidgetBoard`. What a graph looks like is a [`SensorGraphScope`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/Sensors/SensorGraphScope.cs), and there are five of those, because the flyout has its own colours and its own time span while sharing the taskbars sensors. Both enums live in `Common/Sensors/`, under every feature and owned by none of them.
 
 Order is the exception that proves the arrangement. A widget window and the taskbar show their sensors in a list the user can drag into place; the CSV log and the board card take the same selection as a set and sort it themselves. So the order is a per surface setting, Default or Custom, and it is off until someone turns it on.
@@ -36,9 +44,9 @@ The measurement behind the last one is the kind of thing that decides whether a 
 This is the hardest surface in the app, and the reason is in one call.
 
 ```diagram taskbar
-One window, before and after the call that moves it. It keeps its content and loses everything a top level window owns.
+The same button the drawing above has as one box, opened up. What it ends up beside is what the placement rules are about: it stops four points before the tray, and gives up its own length rather than come within eight of a task button.
 
-spoken: Two bands, one box in each. At the top, TaskbarWidgetWindow, a WinUI window like any other until the moment it stops being one. A dashed line crosses under it: above the line it is a window of our own, below the line it is a child of the taskbars window, which Windows draws. An arrow labelled SetParent carries it across. Under the line stands the same window, embedded, now a child window with no z-order of its own, moving and painting with the bar.
+spoken: Two bands. At the top, the taskbar button, which is the class TaskbarWidgetWindow, a WinUI window like any other. A dashed line crosses under it: above the line it is a window of our own, below the line it is a child of the taskbars window. An arrow labelled SetParent carries it across and lands on the bar of the box below. That box is Shell_TrayWnd, the one window Windows draws the whole taskbar in, and it holds its parts as tags: Start, search, task view, the task buttons, then our widget in the accent colour, then the tray and the clock.
 ```
 
 The first attempt was an ordinary floating window, kept on top and refusing activation. It lost. A window in the topmost band is one of many, and the taskbar, the start menu and the thumbnail previews are all up there too, so the widget kept ending up underneath them and the correction flickered. As a direct child of the taskbars own window there is no contest to win: the window belongs to the bar, and it moves and paints with it.

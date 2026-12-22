@@ -12,11 +12,57 @@
 // the text column holds at the label size, so a box says what the thing is and the text beside the
 // drawing names the classes
 
-import type { StackData } from '#lib/diagrams/stack.ts';
+import type { StackBox, StackData } from '#lib/diagrams/stack.ts';
 
 // what the running text of the documentation measures; the drawing is built to it rather than scaled
 // into it, so the labels keep the size they were drawn for
 const TextColumn = 760;
+
+// the five surfaces, in their own list because the chapter about them opens with this row cut out of
+// this drawing: one object keeps one look and one name across the chapters, and two drawings that share
+// the data keep that true without anyone having to remember it
+export const Surfaces: StackBox[] = [
+	{
+		id: 'pages',
+		band: 'surfaces',
+		column: 0,
+		territory: 'ours',
+		label: 'the main window',
+		note: 'sensors, start, the performance pages, settings'
+	},
+	{
+		id: 'taskbarui',
+		band: 'surfaces',
+		column: 1,
+		territory: 'ours',
+		label: 'the taskbar button',
+		note: 'and its flyout'
+	},
+	{
+		id: 'widgetui',
+		band: 'surfaces',
+		column: 2,
+		territory: 'ours',
+		label: 'a widget on the desktop',
+		note: 'one window per profile'
+	},
+	{
+		id: 'boardui',
+		band: 'surfaces',
+		column: 3,
+		territory: 'outside',
+		label: 'the Widgets board',
+		note: 'Windows draws it; a second exe of ours feeds it'
+	},
+	{
+		id: 'csvfile',
+		band: 'surfaces',
+		column: 4,
+		territory: 'ours',
+		label: 'a csv on disk',
+		note: 'one row per tick'
+	}
+];
 
 export const SensorFanOut: StackData = {
 	title: 'Where a reading goes',
@@ -104,47 +150,7 @@ export const SensorFanOut: StackData = {
 			note: 'nothing: the row is written on the polling thread and forgotten'
 		},
 
-		// what it draws with it
-		{
-			id: 'pages',
-			band: 'surfaces',
-			column: 0,
-			territory: 'ours',
-			label: 'the main window',
-			note: 'sensors, start, the performance pages, settings'
-		},
-		{
-			id: 'taskbarui',
-			band: 'surfaces',
-			column: 1,
-			territory: 'ours',
-			label: 'the taskbar button',
-			note: 'and its flyout'
-		},
-		{
-			id: 'widgetui',
-			band: 'surfaces',
-			column: 2,
-			territory: 'ours',
-			label: 'a widget on the desktop',
-			note: 'one window per profile'
-		},
-		{
-			id: 'boardui',
-			band: 'surfaces',
-			column: 3,
-			territory: 'outside',
-			label: 'the Widgets board',
-			note: 'Windows draws it; a second exe of ours feeds it'
-		},
-		{
-			id: 'csvfile',
-			band: 'surfaces',
-			column: 4,
-			territory: 'ours',
-			label: 'a csv on disk',
-			note: 'one row per tick'
-		}
+		...Surfaces
 	],
 	edges: [
 		{ from: 'event', to: 'treeservice' },

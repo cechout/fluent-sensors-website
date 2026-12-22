@@ -150,6 +150,7 @@
 					{#each box.tags as tag (tag.label.text)}
 						<rect
 							class="chip"
+							class:accent={tag.accent}
 							x={tag.x}
 							y={tag.y}
 							width={tag.width}
@@ -157,6 +158,7 @@
 						/>
 						<text
 							class="chip-label"
+							class:accent={tag.accent}
 							x={tag.label.x}
 							y={tag.label.y}
 							text-anchor="middle"
