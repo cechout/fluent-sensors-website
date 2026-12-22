@@ -44,6 +44,7 @@ export const Chapters: Chapter[] = [
 	},
 	{
 		slug: 'the-surfaces',
+		path: '/docs/the-surfaces/',
 		title: 'The surfaces',
 		lead: 'Sensors and graphs, the widgets, the taskbar, the CSV log'
 	},

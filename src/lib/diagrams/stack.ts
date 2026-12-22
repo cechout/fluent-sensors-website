@@ -39,7 +39,14 @@ export interface StackBox {
 	// what the box keeps, one tag each; a box with chips is a container: its label stands in a bar of its
 	// own over them, so the frame says what the thing is and the inside says what stays in it, and the
 	// arrow into it lands on the bar rather than on what it holds
-	chips?: string[];
+	// a chip of ours among a hosts own says so in the accent, which is how the widget is found between
+	// the parts of the taskbar that Windows put there
+	chips?: (string | StackChip)[];
+}
+
+export interface StackChip {
+	text: string;
+	accent?: boolean;
 }
 
 // the line under a band; the names on either side are optional, since a membrane between two bands the
@@ -146,6 +153,7 @@ export interface PlacedChip {
 	y: number;
 	width: number;
 	height: number;
+	accent: boolean;
 	label: TextLine;
 }
 
@@ -370,6 +378,7 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 					y: chipY,
 					width: chip.width,
 					height: ChipHeight,
+					accent: chip.accent,
 					// centred, so the width the layout guesses for the text is off by the same amount on
 					// both sides rather than all of it on the right
 					label: { text: chip.text, x: chipX + chip.width / 2, y: chipY + 13 }
@@ -524,19 +533,22 @@ function columnsWidth(span: number, columnWidth: number, columnGap: number) {
 
 // the chips of a container, packed into rows the box can hold; one that is wider than the box on its own
 // gets a row to itself and runs over it, which the checker reports
-function packedChips(chips: string[], width: number, type: Typesetter) {
-	const rows: { text: string; width: number }[][] = [];
-	let row: { text: string; width: number }[] = [];
+function packedChips(chips: (string | StackChip)[], width: number, type: Typesetter) {
+	type Packed = { text: string; accent: boolean; width: number };
+	const rows: Packed[][] = [];
+	let row: Packed[] = [];
 	let used = 0;
 
-	for (const text of chips) {
+	for (const chip of chips) {
+		const text = typeof chip === 'string' ? chip : chip.text;
+		const accent = typeof chip === 'string' ? false : chip.accent === true;
 		const chipWidth = Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
 		if (row.length && used + ChipGap + chipWidth > width) {
 			rows.push(row);
 			row = [];
 			used = 0;
 		}
-		row.push({ text, width: chipWidth });
+		row.push({ text, accent, width: chipWidth });
 		used = used ? used + ChipGap + chipWidth : chipWidth;
 	}
 	if (row.length) rows.push(row);
