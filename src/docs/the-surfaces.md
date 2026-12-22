@@ -34,7 +34,7 @@ The split inside an info panel is worth knowing before you add one. A fact that 
 
 ## The widget windows {#widget-windows}
 
-There are up to five of them, and the number is one constant. Each keeps its own selection, time span, pause state, position, size and z-order; material and colours are shared by all five, so turning the backdrop to Mica turns it for every widget at once.
+How many of them you can have is capped, and the cap is one constant. Each keeps its own selection, time span, pause state, position, size and z-order; material and colours are shared, so turning the backdrop to Mica turns it for every widget at once.
 
 A widget has three z-order states, always on top, normal, and pinned to the desktop. Pinned is the interesting one, because Windows has no such state and four separate tricks make it:
 
