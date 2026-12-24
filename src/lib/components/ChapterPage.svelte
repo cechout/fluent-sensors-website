@@ -105,7 +105,11 @@
 			listed.slug === slug
 				? [
 						{ href: listed.path ?? '', label: listed.title, current: true },
-						...sections.map((section) => ({ ...section, current: false, inside: true }))
+						...sections.map((section) => ({
+							...section,
+							current: false,
+							depth: section.depth + 1
+						}))
 					]
 				: [{ href: listed.path ?? '', label: listed.title }]
 		)
@@ -116,6 +120,7 @@
 		chapter.sections.map((section) => ({
 			href: '#' + section.id,
 			label: section.label,
+			depth: section.depth,
 			current: section.id === (reading || chapter.sections[0].id)
 		}))
 	);

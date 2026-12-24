@@ -102,7 +102,7 @@ export function loadChapter(slug: string): ChapterText {
 		if (heading) {
 			const [, hashes, title, named] = heading;
 			const id = named ?? slugOf(title);
-			sections.push({ id, label: title });
+			sections.push({ id, label: title, depth: hashes.length - 2 });
 			ids.push(id);
 			lines.push(`${hashes} ${title}`);
 			continue;
