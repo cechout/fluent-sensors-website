@@ -45,6 +45,9 @@ export interface StackBox {
 	// a container named after a class says in its bar what that class is, a line under the name; the note
 	// of a container stands at its foot and is about what it keeps
 	subtitle?: string;
+	// what another box puts into this one: a tag in the accent, in the bar under the name and so above the
+	// rule; what stands under the rule is the containers own, and the two are never mixed in one row
+	guest?: string;
 }
 
 export interface StackChip {
@@ -125,6 +128,7 @@ const ChipPadX = 6;
 const ChipHeight = 18;
 const ChipGap = 4; // between two chips, and between two rows of them
 const ChipTop = 10; // between the bar of a container and the first row of what it keeps
+const GuestGap = 5; // between the name of a container and the tag of what is put into it
 const ChipNoteGap = 12; // between the chips and the line that says what one of them is
 const BandGap = 40;
 const MembraneGap = 62; // a band followed by a membrane needs room for the line and its two names
@@ -167,6 +171,7 @@ export interface PlacedBox extends StackBox {
 	height: number;
 	labelLines: TextLine[];
 	subtitleLines: TextLine[];
+	guestTag: PlacedChip | null; // what another box puts into this one, in the bar of a container
 	noteLines: TextLine[];
 	titleRule: number | null; // a container: the y of the line that closes the bar its label stands in
 	tags: PlacedChip[];
@@ -294,7 +299,8 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		const subtitle = entry.subtitleLines.length
 			? NoteGap + entry.subtitleLines.length * NoteLine
 			: 0;
-		const own = BoxPadY + entry.labelLines.length * LabelLine + subtitle + BoxPadY;
+		const guest = entry.box.guest ? GuestGap + ChipHeight : 0;
+		const own = BoxPadY + entry.labelLines.length * LabelLine + subtitle + guest + BoxPadY;
 		titleHeights.set(entry.box.band, Math.max(titleHeights.get(entry.box.band) ?? 0, own));
 	}
 
@@ -386,6 +392,25 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 			? y + height - BoxPadY - entry.noteLines.length * NoteLine
 			: textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
 
+		// the last line of the bar, so it closes on the rule with the same padding a name does
+		let guestTag: PlacedChip | null = null;
+		if (holds && entry.box.guest) {
+			const guestWidth = chipWidth(entry.box.guest, type);
+			const guestY = y + entry.titleHeight - BoxPadY - ChipHeight;
+			guestTag = {
+				x: x + BoxPadX,
+				y: guestY,
+				width: guestWidth,
+				height: ChipHeight,
+				accent: true,
+				label: {
+					text: entry.box.guest,
+					x: x + BoxPadX + guestWidth / 2,
+					y: guestY + 13
+				}
+			};
+		}
+
 		const tags: PlacedChip[] = [];
 		let chipY = y + entry.titleHeight + ChipTop;
 		for (const row of entry.chipRows) {
@@ -433,6 +458,7 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 				x: x + BoxPadX,
 				y: noteTop + row * NoteLine + 11
 			})),
+			guestTag,
 			titleRule: holds ? y + entry.titleHeight : null,
 			tags
 		});
@@ -560,6 +586,10 @@ function columnsWidth(span: number, columnWidth: number, columnGap: number) {
 	return span * columnWidth + (span - 1) * columnGap;
 }
 
+function chipWidth(text: string, type: Typesetter) {
+	return Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
+}
+
 // the chips of a container, packed into rows the box can hold; one that is wider than the box on its own
 // gets a row to itself and runs over it, which the checker reports
 function packedChips(chips: (string | StackChip)[], width: number, type: Typesetter) {
@@ -571,14 +601,14 @@ function packedChips(chips: (string | StackChip)[], width: number, type: Typeset
 	for (const chip of chips) {
 		const text = typeof chip === 'string' ? chip : chip.text;
 		const accent = typeof chip === 'string' ? false : chip.accent === true;
-		const chipWidth = Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
-		if (row.length && used + ChipGap + chipWidth > width) {
+		const own = chipWidth(text, type);
+		if (row.length && used + ChipGap + own > width) {
 			rows.push(row);
 			row = [];
 			used = 0;
 		}
-		row.push({ text, accent, width: chipWidth });
-		used = used ? used + ChipGap + chipWidth : chipWidth;
+		row.push({ text, accent, width: own });
+		used = used ? used + ChipGap + own : own;
 	}
 	if (row.length) rows.push(row);
 

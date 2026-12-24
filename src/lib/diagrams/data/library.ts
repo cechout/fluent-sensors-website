@@ -7,8 +7,12 @@
 // a box is named after its class and says in the same bar what that is, since the drawing is about which
 // code lives where; the plain name alone would be the same word in both rows
 //
-// the accent is what crosses the line: the graphs start among the things the app decides and end inside
-// the window, among the things the library brings, so the arrow can only mean that they go in there
+// the whole of the upper box is the content of the window under it, so it stands in that window as one tag,
+// over the rule; under the rule is only what the library brings itself, since a part of the app among
+// those reads as if the library had it
+//
+// on the right it is the view and not TaskbarFlyout, the class that creates the window and steers it; the
+// footer is a class of its own beside the view, so it is not among the tags
 //
 // who builds whom is not in it, because the two windows differ in it and the text says it in a sentence
 // each
@@ -18,8 +22,6 @@ import type { StackData } from '#lib/diagrams/stack.ts';
 // what the running text of the documentation page measures; the drawing is built to it rather than
 // scaled into it, so the labels keep the size they were drawn for
 const TextColumn = 760;
-
-const Graphs = { text: 'graphs', accent: true };
 
 export const AppAndLibrary: StackData = {
 	title: 'What the app shows, and the windows it is shown in',
@@ -37,18 +39,20 @@ export const AppAndLibrary: StackData = {
 			band: 'app',
 			column: 0,
 			territory: 'ours',
+			accent: true,
 			label: 'TaskbarWidgetContent',
 			subtitle: 'what the button shows',
-			chips: [Graphs, 'length', 'padding', 'settings']
+			chips: ['graphs', 'length', 'padding', 'settings']
 		},
 		{
 			id: 'flyout-content',
 			band: 'app',
 			column: 1,
 			territory: 'ours',
-			label: 'TaskbarFlyout',
+			accent: true,
+			label: 'TaskbarFlyoutView',
 			subtitle: 'what the flyout shows',
-			chips: [Graphs, 'time range', 'drawer', 'footer']
+			chips: ['graphs', 'time range', 'drawer']
 		},
 		{
 			id: 'button-window',
@@ -56,8 +60,8 @@ export const AppAndLibrary: StackData = {
 			column: 0,
 			territory: 'ours',
 			label: 'TaskbarWidgetWindow',
-			subtitle: 'the window around it',
-			chips: [Graphs, 'place', 'drag', 'monitors', 'button look']
+			guest: 'TaskbarWidgetContent',
+			chips: ['place', 'drag', 'monitors', 'button look']
 		},
 		{
 			id: 'flyout-window',
@@ -65,8 +69,8 @@ export const AppAndLibrary: StackData = {
 			column: 1,
 			territory: 'ours',
 			label: 'FlyoutWindow',
-			subtitle: 'the window around it',
-			chips: [Graphs, 'card', 'shadow', 'material', 'slide']
+			guest: 'TaskbarFlyoutView',
+			chips: ['card', 'shadow', 'material', 'slide']
 		}
 	],
 	edges: [
