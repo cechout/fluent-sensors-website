@@ -243,7 +243,7 @@ export interface StackLayout {
 }
 
 // stacks the bands top to bottom; a box is as wide as the columns it spans, and a band is as tall as the
-// taller of its own boxes and its block in the ruler, with the shorter boxes centred in it
+// taller of its own boxes and its block in the ruler, with the text of a shorter box at its top
 export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): StackLayout {
 	const type = typeset(style);
 	const columnGap = data.columnGap ?? ColumnGap;
@@ -306,7 +306,7 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 
 	const sized = measured.map((entry) => {
 		// a container is measured as a bar with its name and a body with what it keeps, one under the
-		// other; every other box is one block of text centred in its band
+		// other; every other box is one block of text at the top of its band
 		const titleHeight = entry.holds ? (titleHeights.get(entry.box.band) ?? 0) : 0;
 		const textHeight = entry.holds
 			? titleHeight +
@@ -382,15 +382,14 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		const y = tops[index];
 		const height = heights[index];
 
-		// every box fills its band and has its text centred in it, so neighbours line up on both edges
-		// however much each of them has to say
+		// every box fills its band and starts its text at the top, so neighbours line up on both edges and
+		// their names stand on one line however much each of them has to say
 		const holds = entry.holds;
-		const textTop = holds ? y : y + (height - entry.textHeight) / 2;
 		// a containers bar sits at the top and the line that says what one chip is at the foot, so the
 		// five of them can be read against each other on one line
 		const noteTop = holds
 			? y + height - BoxPadY - entry.noteLines.length * NoteLine
-			: textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+			: y + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
 
 		// the last line of the bar, so it closes on the rule with the same padding a name does
 		let guestTag: PlacedChip | null = null;
@@ -440,18 +439,12 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 			labelLines: entry.labelLines.map((text, row) => ({
 				text,
 				x: x + BoxPadX,
-				y: textTop + BoxPadY + row * LabelLine + 13
+				y: y + BoxPadY + row * LabelLine + 13
 			})),
 			subtitleLines: entry.subtitleLines.map((text, row) => ({
 				text,
 				x: x + BoxPadX,
-				y:
-					textTop +
-					BoxPadY +
-					entry.labelLines.length * LabelLine +
-					NoteGap +
-					row * NoteLine +
-					11
+				y: y + BoxPadY + entry.labelLines.length * LabelLine + NoteGap + row * NoteLine + 11
 			})),
 			noteLines: entry.noteLines.map((text, row) => ({
 				text,
