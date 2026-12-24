@@ -145,6 +145,9 @@
 					{#each box.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
+					{#each box.subtitleLines as line (line.y)}
+						<text class="note" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
 
 					<!--  one thing the box keeps; the same tag here as in the list it was taken from  -->
 					{#each box.tags as tag (tag.label.text)}

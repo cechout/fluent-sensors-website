@@ -42,6 +42,9 @@ export interface StackBox {
 	// a chip of ours among a hosts own says so in the accent, which is how the widget is found between
 	// the parts of the taskbar that Windows put there
 	chips?: (string | StackChip)[];
+	// a container named after a class says in its bar what that class is, a line under the name; the note
+	// of a container stands at its foot and is about what it keeps
+	subtitle?: string;
 }
 
 export interface StackChip {
@@ -163,6 +166,7 @@ export interface PlacedBox extends StackBox {
 	width: number;
 	height: number;
 	labelLines: TextLine[];
+	subtitleLines: TextLine[];
 	noteLines: TextLine[];
 	titleRule: number | null; // a container: the y of the line that closes the bar its label stands in
 	tags: PlacedChip[];
@@ -264,11 +268,22 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		// a chip list that is there but empty still makes a container, and an empty body is the statement:
 		// this one keeps nothing
 		const holds = box.chips !== undefined;
+		const subtitleLines =
+			holds && box.subtitle ? type.wrap(box.subtitle, inside, type.size.note) : [];
 		const chipRows = box.chips ? packedChips(box.chips, inside, type) : [];
 		const chipsHeight = chipRows.length
 			? ChipTop + chipRows.length * (ChipHeight + ChipGap) - ChipGap
 			: 0;
-		return { box, boxWidth, labelLines, noteLines, holds, chipRows, chipsHeight };
+		return {
+			box,
+			boxWidth,
+			labelLines,
+			subtitleLines,
+			noteLines,
+			holds,
+			chipRows,
+			chipsHeight
+		};
 	});
 
 	// the bar of a container is as tall as the longest name in its band, so the bars of neighbours close
@@ -276,7 +291,10 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 	const titleHeights = new Map<string, number>();
 	for (const entry of measured) {
 		if (!entry.holds) continue;
-		const own = BoxPadY + entry.labelLines.length * LabelLine + BoxPadY;
+		const subtitle = entry.subtitleLines.length
+			? NoteGap + entry.subtitleLines.length * NoteLine
+			: 0;
+		const own = BoxPadY + entry.labelLines.length * LabelLine + subtitle + BoxPadY;
 		titleHeights.set(entry.box.band, Math.max(titleHeights.get(entry.box.band) ?? 0, own));
 	}
 
@@ -398,6 +416,17 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 				text,
 				x: x + BoxPadX,
 				y: textTop + BoxPadY + row * LabelLine + 13
+			})),
+			subtitleLines: entry.subtitleLines.map((text, row) => ({
+				text,
+				x: x + BoxPadX,
+				y:
+					textTop +
+					BoxPadY +
+					entry.labelLines.length * LabelLine +
+					NoteGap +
+					row * NoteLine +
+					11
 			})),
 			noteLines: entry.noteLines.map((text, row) => ({
 				text,

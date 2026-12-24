@@ -18,6 +18,7 @@
 	import { BoardReach } from '#lib/diagrams/data/board.ts';
 	import { PollingCadence, PollingTick } from '#lib/diagrams/data/polling.ts';
 	import { TwoProcesses } from '#lib/diagrams/data/processes.ts';
+	import { AppAndLibrary } from '#lib/diagrams/data/library.ts';
 	import { InsideTheTaskbar } from '#lib/diagrams/data/taskbar.ts';
 	import { FiveSurfaces } from '#lib/diagrams/data/surfaces.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
@@ -189,6 +190,13 @@
 					{:else if block.name === 'processes'}
 						<StackDiagram
 							data={TwoProcesses}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
+					{:else if block.name === 'library'}
+						<StackDiagram
+							data={AppAndLibrary}
 							{style}
 							caption={block.caption}
 							description={block.description}
