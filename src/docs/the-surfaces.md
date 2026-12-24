@@ -6,7 +6,7 @@ What a surface is, the main window, the button that lives inside the taskbar and
 
 Every surface of the app shows the same sensors. What differs is which of them, in what order, and what a graph looks like once it is drawn, and all three of those are decided outside the surface that shows them.
 
-The five stood at the foot of the drawing in [How a reading is made](/docs/how-a-reading-is-made/), as the places a reading ends up. They are the same five boxes here, and we look at them one at a time, in the order of their numbers.
+The five stood at the foot of the drawing in [How a reading is made](/docs/how-a-reading-is-made/#where-it-goes), as the places a reading ends up. They are the same five boxes here, and we look at them one at a time, in the order of their numbers.
 
 ```diagram surfaces
 Four of them are windows and one is a file. Only one is drawn by somebody else.

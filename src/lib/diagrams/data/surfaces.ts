@@ -9,8 +9,7 @@
 // so a change to a name or a note there reaches this one, and the reader meets the same five boxes with
 // the same words on them in both chapters
 //
-// a number on each, the one in the heading of the section that opens it; only here, since the drawing
-// the row was cut out of has no sections to point to
+// the number on each comes with it, and here it is the one in the heading of the section that opens it
 //
 // no arrows: nothing flows here, the five are simply what the chapter opens one by one, and the engine
 // only measures what connects to what in a drawing that has arrows in it
@@ -21,8 +20,6 @@ import { Surfaces } from '#lib/diagrams/data/fanout.ts';
 // what the running text of the documentation page measures; the drawing is built to it rather than
 // scaled into it, so the labels keep the size they were drawn for
 const TextColumn = 760;
-
-const Numbers = ['①', '②', '③', '④', '⑤'];
 
 export const FiveSurfaces: StackData = {
 	title: 'The five surfaces',
@@ -36,7 +33,7 @@ export const FiveSurfaces: StackData = {
 			note: 'four to look at, one to read later'
 		}
 	],
-	boxes: Surfaces.map((box, index) => ({ ...box, label: `${Numbers[index]} ${box.label}` })),
+	boxes: Surfaces,
 	// the one frame that cannot explain itself, the same line the drawings on either side of this one
 	// carry for it
 	legend: [{ territory: 'outside', label: 'not our code at all' }]

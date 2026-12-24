@@ -39,7 +39,7 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'how-a-reading-is-made',
 		title: 'How a reading is made',
-		lead: 'The sources, the path of one value, the polling loop',
+		lead: 'The sources, the driver, the polling loop, where a reading goes',
 		path: '/docs/how-a-reading-is-made/'
 	},
 	{

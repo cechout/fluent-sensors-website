@@ -21,13 +21,16 @@ const TextColumn = 760;
 // the five surfaces, in their own list because the chapter about them opens with this row cut out of
 // this drawing: one object keeps one look and one name across the chapters, and two drawings that share
 // the data keep that true without anyone having to remember it
+//
+// the number belongs to the surface and not to the drawing: the list beside this one, the headings of the
+// chapter about the surfaces and both drawings give a surface the same one
 export const Surfaces: StackBox[] = [
 	{
 		id: 'pages',
 		band: 'surfaces',
 		column: 0,
 		territory: 'ours',
-		label: 'the main window',
+		label: '① the main window',
 		note: 'sensors, start, the performance pages, settings'
 	},
 	{
@@ -35,7 +38,7 @@ export const Surfaces: StackBox[] = [
 		band: 'surfaces',
 		column: 1,
 		territory: 'ours',
-		label: 'the taskbar button',
+		label: '② the taskbar button',
 		note: 'and its flyout'
 	},
 	{
@@ -43,7 +46,7 @@ export const Surfaces: StackBox[] = [
 		band: 'surfaces',
 		column: 2,
 		territory: 'ours',
-		label: 'a widget on the desktop',
+		label: '③ a widget on the desktop',
 		note: 'one window per profile'
 	},
 	{
@@ -51,7 +54,7 @@ export const Surfaces: StackBox[] = [
 		band: 'surfaces',
 		column: 3,
 		territory: 'outside',
-		label: 'the Widgets board',
+		label: '④ the Widgets board',
 		note: 'Windows draws it; a second exe of ours feeds it'
 	},
 	{
@@ -59,7 +62,7 @@ export const Surfaces: StackBox[] = [
 		band: 'surfaces',
 		column: 4,
 		territory: 'ours',
-		label: 'a csv on disk',
+		label: '⑤ a csv on disk',
 		note: 'one row per tick'
 	}
 ];

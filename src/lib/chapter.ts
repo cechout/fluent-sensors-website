@@ -22,6 +22,9 @@
 // a fence ends at the next line that opens with three backticks, so a fenced block inside a fenced
 // block is not something a chapter can hold
 //
+// a point that opens with a circled number, `- ① ...`, takes the number as its marker instead of a bullet:
+// it is the number a box of a drawing carries, and the point is about that box
+//
 // a heading may name its own anchor, `## The two sources {#two-sources}`, so the address of a section
 // survives a change of wording; a heading that names none is given the slug of its title
 
@@ -68,13 +71,12 @@ export function loadChapter(slug: string): ChapterText {
 		lines = [];
 		ids = [];
 		if (!body) return;
-		const html = (marked.parse(body, { async: false }) as string).replace(
-			/<h([23])>/g,
-			(whole, level: string) => {
+		const html = (marked.parse(body, { async: false }) as string)
+			.replace(/<h([23])>/g, (whole, level: string) => {
 				const anchor = anchors.shift();
 				return anchor ? `<h${level} id="${anchor}">` : whole;
-			}
-		);
+			})
+			.replace(/<li>([①-⑳]) /g, `<li style="list-style-type: '$1 '">`);
 		blocks.push({ kind: 'text', html });
 	};
 
