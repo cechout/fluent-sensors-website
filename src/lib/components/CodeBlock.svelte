@@ -28,12 +28,17 @@
 		'zsh'
 	];
 
+	//  the padding of the block, and what a command keeps free on the right for the copy button
+	const Inset = 14;
+	const CopyInset = 44;
+
 	let box: HTMLPreElement | undefined = $state();
 	let copied = $state(false);
 	//  what the reader decided for this block, and until they do, what the block is: everything that is
 	//  not a command keeps its own line breaks, since a tree of folders that wraps is no longer a tree
 	let chosen: boolean | undefined = $state(undefined);
-	let wrapping = $derived(chosen ?? Commands.includes(language ?? ''));
+	let command = $derived(Commands.includes(language ?? ''));
+	let wrapping = $derived(chosen ?? command);
 	let long = $state(false); // the wrap button is there only for a block that has something to wrap
 
 	let timer: ReturnType<typeof setTimeout>;
@@ -42,10 +47,13 @@
 		//  the width the block would have on one line is the one that decides, and a block that is
 		//  already wrapping has none, so it is measured as though it never wrapped
 		const measure = () => {
-			if (!box) return;
+			const code = box?.firstElementChild;
+			if (!box || !code) return;
 			const own = box.style.whiteSpace;
 			box.style.whiteSpace = 'pre';
-			long = box.scrollWidth > box.clientWidth + 1;
+			const width =
+				Inset + code.getBoundingClientRect().width + (command ? CopyInset : Inset);
+			long = width > box.clientWidth + 1;
 			box.style.whiteSpace = own;
 		};
 		measure();
@@ -69,7 +77,12 @@
 </script>
 
 <div class="block">
-	<pre bind:this={box} class:wrapping data-language={language || null}><code>{text}</code></pre>
+	<pre
+		bind:this={box}
+		class:command
+		class:long
+		class:wrapping
+		data-language={language || null}><code>{text}</code></pre>
 
 	<!--  over the top right corner, on the colour the block is drawn in, so a long line passes behind  -->
 	<div class="tools">
@@ -120,6 +133,15 @@
 		font-family: 'Cascadia Mono', Consolas, monospace;
 		font-size: 13px;
 		line-height: 20px;
+	}
+
+	/*  a command stays clear of the buttons, one of them or both, so its end is never behind them  */
+	pre.command {
+		padding-right: 44px;
+	}
+
+	pre.command.long {
+		padding-right: 74px;
 	}
 
 	pre.wrapping {

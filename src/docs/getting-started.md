@@ -1,6 +1,6 @@
 # From a clone to a running app.
 
-What the app is built on, what has to be installed before the first build, the one thing about building it that is not the usual, and what sits in which folder.
+What the app is built on, what has to be installed before the first build, the two things about building it that are not the usual, and what sits in which folder.
 
 ## What the app is {#what-it-is}
 
@@ -23,46 +23,55 @@ PawnIO is not needed to build or run anything. Without it the CPU registers, the
 
 ## Build and run {#build}
 
+Clone it together with its submodule:
+
+```powershell
+git clone --recurse-submodules https://github.com/cechout/fluent-sensors.git
+```
+
+**Leave the flag out and the build fails without saying why.** The windows of the taskbar button and the flyout come from a library of their own, and without the submodule its folder is empty. The restore skips the missing project and still succeeds; the build then stops in the XAML compiler, with dozens of errors about types that do exist. `git submodule update --init` fills the folder, and after that the restore has to run again.
+
 In Visual Studio: open [`FluentSensors.slnx`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors.slnx), set the solution platform to `x64`, set the launch profile to `FluentSensors (Unpackaged)`, press F5.
 
-From a command line, restore with the .NET CLI and then hand the build to MSBuild:
+From a command line, restore first and then build:
 
 ```powershell
 dotnet restore FluentSensors/FluentSensors.csproj -p:Platform=x64 -r win-x64 -p:SelfContained=true
 ```
 
 ```powershell
-msbuild FluentSensors/FluentSensors.csproj -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+dotnet build FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
 ```
-
-**Build with `msbuild.exe`, never with `dotnet build`.** The project has a COM reference for UIAutomation, and resolving one needs `ResolveComReference`, a task that exists only in the full .NET Framework MSBuild. The .NET CLI stops at `MSB4803` and the message does not say why.
 
 Publishing has a rule of its own: it goes through the [`FolderProfile`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Properties/PublishProfiles/FolderProfile.pubxml) publish profile and only after a full build has run. The XAML compiler resolves `x:Bind` against types from the project itself, and it does that in `MarkupCompilePass2` against the assembly a build produces. Publish a fresh checkout without one and it fails with `WMC0909` or `WMC9999`, which also do not say why.
 
 ## A tour of the repository {#repository}
 
-Everything lives in one repository, [cechout/fluent-sensors](https://github.com/cechout/fluent-sensors), and [AGENTS.md](https://github.com/cechout/fluent-sensors/blob/main/AGENTS.md) at its root is where the conventions are written down.
+The app lives in one repository, [cechout/fluent-sensors](https://github.com/cechout/fluent-sensors), with a single library in it as a submodule, and [AGENTS.md](https://github.com/cechout/fluent-sensors/blob/main/AGENTS.md) at its root is where the conventions are written down.
 
 ```text
 fluent-sensors/
 ├── FluentSensors/                the app itself
 │   ├── Common/                   helpers that cross everything: csv, localization, sensors, ui
 │   ├── Controls/                 the reusable pieces: a graph, a row, a tile, a threshold
-│   ├── Core/                     the infrastructure: Lhm, Startup, StaticInfo, Taskbar, Update
+│   ├── Core/                     the infrastructure: Lhm, Startup, StaticInfo, Update
 │   ├── Features/                 one folder per screen, its view and its view model together
 │   ├── Persistence/              the models and the services that write to disk
 │   └── Strings/                  one folder per language, Resources.resw and Terms.resw
 ├── FluentSensors.WidgetProvider/ the COM server behind the Windows widgets board
+├── FluentTaskbarKit/             the windows of the taskbar button and the flyout, a submodule
 ├── Setup/                        the installer script, the MSIX packaging, the submission
 ├── .github/                      the workflows, the templates and the public README
-├── FluentSensors.slnx            the solution, which holds both projects
+├── FluentSensors.slnx            the solution, which holds all three projects
 └── AGENTS.md                     the conventions a change is expected to follow
 ```
 
-Two things in that list are worth a sentence each.
+Three things in that list are worth a sentence each.
 
 [`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is where a screen lives, and a screen is a folder rather than a pair of files in two distant places: the view, its view model and any window it owns stand together. [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is what they all stand on, and [`LhmHardwareTreeService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Lhm/LhmHardwareTreeService.cs) in it is the one every page eventually reads from.
 
 [`FluentSensors.WidgetProvider/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors.WidgetProvider) is a second project and not a folder of the first. The Windows widgets board starts it as a COM server without elevation, which the app itself could never be, so the two are separate processes that talk over a named pipe. It is packed into the MSIX build only, since the board has no way to reach an app that was installed from a zip.
+
+[`FluentTaskbarKit/`](https://github.com/cechout/fluent-taskbar-kit) is a repository of its own, shared with another app of ours. It holds the two windows the app puts at the taskbar, the button and the flyout: how they get there, how they move and what they are made of. What they show stays in the app, in `Features/TaskbarWidget/`. A change to the windows is committed and pushed over there first, and the app then takes the new commit.
 
 The prefix on a type name says where its data comes from, and it is worth knowing before the first search: `Lhm` for everything facing LibreHardwareMonitorLib, `Win` for everything reading Windows itself, WMI, Win32 and DXGI.
