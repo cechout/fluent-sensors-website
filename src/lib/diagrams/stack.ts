@@ -42,6 +42,12 @@ export interface StackBox {
 	// a chip of ours among a hosts own says so in the accent, which is how the widget is found between
 	// the parts of the taskbar that Windows put there
 	chips?: (string | StackChip)[];
+	// a container named after a class says in its bar what that class is, a line under the name; the note
+	// of a container stands at its foot and is about what it keeps
+	subtitle?: string;
+	// what another box puts into this one: a tag in the accent, in the bar under the name and so above the
+	// rule; what stands under the rule is the containers own, and the two are never mixed in one row
+	guest?: string;
 }
 
 export interface StackChip {
@@ -122,6 +128,7 @@ const ChipPadX = 6;
 const ChipHeight = 18;
 const ChipGap = 4; // between two chips, and between two rows of them
 const ChipTop = 10; // between the bar of a container and the first row of what it keeps
+const GuestGap = 5; // between the name of a container and the tag of what is put into it
 const ChipNoteGap = 12; // between the chips and the line that says what one of them is
 const BandGap = 40;
 const MembraneGap = 62; // a band followed by a membrane needs room for the line and its two names
@@ -163,6 +170,8 @@ export interface PlacedBox extends StackBox {
 	width: number;
 	height: number;
 	labelLines: TextLine[];
+	subtitleLines: TextLine[];
+	guestTag: PlacedChip | null; // what another box puts into this one, in the bar of a container
 	noteLines: TextLine[];
 	titleRule: number | null; // a container: the y of the line that closes the bar its label stands in
 	tags: PlacedChip[];
@@ -234,7 +243,7 @@ export interface StackLayout {
 }
 
 // stacks the bands top to bottom; a box is as wide as the columns it spans, and a band is as tall as the
-// taller of its own boxes and its block in the ruler, with the shorter boxes centred in it
+// taller of its own boxes and its block in the ruler, with the text of a shorter box at its top
 export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): StackLayout {
 	const type = typeset(style);
 	const columnGap = data.columnGap ?? ColumnGap;
@@ -264,11 +273,22 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		// a chip list that is there but empty still makes a container, and an empty body is the statement:
 		// this one keeps nothing
 		const holds = box.chips !== undefined;
+		const subtitleLines =
+			holds && box.subtitle ? type.wrap(box.subtitle, inside, type.size.note) : [];
 		const chipRows = box.chips ? packedChips(box.chips, inside, type) : [];
 		const chipsHeight = chipRows.length
 			? ChipTop + chipRows.length * (ChipHeight + ChipGap) - ChipGap
 			: 0;
-		return { box, boxWidth, labelLines, noteLines, holds, chipRows, chipsHeight };
+		return {
+			box,
+			boxWidth,
+			labelLines,
+			subtitleLines,
+			noteLines,
+			holds,
+			chipRows,
+			chipsHeight
+		};
 	});
 
 	// the bar of a container is as tall as the longest name in its band, so the bars of neighbours close
@@ -276,13 +296,17 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 	const titleHeights = new Map<string, number>();
 	for (const entry of measured) {
 		if (!entry.holds) continue;
-		const own = BoxPadY + entry.labelLines.length * LabelLine + BoxPadY;
+		const subtitle = entry.subtitleLines.length
+			? NoteGap + entry.subtitleLines.length * NoteLine
+			: 0;
+		const guest = entry.box.guest ? GuestGap + ChipHeight : 0;
+		const own = BoxPadY + entry.labelLines.length * LabelLine + subtitle + guest + BoxPadY;
 		titleHeights.set(entry.box.band, Math.max(titleHeights.get(entry.box.band) ?? 0, own));
 	}
 
 	const sized = measured.map((entry) => {
 		// a container is measured as a bar with its name and a body with what it keeps, one under the
-		// other; every other box is one block of text centred in its band
+		// other; every other box is one block of text at the top of its band
 		const titleHeight = entry.holds ? (titleHeights.get(entry.box.band) ?? 0) : 0;
 		const textHeight = entry.holds
 			? titleHeight +
@@ -358,15 +382,33 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		const y = tops[index];
 		const height = heights[index];
 
-		// every box fills its band and has its text centred in it, so neighbours line up on both edges
-		// however much each of them has to say
+		// every box fills its band and starts its text at the top, so neighbours line up on both edges and
+		// their names stand on one line however much each of them has to say
 		const holds = entry.holds;
-		const textTop = holds ? y : y + (height - entry.textHeight) / 2;
 		// a containers bar sits at the top and the line that says what one chip is at the foot, so the
 		// five of them can be read against each other on one line
 		const noteTop = holds
 			? y + height - BoxPadY - entry.noteLines.length * NoteLine
-			: textTop + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+			: y + BoxPadY + entry.labelLines.length * LabelLine + NoteGap;
+
+		// the last line of the bar, so it closes on the rule with the same padding a name does
+		let guestTag: PlacedChip | null = null;
+		if (holds && entry.box.guest) {
+			const guestWidth = chipWidth(entry.box.guest, type);
+			const guestY = y + entry.titleHeight - BoxPadY - ChipHeight;
+			guestTag = {
+				x: x + BoxPadX,
+				y: guestY,
+				width: guestWidth,
+				height: ChipHeight,
+				accent: true,
+				label: {
+					text: entry.box.guest,
+					x: x + BoxPadX + guestWidth / 2,
+					y: guestY + 13
+				}
+			};
+		}
 
 		const tags: PlacedChip[] = [];
 		let chipY = y + entry.titleHeight + ChipTop;
@@ -397,13 +439,19 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 			labelLines: entry.labelLines.map((text, row) => ({
 				text,
 				x: x + BoxPadX,
-				y: textTop + BoxPadY + row * LabelLine + 13
+				y: y + BoxPadY + row * LabelLine + 13
+			})),
+			subtitleLines: entry.subtitleLines.map((text, row) => ({
+				text,
+				x: x + BoxPadX,
+				y: y + BoxPadY + entry.labelLines.length * LabelLine + NoteGap + row * NoteLine + 11
 			})),
 			noteLines: entry.noteLines.map((text, row) => ({
 				text,
 				x: x + BoxPadX,
 				y: noteTop + row * NoteLine + 11
 			})),
+			guestTag,
 			titleRule: holds ? y + entry.titleHeight : null,
 			tags
 		});
@@ -531,6 +579,10 @@ function columnsWidth(span: number, columnWidth: number, columnGap: number) {
 	return span * columnWidth + (span - 1) * columnGap;
 }
 
+function chipWidth(text: string, type: Typesetter) {
+	return Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
+}
+
 // the chips of a container, packed into rows the box can hold; one that is wider than the box on its own
 // gets a row to itself and runs over it, which the checker reports
 function packedChips(chips: (string | StackChip)[], width: number, type: Typesetter) {
@@ -542,14 +594,14 @@ function packedChips(chips: (string | StackChip)[], width: number, type: Typeset
 	for (const chip of chips) {
 		const text = typeof chip === 'string' ? chip : chip.text;
 		const accent = typeof chip === 'string' ? false : chip.accent === true;
-		const chipWidth = Math.round(type.width(text, type.size.chip) + 2 * ChipPadX);
-		if (row.length && used + ChipGap + chipWidth > width) {
+		const own = chipWidth(text, type);
+		if (row.length && used + ChipGap + own > width) {
 			rows.push(row);
 			row = [];
 			used = 0;
 		}
-		row.push({ text, accent, width: chipWidth });
-		used = used ? used + ChipGap + chipWidth : chipWidth;
+		row.push({ text, accent, width: own });
+		used = used ? used + ChipGap + own : own;
 	}
 	if (row.length) rows.push(row);
 

@@ -9,6 +9,8 @@
 // so a change to a name or a note there reaches this one, and the reader meets the same five boxes with
 // the same words on them in both chapters
 //
+// the number on each comes with it, and here it is the one in the heading of the section that opens it
+//
 // no arrows: nothing flows here, the five are simply what the chapter opens one by one, and the engine
 // only measures what connects to what in a drawing that has arrows in it
 

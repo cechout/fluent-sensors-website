@@ -6,7 +6,8 @@
 // has given up everything a top level window owns, its z-order first of all
 //
 // the top box is named the way the drawing of where a reading goes names it, not after its class: a
-// reader who met it there meets the same box here, opened up, and the class is the note under the name
+// reader who met it there meets the same box here, opened up, and the class is the note under the name;
+// the class comes from the taskbar library, which is our own code in our own process, so the frame stays
 //
 // the taskbar is a container and its parts are chips, which is the second thing the drawing had to get
 // right: as boxes beside the widget they were thrown out by the checker, since nothing flowed to them
@@ -44,7 +45,7 @@ export const InsideTheTaskbar: StackData = {
 			territory: 'ours',
 			accent: true,
 			label: 'the taskbar button',
-			note: 'TaskbarWidgetWindow, a WinUI window like any other'
+			note: 'TaskbarWidgetWindow, from our taskbar library; a WinUI window like any other'
 		},
 		{
 			id: 'bar',

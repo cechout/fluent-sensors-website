@@ -1,6 +1,6 @@
 # Where everything sits.
 
-Two processes, the folders they are written in, the services the whole app hangs on, the threads they run on and where the state is kept.
+Two processes, the folders they are written in, the library beside them, the services the whole app hangs on, the threads they run on and where the state is kept.
 
 ## Two processes, one package {#two-processes}
 
@@ -25,7 +25,7 @@ All of this needs package identity, so it exists in the Store and MSIX builds an
 
 Inside the app project the folders are the layers, and which one a file belongs in is a question about who needs it:
 
-- [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is the machinery the app is built on and the user never sees: the polling loop, the hardware tree, the static facts, the taskbar geometry, autostart, the updater.
+- [`Core/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Core) is the machinery the app is built on and the user never sees: the polling loop, the hardware tree, the static facts, autostart, the updater.
 - [`Features/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features) is one folder per part of the app you can point at. A feature owns its page, its view models and the services only it uses, but they are not sealed off from each other, and the sensors page is why: choosing which sensors a widget, the taskbar or the CSV log shows happens there, so it reaches into all four.
 - [`Common/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Common) is what more than one feature needs and no feature owns: the CSV writer, the markdown reader, the localization helpers, the sensor name rules.
 - [`Controls/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Controls) holds the controls that more than one page uses, [`Strings/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Strings) the translations, [`Persistence/`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Persistence) everything that survives a restart.
@@ -33,6 +33,25 @@ Inside the app project the folders are the layers, and which one a file belongs 
 The rule that keeps it apart is short: if two features need it, it does not belong to either of them, and it moves down a layer rather than sideways. Downward that holds without an exception: nothing in `Core/` reaches up into a feature, and nothing in `Common/` reaches into `Core/` or into a feature at all.
 
 The pattern inside a feature is strict MVVM. The view binds and does nothing else, the view model holds what is on screen, and the work happens in a service. That is why the pages have no idea where a reading comes from: they bind to objects that a service keeps up to date.
+
+## The library beside the app {#library}
+
+Two windows of the app are not built in its repository. The taskbar button and the flyout come from [Fluent Taskbar Kit](https://github.com/cechout/fluent-taskbar-kit), a WinUI class library of ours, because another app of ours shows the same two. It is the rule from above taken one step further: what two features need moves down a layer, and what two apps need moves out of the app.
+
+```diagram library
+In a window of the library, the name over the line is what the app puts in, and under the line is what the library brings itself.
+
+spoken: Two rows with two boxes each. The upper row is the app, the repository fluent-sensors, the lower row is the library, the repository fluent-taskbar-kit, and a dashed line runs between them. On the left, TaskbarWidgetContent is what the button shows: the graphs, the length, the padding and the settings. An arrow leads from it down into TaskbarWidgetWindow, which holds it as its content and brings the place on the taskbar, the dragging, the monitors and the look of the button. On the right, TaskbarFlyoutView is what the flyout shows: the graphs, the time range and the drawer. An arrow leads from it down into FlyoutWindow, which holds it as its content and brings the card, the shadow, the material and the slide. The two boxes of the app and their names inside the windows are in the accent colour.
+```
+
+**The library knows nothing of the app.** There is no sensor, no setting and no view model of ours in it. What it brings is how something sits in Windows: embedding into the taskbar, the place along it, dragging, further monitors and the look of a taskbar button, and for the flyout the card with its material, its shadow and its slide. The app brings what stands inside, how long or how tall that is, and what the user has set.
+
+The content gets into the two windows in different ways:
+
+- **The button asks for it.** The app gives a [`TaskbarWidgetHost`](https://github.com/cechout/fluent-taskbar-kit/blob/main/Taskbar/TaskbarWidgetHost.cs) one object that implements [`ITaskbarWidgetContent`](https://github.com/cechout/fluent-taskbar-kit/blob/main/Taskbar/ITaskbarWidgetContent.cs), and here that is [`TaskbarWidgetContent`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarWidgetContent.cs). The host makes the windows, one per taskbar, and each of them calls `CreateContent` for what it shows and asks for the length again whenever it is placed.
+- **The flyout is handed it.** [`TaskbarFlyout`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarFlyout.cs) creates the one [`FlyoutWindow`](https://github.com/cechout/fluent-taskbar-kit/blob/main/FlyoutWindow.xaml.cs) itself and passes [`TaskbarFlyoutView`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarFlyoutView.xaml.cs) and the footer to the constructor. The rest is callbacks the window asks when it opens: `AnchorProvider` for the place, `CardHeightRequest` for the height of the card.
+
+It is a git submodule and a project reference, not a package, so the library is compiled along with the app and stays at the commit the app names. A change to it is two commits for that reason: one in the library, pushed first, and one in the app that moves the submodule on. Without the first push the app names a commit nobody else can fetch.
 
 ## The services everything hangs on {#services}
 

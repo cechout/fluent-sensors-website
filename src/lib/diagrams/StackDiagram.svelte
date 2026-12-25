@@ -2,7 +2,7 @@
 	// a layered diagram drawn from its data: bands from top to bottom, named in a ruler down the left,
 	// with a membrane on every line the drawing crosses into another territory
 	// the whole drawing is svg with the site tokens, so it follows the theme switch and needs no script
-	import { type StackData, layoutStack } from '#lib/diagrams/stack.ts';
+	import { type PlacedChip, type StackData, layoutStack } from '#lib/diagrams/stack.ts';
 	import { Bleed, type DiagramStyle } from '#lib/diagrams/style.ts';
 	import '#lib/diagrams/diagrams.css';
 
@@ -18,6 +18,26 @@
 	const id = $props.id();
 	let layout = $derived(layoutStack(data, style));
 </script>
+
+{#snippet chip(tag: PlacedChip)}
+	<rect
+		class="chip"
+		class:accent={tag.accent}
+		x={tag.x}
+		y={tag.y}
+		width={tag.width}
+		height={tag.height}
+	/>
+	<text
+		class="chip-label"
+		class:accent={tag.accent}
+		x={tag.label.x}
+		y={tag.label.y}
+		text-anchor="middle"
+	>
+		{tag.label.text}
+	</text>
+{/snippet}
 
 <!--
 	the three numbers are what the page needs to line the boxes up with its text column: how far the track
@@ -145,26 +165,18 @@
 					{#each box.labelLines as line (line.y)}
 						<text class="label" x={line.x} y={line.y}>{line.text}</text>
 					{/each}
+					{#each box.subtitleLines as line (line.y)}
+						<text class="note" x={line.x} y={line.y}>{line.text}</text>
+					{/each}
+
+					<!--  what another box puts into this one, over the rule and apart from what it keeps  -->
+					{#if box.guestTag}
+						{@render chip(box.guestTag)}
+					{/if}
 
 					<!--  one thing the box keeps; the same tag here as in the list it was taken from  -->
 					{#each box.tags as tag (tag.label.text)}
-						<rect
-							class="chip"
-							class:accent={tag.accent}
-							x={tag.x}
-							y={tag.y}
-							width={tag.width}
-							height={tag.height}
-						/>
-						<text
-							class="chip-label"
-							class:accent={tag.accent}
-							x={tag.label.x}
-							y={tag.label.y}
-							text-anchor="middle"
-						>
-							{tag.label.text}
-						</text>
+						{@render chip(tag)}
 					{/each}
 
 					{#each box.noteLines as line (line.y)}

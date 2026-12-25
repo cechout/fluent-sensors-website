@@ -39,14 +39,14 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'how-a-reading-is-made',
 		title: 'How a reading is made',
-		lead: 'The sources, the path of one value, the polling loop',
+		lead: 'The sources, the driver, the polling loop, where a reading goes',
 		path: '/docs/how-a-reading-is-made/'
 	},
 	{
 		slug: 'the-surfaces',
 		path: '/docs/the-surfaces/',
 		title: 'The surfaces',
-		lead: 'Sensors and graphs, the widgets, the taskbar, the CSV log'
+		lead: 'The main window, the taskbar, the widgets, the board, the CSV log'
 	},
 	{
 		slug: 'shipping',
@@ -70,4 +70,5 @@ export const Chapters: Chapter[] = [
 export interface Section {
 	id: string; // the id of the heading it jumps to
 	label: string;
+	depth: number; // 0 for a section, 1 for a part of the section before it
 }

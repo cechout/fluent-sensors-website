@@ -18,6 +18,7 @@
 	import { BoardReach } from '#lib/diagrams/data/board.ts';
 	import { PollingCadence, PollingTick } from '#lib/diagrams/data/polling.ts';
 	import { TwoProcesses } from '#lib/diagrams/data/processes.ts';
+	import { AppAndLibrary } from '#lib/diagrams/data/library.ts';
 	import { InsideTheTaskbar } from '#lib/diagrams/data/taskbar.ts';
 	import { FiveSurfaces } from '#lib/diagrams/data/surfaces.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
@@ -104,7 +105,11 @@
 			listed.slug === slug
 				? [
 						{ href: listed.path ?? '', label: listed.title, current: true },
-						...sections.map((section) => ({ ...section, current: false, inside: true }))
+						...sections.map((section) => ({
+							...section,
+							current: false,
+							depth: section.depth + 1
+						}))
 					]
 				: [{ href: listed.path ?? '', label: listed.title }]
 		)
@@ -115,6 +120,7 @@
 		chapter.sections.map((section) => ({
 			href: '#' + section.id,
 			label: section.label,
+			depth: section.depth,
 			current: section.id === (reading || chapter.sections[0].id)
 		}))
 	);
@@ -189,6 +195,13 @@
 					{:else if block.name === 'processes'}
 						<StackDiagram
 							data={TwoProcesses}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
+					{:else if block.name === 'library'}
+						<StackDiagram
+							data={AppAndLibrary}
 							{style}
 							caption={block.caption}
 							description={block.description}

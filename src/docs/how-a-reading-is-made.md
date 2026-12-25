@@ -4,6 +4,8 @@ How the app reads your hardware, what sits between the chip and the number on sc
 
 ## The two sources {#two-sources}
 
+Two sources feed one loop. One is a library that talks to the hardware itself, the other asks Windows for what it already knows.
+
 ```diagram sources
 The calls run the other way, up from the loop.
 Drives and network are read twice, once by each reader.
@@ -11,25 +13,10 @@ Drives and network are read twice, once by each reader.
 spoken: Five bands from the hardware down into the app. Nine kinds of hardware sit at the top. The PawnIO kernel driver covers the first three, CPU, Super IO and embedded controller, and the memory SPD; the drivers that ship with Windows and with the graphics driver cover the other six, graphics, battery, power supply, drives, network and display. Below the ring boundary, LibreHardwareMonitorLib reads the PawnIO device with one ioctl per value and calls the vendor libraries and the device ioctls for the rest, and WinSensorSource calls the Windows display, storage and wlan APIs. Drives and network are read through both. The polling loop merges the two into one list.
 ```
 
-Two sources feed one loop:
+- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) reaches the CPU, the Super IO chip and the memory SPD through the PawnIO kernel driver, which it opens by name as `\\?\GLOBALROOT\Device\PawnIO`, and everything else through the vendor libraries and the device ioctls that Windows and the graphics driver already ship.
+- [WinSensorSource](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs) reads on its own thread, so a slow WMI call never holds a reading up.
 
-- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) reaches the CPU, the Super IO chip and the memory SPD through the PawnIO kernel driver, which it opens by name as `\\?\GLOBALROOT\Device\PawnIO`,
-- and everything else through the vendor libraries and the device ioctls that Windows and the graphics driver already ship.
-
-[WinSensorSource](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs) reads what Windows already knows, on its own thread, so a slow WMI call never holds a reading up. Drives and network are the two the sources overlap on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the Wi-Fi link rate that it has no sensor for.
-
-What leaves the loop is one list per tick, and five services take it straight off the event: [`LhmHardwareTreeService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Lhm/LhmHardwareTreeService.cs), [`TaskbarWidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarWidgetViewModel.cs), [`WidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/Widget/WidgetViewModel.cs), [`WidgetBoardService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/WidgetBoard/WidgetBoardService.cs) and [`CsvLoggingService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/CsvLogging/CsvLoggingService.cs)
-
-The first keeps a live object for every sensor, grouped by device, and the pages of the main window bind to those, which is why a row on the sensors page or a point on a graph updates without anyone telling it to.
-
-The three widget services keep less and more at once: a graph for each of the few sensors they show, one point per tick for the span the graph covers, and the taskbar holds two of them per sensor, one for the button and one for the flyout. Four of the five hand the list to the UI thread before they touch anything; only the CSV log stays on the polling thread, since a row is file I/O and touches nothing bindable.
-
-```diagram fanout
-The bar of a box is the listener, what is under it is what stays.
-The sensors in them are an example; you pick them in the app.
-
-spoken: The polling loop raises one event per tick with the full list of readings. Five services listen straight on the event: the hardware tree, the taskbar widget, the desktop widgets, the widgets provider and the CSV log. The hardware tree keeps a live object for every sensor, holding its latest value, and the pages of the main window bind to those. The three widget services keep a graph for each of the few sensors they show, with a point per tick, and the taskbar keeps two of them per sensor, one for the button and one for the flyout. The CSV log keeps nothing at all: it writes its row on the polling thread and forgets it. Each of the five ends at a surface of its own: the main window, the taskbar button, a widget on the desktop, the Widgets board of Windows and a csv file on disk.
-```
+Drives and network are the two they overlap on: Windows replaces the drive temperature LibreHardwareMonitor reports, and adds free space and the Wi-Fi link rate that it has no sensor for.
 
 ## Why it asks for administrator rights {#admin-rights}
 
@@ -61,9 +48,12 @@ What runs now counts the deadline from the previous broadcast, never from an abs
 
 Inside one interval the order is always the same:
 
-1. wait, 2. read, 3. hold, 4. broadcast
+1. wait
+2. read
+3. hold
+4. broadcast
 
-the payload waits for the deadline rather than going out when the read happens to finish, which is what keeps the read duration out of the cadence.
+The payload waits for the deadline rather than going out when the read happens to finish, which is what keeps the read duration out of the cadence.
 
 The only thing left to place is the read itself, and it is placed as late as it can be, so the number is as young as possible when it goes out: it is planned to end just before the deadline, against the slowest of the last eight reads plus five milliseconds of margin.
 
@@ -73,3 +63,24 @@ Reading last keeps the number from being an interval behind.
 
 spoken: The same 250 ms interval drawn twice, from one broadcast to the next. In the first, the loop waits 160 ms, reads for 70 and holds the payload for the last 20, so the number is 20 ms old when it goes out. In the second, it reads first and waits afterwards: the broadcast lands at the same moment, but the number has waited 180 ms by then.
 ```
+
+## Where a reading goes {#where-it-goes}
+
+What leaves the loop is one list per tick, and five services take it straight off the event. Each of them ends at a surface of its own, and the numbers are those of the surfaces.
+
+```diagram fanout
+The bar of a box is the listener, what is under it is what stays.
+The sensors in them are an example; you pick them in the app.
+
+spoken: The polling loop raises one event per tick with the full list of readings. Five services listen straight on the event: the hardware tree, the taskbar widget, the desktop widgets, the widgets provider and the CSV log. The hardware tree keeps a live object for every sensor, holding its latest value, and the pages of the main window bind to those. The three widget services keep a graph for each of the few sensors they show, with a point per tick, and the taskbar keeps two of them per sensor, one for the button and one for the flyout. The CSV log keeps nothing at all: it writes its row on the polling thread and forgets it. Each of the five ends at a surface of its own, numbered from one to five: the main window, the taskbar button, a widget on the desktop, the Widgets board of Windows and a csv file on disk.
+```
+
+- ① [`LhmHardwareTreeService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Lhm/LhmHardwareTreeService.cs) keeps a live object for every sensor, grouped by device, and the pages of the main window bind to those, which is why a row on the sensors page or a point on a graph updates without anyone telling it to.
+- ② [`TaskbarWidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/TaskbarWidget/TaskbarWidgetViewModel.cs) keeps a graph for each of the few sensors it shows, and keeps it twice, once for the button and once for the flyout.
+- ③ [`WidgetViewModel`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/Widget/WidgetViewModel.cs) keeps a graph for each sensor of its widget.
+- ④ [`WidgetBoardService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/WidgetBoard/WidgetBoardService.cs) does the same for the sensors on the board, and renders the card from them.
+- ⑤ [`CsvLoggingService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Features/CsvLogging/CsvLoggingService.cs) keeps nothing. It writes its row and forgets it.
+
+A graph takes one point per tick for the span it covers. The first four hand the list to the UI thread before they touch anything; only the CSV log stays on the polling thread, since a row is file I/O and touches nothing bindable.
+
+[The surfaces](/docs/the-surfaces/) opens the five at the foot of the drawing one at a time, under the same numbers.
