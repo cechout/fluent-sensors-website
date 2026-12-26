@@ -22,6 +22,7 @@
 	import { InsideTheTaskbar } from '#lib/diagrams/data/taskbar.ts';
 	import { FiveSurfaces } from '#lib/diagrams/data/surfaces.ts';
 	import { ThreePackages } from '#lib/diagrams/data/packages.ts';
+	import { OneSetting } from '#lib/diagrams/data/setting.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
 	import type { ChapterText } from '#lib/chapter.ts';
 	import { Chapters } from '#lib/docs.ts';
@@ -210,6 +211,13 @@
 					{:else if block.name === 'packages'}
 						<StackDiagram
 							data={ThreePackages}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
+					{:else if block.name === 'setting'}
+						<StackDiagram
+							data={OneSetting}
 							{style}
 							caption={block.caption}
 							description={block.description}

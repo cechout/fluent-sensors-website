@@ -57,7 +57,8 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'contributing',
 		title: 'Contributing',
-		lead: 'Style, languages, accessibility, and recipes for the usual changes'
+		lead: 'Where a setting, a sensor and a language go, the keyboard, before the pull request',
+		path: '/docs/contributing/'
 	},
 	{
 		slug: 'reference',
