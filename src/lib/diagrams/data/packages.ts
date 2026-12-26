@@ -10,7 +10,7 @@
 //
 // the number belongs to the package: the table and the points of the chapter give it the same one
 //
-// who publishes and when is not in it, that is an order in time and stands in the text
+// who publishes and when is not in it, that is an order in time and not what is packed into what
 
 import type { StackData } from '#lib/diagrams/stack.ts';
 
@@ -28,6 +28,8 @@ export const ThreePackages: StackData = {
 		{ id: 'packages', label: 'the packages', note: 'what goes around the app' },
 		{ id: 'places', label: 'where you get it' }
 	],
+	// sets the places apart from what is made above them; no names on it, the bands beside it have theirs
+	membranes: [{ after: 'packages' }],
 	boxes: [
 		{
 			id: 'app',
