@@ -1,6 +1,6 @@
 # Where a change goes.
 
-What a new setting, a new sensor and a new language touch in the code, what a control owes the keyboard, and what to look at before the pull request.
+What a new setting, a new sensor and a new language touch in the code, what a control needs to work without a mouse, and what to look at before the pull request.
 
 ## Add a setting {#setting}
 
@@ -23,7 +23,7 @@ spoken: Three rows from top to bottom. At the top the file, what is saved: place
 ## Add a sensor {#sensor}
 
 - **LibreHardwareMonitor should read it:** A register, a fan controller, a value of a graphics card. That belongs in [the library itself](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), where every other tool built on it gets it too.
-- **Only Windows knows it:** It goes into [`WinSensorSource`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs), the way the link rate of the Wi-Fi and the brightness of a display did. It has [a thread of its own](/docs/how-a-reading-is-made/#two-sources), so a slow call holds up nobody.
+- **Only Windows knows it:** It goes into [`WinSensorSource`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs), the way the link rate of the Wi-Fi and the brightness of a display did. It has [a thread of its own](/docs/how-a-reading-is-made/#two-sources), so a slow call does not delay the other sensors.
 
 What the Windows source hands over is a `WinSensorReading`: an id that starts with `/win/`, a name, a type, a value, and the hardware it belongs to. Give it the name of a drive that is in the list, and it stands under that drive. From there on it is a sensor like any other, with a row, a graph and a column in the CSV log. Each kind has a switch in the settings and is off by default, so a new one brings [a setting](#setting) along.
 

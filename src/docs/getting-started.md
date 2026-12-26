@@ -29,7 +29,7 @@ Clone it together with its submodule:
 git clone --recurse-submodules https://github.com/cechout/fluent-sensors.git
 ```
 
-**Leave the flag out and the build fails without saying why.** The windows of the taskbar button and the flyout come from a library of their own, and without the submodule its folder is empty. The restore skips the missing project and still succeeds; the build then stops in the XAML compiler, with dozens of errors about types that do exist. `git submodule update --init` fills the folder, and after that the restore has to run again.
+The build fails without this flag, and the error message does not name the cause. The windows of the taskbar button and the flyout come from a library of their own, and without the submodule its folder is empty. The restore skips the missing project and still succeeds; the build then stops in the XAML compiler, with dozens of errors about types that do exist. `git submodule update --init` fills the folder, and after that the restore has to run again.
 
 In Visual Studio: open [`FluentSensors.slnx`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors.slnx), set the solution platform to `x64`, set the launch profile to `FluentSensors (Unpackaged)`, press F5.
 
