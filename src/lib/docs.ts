@@ -63,7 +63,8 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'reference',
 		title: 'Reference',
-		lead: 'Glossary, what each vendor reports, where the app keeps its files'
+		lead: 'The words in the code, the names of the sensors, the files of the app, known problems',
+		path: '/docs/reference/'
 	}
 ];
 
