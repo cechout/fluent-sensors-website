@@ -18,17 +18,16 @@ spoken: Three rows from top to bottom. At the top the file, what is saved: place
 - ④ [`Resources.resw`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Strings/en-US/Resources.resw): the words on the card, in English. The other languages [follow on their own](#languages).
 - ⑤ [`UpdateService`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/Update/UpdateService.cs): reads the property at the moment it needs it. A feature that has to follow while it is on screen listens to an event instead, which the setter in ② then raises.
 
-**Forget one of the two lines in color and nothing complains.** The app builds, the switch works and the feature follows it, until the next start, when the setting is back at its default. So a new setting is tried by changing it, closing the app and opening it again.
+`LoadFromData` and `ToData` both need the new line. If one of them is missing, the app still builds, but the setting is back at its default after a restart. To test a new setting, change it and restart the app.
 
 ## Add a sensor {#sensor}
 
-- **LibreHardwareMonitor reads it already:** There is nothing to do. The app takes over whatever the library reports, so a sensor it learns in a new version is in the list as soon as the package is updated.
 - **LibreHardwareMonitor should read it:** A register, a fan controller, a value of a graphics card. That belongs in [the library itself](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), where every other tool built on it gets it too.
 - **Only Windows knows it:** It goes into [`WinSensorSource`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Core/WinSensorSource.cs), the way the link rate of the Wi-Fi and the brightness of a display did. It has [a thread of its own](/docs/how-a-reading-is-made/#two-sources), so a slow call holds up nobody.
 
 What the Windows source hands over is a `WinSensorReading`: an id that starts with `/win/`, a name, a type, a value, and the hardware it belongs to. Give it the name of a drive that is in the list, and it stands under that drive. From there on it is a sensor like any other, with a row, a graph and a column in the CSV log. Each kind has a switch in the settings and is off by default, so a new one brings [a setting](#setting) along.
 
-**The Graphs page does not pick it up by itself.** That page has a fixed place for every graph and finds the sensor for it by name, in the view model of the hardware under [`Features/Performance`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features/Performance).
+**The Graphs page does not pick it up by itself:** That page has a fixed place for every graph and finds the sensor for it by name, in the view model of the hardware under [`Features/Performance`](https://github.com/cechout/fluent-sensors/tree/main/FluentSensors/Features/Performance).
 
 ## Words and languages {#languages}
 
@@ -39,9 +38,9 @@ English is the only language edited in the repository. The others are translated
 - **Numbers with a noun:** Three entries that end in `_One`, `_Few` and `_Many`. In English the last two are the same text, in Czech they are not.
 - **The comment of an entry:** Whoever translates it does not have the screen in front of them. So a placeholder gets one, and so does a word that can mean two things, like Start.
 
-**A new language needs one line of code.** Crowdin delivers the files, and [`AppLanguage`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/Localization/AppLanguage.cs) has to list the language before the settings offer it. If yours is missing on Crowdin, open an [issue](https://github.com/cechout/fluent-sensors/issues) and it gets added.
+**A new language needs one line of code:** Crowdin delivers the files, and [`AppLanguage`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/Localization/AppLanguage.cs) has to list the language before the settings offer it. If yours is missing on Crowdin, open an [issue](https://github.com/cechout/fluent-sensors/issues) and it gets added.
 
-**Names of sensors and hardware are never translated**, and neither are the column heads of the CSV log. They are how the Graphs page finds a sensor, how a recorded file is read again, and how a value is compared with another tool.
+Names of sensors and hardware are never translated, and neither are the column heads of the CSV log. They are how the Graphs page finds a sensor, how a recorded file is read again, and how a value is compared with another tool.
 
 ## Without a mouse {#keyboard}
 
