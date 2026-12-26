@@ -53,11 +53,15 @@
 		padding: 96px 24px 160px;
 	}
 
+	/*  a link pulls itself back by 12 for a left edge; the padding gives that back, so the pair stands on
+	    the middle of the headline  */
 	.ways {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: 12px;
 		margin-top: 32px;
+		padding-left: 12px;
 	}
 
 	@media (width <= 720px) {
