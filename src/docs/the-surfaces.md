@@ -1,6 +1,6 @@
 # Five surfaces, one list.
 
-What a surface is, the main window, the button that lives inside the taskbar and its flyout, the windows on the desktop, the card on the Widgets board, and the one surface that draws nothing at all.
+What a surface is; the main window, the button that lives inside the taskbar and its flyout, the windows on the desktop, the card on the Widgets board, and the one surface that draws nothing at all.
 
 ## One list, five surfaces {#one-list}
 

@@ -139,6 +139,7 @@ const RulerNoteGap = 6;
 const ArrowLength = 7;
 const ArrowHalfWidth = 4;
 const EdgeRadius = 9;
+const TurnClear = 8; // a line that turns this close to a membrane would run along it
 const EdgeLabelHeight = 16;
 const MembraneNameGap = 5;
 const LegendHead = 30; // between the last band and the legend
@@ -457,6 +458,13 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		});
 	}
 
+	// the middle of a gap is where a line turns and also where a membrane runs; there the line turns
+	// halfway above it instead, so it crosses the membrane once and never lies on it
+	const clearTurn = (from: number, turn: number) => {
+		const line = membranes.find((membrane) => Math.abs(membrane.y - turn) < TurnClear);
+		return line ? (from + line.y) / 2 : turn;
+	};
+
 	const byId = new Map(boxes.map((box) => [box.id, box]));
 	const edges: PlacedStackEdge[] = [];
 	for (const edge of data.edges ?? []) {
@@ -470,7 +478,7 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		const y2 = to.y - ArrowLength;
 		// the elbow turns in the gap above the target, and a band name that stands over its band takes
 		// the lower part of that gap, so the free run ends where the name begins
-		const midY = (y1 + Math.max(y1, to.y - headroom)) / 2;
+		const midY = clearTurn(y1, (y1 + Math.max(y1, to.y - headroom)) / 2);
 
 		edges.push({
 			...edge,
@@ -493,7 +501,7 @@ export function layoutStack(data: StackData, style: DiagramStyle = 'fluent'): St
 		if (sources.length < 2 || !to) continue;
 
 		const foot = Math.max(...sources.map((box) => box.y + box.height));
-		const busY = (foot + to.y) / 2;
+		const busY = clearTurn(foot, (foot + to.y) / 2);
 		const target = to.x + to.width / 2;
 		const stop = to.y - ArrowLength;
 

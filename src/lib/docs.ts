@@ -51,7 +51,8 @@ export const Chapters: Chapter[] = [
 	{
 		slug: 'shipping',
 		title: 'Shipping',
-		lead: 'The three channels, the build, a commit on its way to an update'
+		lead: 'A commit on its way to three packages, what tells them apart, how an update arrives',
+		path: '/docs/shipping/'
 	},
 	{
 		slug: 'contributing',

@@ -21,6 +21,7 @@
 	import { AppAndLibrary } from '#lib/diagrams/data/library.ts';
 	import { InsideTheTaskbar } from '#lib/diagrams/data/taskbar.ts';
 	import { FiveSurfaces } from '#lib/diagrams/data/surfaces.ts';
+	import { ThreePackages } from '#lib/diagrams/data/packages.ts';
 	import type { DiagramStyle } from '#lib/diagrams/style.ts';
 	import type { ChapterText } from '#lib/chapter.ts';
 	import { Chapters } from '#lib/docs.ts';
@@ -206,6 +207,13 @@
 							caption={block.caption}
 							description={block.description}
 						/>
+					{:else if block.name === 'packages'}
+						<StackDiagram
+							data={ThreePackages}
+							{style}
+							caption={block.caption}
+							description={block.description}
+						/>
 					{:else if block.name === 'board'}
 						<BoardDiagram
 							data={BoardReach}
@@ -335,6 +343,39 @@
 		margin-bottom: 6px;
 	}
 
+	/*  a table: lines between the rows over the whole column and nothing around it, so it reads as part of
+	    the text; a cell keeps the same distance to the line above it as to the one below  */
+	.text :global(.table) {
+		margin: 0 0 20px;
+		overflow-x: auto;
+	}
+
+	.text :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 14px;
+		line-height: var(--text-card-line);
+	}
+
+	.text :global(th),
+	.text :global(td) {
+		padding: 9px 16px 9px 0;
+		border-bottom: 1px solid var(--fds-divider-stroke-default);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.text :global(thead th) {
+		font-weight: 600;
+	}
+
+	/*  the name of a row is what the reader looks up and the cells are what they read, so the name steps
+	    back to the second text level  */
+	.text :global(tbody th) {
+		color: var(--fds-text-secondary);
+		font-weight: 400;
+	}
+
 	/*  a link in the chapter, the inline hyperlink button the blog and the changelog use  */
 	.text :global(a) {
 		margin: 0 -4px;
@@ -367,6 +408,12 @@
 	@media (max-width: 600px) {
 		.page {
 			padding: 32px 16px 64px;
+		}
+
+		/*  the cells wrap and stand closer, so four columns still fit a phone  */
+		.text :global(th),
+		.text :global(td) {
+			padding-right: 8px;
 		}
 	}
 </style>
