@@ -8,7 +8,7 @@ Fluent Sensors is a hardware monitor for Windows 10 and 11, written in C# on .NE
 
 Every build is x64. WinUI 3 has no `Any CPU` configuration, so the platform is not a preference here but the only option there is. The app also needs administrator rights to read the hardware at all, which matters as soon as you want to run it from Visual Studio.
 
-It ships three ways: an installer, a portable zip, and an MSIX in the [Microsoft Store](https://apps.microsoft.com/detail/9PK7F87MWXKF). They are the same app with three different ideas of where it lives and how it updates itself, and [`AppDistribution`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/AppDistribution.cs) is the single thing that knows which of the three is running. Ask it rather than guessing from a path, and ask it before assuming that self-update exists at all, because in the Store build the Store does the updating.
+It ships three ways: an installer, a portable zip, and an MSIX in the [Microsoft Store](https://apps.microsoft.com/detail/9PK7F87MWXKF). They are the same app with three different ideas of where it lives and how it updates itself, and [`AppDistribution`](https://github.com/cechout/fluent-sensors/blob/main/FluentSensors/Common/AppDistribution.cs) is the single thing that knows which of the three is running. Ask it rather than guessing from a path, and ask it before assuming that self-update exists at all, because in the Store build the Store does the updating. [Shipping](/docs/shipping/) goes through all three.
 
 ## What you need before the first build {#prerequisites}
 

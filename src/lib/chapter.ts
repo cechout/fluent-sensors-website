@@ -25,6 +25,9 @@
 // a point that opens with a circled number, `- ① ...`, takes the number as its marker instead of a bullet:
 // it is the number a box of a drawing carries, and the point is about that box
 //
+// a table is written the way markdown writes one; the first cell of a row names the row, and a table
+// too wide for the column scrolls sideways in a frame of its own
+//
 // a heading may name its own anchor, `## The two sources {#two-sources}`, so the address of a section
 // survives a change of wording; a heading that names none is given the slug of its title
 
@@ -76,7 +79,11 @@ export function loadChapter(slug: string): ChapterText {
 				const anchor = anchors.shift();
 				return anchor ? `<h${level} id="${anchor}">` : whole;
 			})
-			.replace(/<li>([①-⑳]) /g, `<li style="list-style-type: '$1 '">`);
+			.replace(/<li>([①-⑳]) /g, `<li style="list-style-type: '$1 '">`)
+			.replace(/<tr>\n<td>(.*?)<\/td>/g, '<tr>\n<th scope="row">$1</th>')
+			.replace(/<th><\/th>/g, '<td></td>')
+			.replace(/<table>/g, '<div class="table"><table>')
+			.replace(/<\/table>/g, '</table></div>');
 		blocks.push({ kind: 'text', html });
 	};
 
