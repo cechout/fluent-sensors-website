@@ -41,7 +41,7 @@ export const PollingCadence: TimeData = {
 				{ from: 500, to: 610, label: '110 ms late', error: true, line: 0 },
 				{ from: 750, to: 945, label: '195 ms late', error: true, line: 0 }
 			],
-			note: 'waits the whole interval after the read, so every tick carries that read again and the drift is the sum of them'
+			note: 'waits the whole interval after each read, so the delay grows with every read'
 		},
 		{
 			label: 'second try',
@@ -58,7 +58,7 @@ export const PollingCadence: TimeData = {
 				{ from: 470, to: 500, label: '30 ms early', error: true, line: 0 },
 				{ from: 750, to: 765, label: '15 ms late', error: true, line: 0 }
 			],
-			note: 'subtracts the last read, so it is off by whatever the next one does differently: early after a quick read, late after a slow one, and right only while two reads run the same'
+			note: 'subtracts the last read, so it is early when a read is quicker than the one before and late when it is slower'
 		},
 		{
 			label: 'in the app',
@@ -122,7 +122,7 @@ export const PollingTick: TimeData = {
 				{ at: 250, label: 'broadcast' }
 			],
 			brackets: [{ from: 70, to: 250, label: '180 ms old when it goes out', error: true }],
-			note: 'the same cadence and the same read, and a number on screen that is most of an interval behind the machine'
+			note: 'the same interval and the same read, but the number is almost one interval old'
 		}
 	]
 };
